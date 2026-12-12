@@ -1,0 +1,40 @@
+# Build outputs and compiled artifacts
+build/
+*.so
+*.o
+*.a
+*.pyc
+*.pyo
+__pycache__/
+.ruff_cache/
+.pytest_cache/
+.mypy_cache/
+
+# Strict local-only data & pricing exclusions (NEVER commit client files, drawings, or rate cards!)
+private-data/
+private-rates/
+client-data/
+local-projects/
+*.pdf
+*.xlsx
+*.xls
+*.xlsm
+*.dwg
+*.dxf
+
+# Model weights & training dumps (train deterministically locally; keep git source-only)
+*.pt
+*.pth
+*.onnx
+*.npz
+*.npy
+*.safetensors
+*.bin
+*.ckpt
+
+# Secrets & environment files
+.env
+.env.*
+*.key
+*.pem
+secrets/

@@ -1,0 +1,8 @@
+code,description,unit,material_dollars,labour_dollars,equipment_dollars,waste_factor,min_billable_qty
+CONC_SLAB_M3,Cast-in-place concrete slab on grade (synthetic example),m3,215.00,85.00,30.00,0.05,1
+REBAR_DEFORMED_KG,Supply and place deformed reinforcing steel (synthetic example),kg,2.40,1.80,0.20,0.07,0
+EXT_GUARD_PICKET_LF,Exterior aluminum picket guard assembly (synthetic example),lf,52.00,24.00,4.00,0.03,0
+EXT_GUARD_STAIR_LF,Sloped stair handrail assembly (synthetic example),lf,58.00,30.00,4.00,0.03,0
+GUARD_POST_EA,Structural guard post and baseplate (synthetic example),ea,65.00,28.00,2.00,0,0
+WALL_BRACKET_EA,Approved wall termination bracket pair (synthetic example),ea,16.00,12.00,0.00,0,0
+TRENCH_EXCAVATION_M3,Utility trench excavation and backfill (synthetic example),m3,0.00,28.00,42.00,0,5

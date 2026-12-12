@@ -1,0 +1,82 @@
+{
+  "schema_version": "1.0",
+  "source": "SYNTHETIC_EXAMPLE_DO_NOT_BID",
+  "currency": "CAD",
+  "tax_rate": "0.13",
+  "overhead_rate": "0.10",
+  "profit_rate": "0.08",
+  "mobilization_cents": 45000,
+  "rounding": "half_up_cent",
+  "items": [
+    {
+      "code": "CONC_SLAB_M3",
+      "description": "Cast-in-place concrete slab on grade (synthetic example)",
+      "unit": "m3",
+      "material_cents": 21500,
+      "labour_cents": 8500,
+      "equipment_cents": 3000,
+      "waste_factor": "0.05",
+      "min_billable_qty": "1"
+    },
+    {
+      "code": "REBAR_DEFORMED_KG",
+      "description": "Supply and place deformed reinforcing steel (synthetic example)",
+      "unit": "kg",
+      "material_cents": 240,
+      "labour_cents": 180,
+      "equipment_cents": 20,
+      "waste_factor": "0.07",
+      "min_billable_qty": "0"
+    },
+    {
+      "code": "EXT_GUARD_PICKET_LF",
+      "description": "Exterior aluminum picket guard assembly (synthetic example)",
+      "unit": "lf",
+      "material_cents": 5200,
+      "labour_cents": 2400,
+      "equipment_cents": 400,
+      "waste_factor": "0.03",
+      "min_billable_qty": "0"
+    },
+    {
+      "code": "EXT_GUARD_STAIR_LF",
+      "description": "Sloped stair handrail assembly (synthetic example)",
+      "unit": "lf",
+      "material_cents": 5800,
+      "labour_cents": 3000,
+      "equipment_cents": 400,
+      "waste_factor": "0.03",
+      "min_billable_qty": "0"
+    },
+    {
+      "code": "GUARD_POST_EA",
+      "description": "Structural guard post and baseplate (synthetic example)",
+      "unit": "ea",
+      "material_cents": 6500,
+      "labour_cents": 2800,
+      "equipment_cents": 200,
+      "waste_factor": "0",
+      "min_billable_qty": "0"
+    },
+    {
+      "code": "WALL_BRACKET_EA",
+      "description": "Approved wall termination bracket pair (synthetic example)",
+      "unit": "ea",
+      "material_cents": 1600,
+      "labour_cents": 1200,
+      "equipment_cents": 0,
+      "waste_factor": "0",
+      "min_billable_qty": "0"
+    },
+    {
+      "code": "TRENCH_EXCAVATION_M3",
+      "description": "Utility trench excavation and backfill (synthetic example)",
+      "unit": "m3",
+      "material_cents": 0,
+      "labour_cents": 2800,
+      "equipment_cents": 4200,
+      "waste_factor": "0",
+      "min_billable_qty": "5"
+    }
+  ]
+}

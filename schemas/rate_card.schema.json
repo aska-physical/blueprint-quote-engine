@@ -1,0 +1,84 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Blueprint Quote Engine Exact-Arithmetic Rate Card",
+  "description": "Schema for local-only proprietary pricing schedules. Never commit filled rate cards to git. All monetary values use integer minor units (cents) and percentages use exact decimal or rational strings (no JSON floats).",
+  "type": "object",
+  "additionalProperties": false,
+  "required": ["schema_version", "source", "currency", "tax_rate", "items"],
+  "properties": {
+    "schema_version": {
+      "const": "1.0"
+    },
+    "source": {
+      "type": "string",
+      "minLength": 1
+    },
+    "currency": {
+      "type": "string",
+      "pattern": "^[A-Z]{3}$"
+    },
+    "tax_rate": {
+      "type": "string",
+      "description": "Exact decimal or rational string, e.g. '0.13' or '13/100'."
+    },
+    "overhead_rate": {
+      "type": "string",
+      "description": "Exact decimal or rational string applied to direct costs."
+    },
+    "profit_rate": {
+      "type": "string",
+      "description": "Exact decimal or rational string applied to direct cost plus overhead."
+    },
+    "mobilization_cents": {
+      "type": "integer",
+      "minimum": 0
+    },
+    "rounding": {
+      "type": "string",
+      "enum": ["half_up_cent", "ceil_cent", "ceil_dollar"]
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "additionalProperties": false,
+        "required": ["code", "description", "unit", "material_cents", "labour_cents", "equipment_cents"],
+        "properties": {
+          "code": {
+            "type": "string",
+            "pattern": "^[A-Z0-9_.-]{2,64}$"
+          },
+          "description": {
+            "type": "string",
+            "minLength": 1
+          },
+          "unit": {
+            "type": "string",
+            "enum": ["m", "m2", "m3", "ft", "lf", "sqft", "cuft", "cy", "ea", "kg", "lb", "t"]
+          },
+          "material_cents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "labour_cents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "equipment_cents": {
+            "type": "integer",
+            "minimum": 0
+          },
+          "waste_factor": {
+            "type": "string",
+            "description": "Exact fractional allowance added to net quantity, e.g. '0.05' for 5%."
+          },
+          "min_billable_qty": {
+            "type": "string",
+            "description": "Exact minimum billable quantity in the item's native unit."
+          }
+        }
+      }
+    }
+  }
+}
