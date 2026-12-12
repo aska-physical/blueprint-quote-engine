@@ -11,6 +11,7 @@ from fractions import Fraction
 from pathlib import Path
 from typing import Any
 
+from blueprint_engine.purchase import Blueprint, certify_purchase
 from blueprint_engine.rate_card import RateCard
 from blueprint_engine.verifier import (
     dual_checked_quote_cents,
@@ -165,12 +166,22 @@ def compute_linear_guard_takeoff(
     rate_card: RateCard,
     max_post_spacing_in: Fraction = Fraction(72, 1),
     stair_code: str | None = None,
+    chain_bounds_in_q: tuple = (),
 ) -> dict[str, Any]:
-    """Derive exact-Q linear footage, post count, and wall brackets from verified runs, then price."""
+    """Price verified runs, checking the full envelope when tolerances are supplied.
+
+    A run's optional tolerance_in_q is a symmetric absolute error in inches.
+    Each (start, stop, low, high) bounds the sum of lengths in runs[start:stop].
+    """
     if not runs_in_q:
         return {"quote_status": "ABSTAIN_EMPTY_TAKEOFF", "reason": "zero_verified_runs"}
     if max_post_spacing_in <= 0:
         return {"quote_status": "ABSTAIN_INVALID_SPACING", "reason": "nonpositive_post_spacing"}
+    if chain_bounds_in_q or any("tolerance_in_q" in run for run in runs_in_q):
+        return _guard_envelope(
+            runs_in_q, chain_bounds_in_q, linear_code=linear_code, post_code=post_code,
+            wall_bracket_code=wall_bracket_code, rate_card=rate_card, max_post_spacing_in=max_post_spacing_in,
+        )
 
     total_level_in_q = Fraction(0, 1)
     total_stair_in_q = Fraction(0, 1)
@@ -225,6 +236,49 @@ def compute_linear_guard_takeoff(
     return quote
 
 
+def _guard_envelope(runs, chains, **options):
+    """Certify discrete quantities first, then bound the complete rate-card total."""
+    intervals = []
+    for run in runs:
+        if str(run.get("kind", "level")).lower() != "level" or run.get("shared_corner_deduct", 0):
+            return {"quote_status": "HOLD_UNKNOWN", "reason": "requires_independent_level_runs"}
+        length, error = run.get("length_in_q"), run.get("tolerance_in_q", 0)
+        if type(length) not in (int, Fraction) or type(error) not in (int, Fraction) or error < 0:
+            return {"quote_status": "HOLD_UNKNOWN", "reason": "invalid_measurement"}
+        intervals.append((length - error, length + error))
+
+    # Fixed wall endpoints subtract a constant number of posts and add the
+    # same number of brackets. Only a change in bays can change the BOM.
+    proof = certify_purchase(Blueprint(tuple(intervals), {"posts": 0}, chains,
+                                       spacing=options["max_post_spacing_in"]))
+    if proof.witness:
+        worlds = tuple(order.lengths for order in proof.witness)
+    elif proof.order:
+        # With fixed quantities the nonnegative rate card, minima, markups,
+        # taxes and rounding are monotone in the total level footage.
+        worlds = (proof.envelope.shortest, proof.envelope.longest)
+    else:
+        return {"quote_status": proof.verdict, "reason": proof.reason}
+
+    witness = []
+    for lengths in worlds:
+        exact = []
+        for run, length in zip(runs, lengths):
+            item = dict(run, length_in_q=length)
+            item.pop("tolerance_in_q", None)
+            exact.append(item)
+        quote = compute_linear_guard_takeoff(exact, **options)
+        if quote["quote_status"] != "VERIFIED_EXACT_QUOTE":
+            return quote
+        witness.append({"lengths_in_q": lengths, **quote["derived_quantities"],
+                        "total_cents": quote["total_cents"]})
+    if proof.witness or witness[0]["total_cents"] != witness[1]["total_cents"]:
+        witness.sort(key=lambda order: order["total_cents"])
+        return {"quote_status": "HOLD_AMBIGUOUS", "witness": witness,
+                "delta_cost_cents": witness[1]["total_cents"] - witness[0]["total_cents"]}
+    return {**quote, "purchase_verdict": "RELEASE", "lengths_in_q": worlds[1]}
+
+
 def analyze_blueprint_page(
     pdf_path: str | Path,
     page_index: int,
@@ -264,6 +318,7 @@ def analyze_blueprint_page(
                 "chains_detected": 0,
                 "chains_complete_verified": 0,
                 "chains_exact_closed": 0,
+                "chains_closed_within_quarter_in": 0,
                 "chains_mismatch": 0,
             },
             "reasons": ["SCANNED_RASTER_ZERO_VECTORS_FAIL_CLOSED"],

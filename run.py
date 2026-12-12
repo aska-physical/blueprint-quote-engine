@@ -45,6 +45,7 @@ def main() -> int:
     bench.add_argument("--clean", type=int, default=200)
     bench.add_argument("--dense", type=int, default=64, metavar="COUNT")
     bench.add_argument("--repeats", type=int, default=2)
+    commands.add_parser("purchase-benchmark", help="check synthetic orders and time loaded trusses")
 
     val = commands.add_parser("validate-rate-card", help="validate a local JSON or CSV rate card")
     val.add_argument("rate_card", type=Path)
@@ -67,6 +68,11 @@ def main() -> int:
         result = benchmark(args.start, args.clean, args.dense, args.repeats)
         if not (result["accuracy_gate"] and result["mean_latency_gate"]):
             code = 1
+    elif args.action == "purchase-benchmark":
+        from blueprint_engine.purchase_benchmark import run_benchmark
+
+        result = run_benchmark()
+        code = 0 if result["passed"] else 1
     elif args.action == "validate-rate-card":
         rc = load_rate_card(args.rate_card)
         result = {
