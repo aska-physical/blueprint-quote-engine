@@ -8,7 +8,7 @@ from itertools import combinations, pairwise
 from math import ceil
 
 from ._polytope import Bound, Point, Region, band, paired_point, point
-from .cutting_stock import SearchLimit, feasible_patterns, max_kits, min_bars
+from .cutting_stock import SearchLimit, _large_master, feasible_patterns, max_kits, min_bars
 from .verifier import dual_checked_quote_cents
 
 Length = int | Q
@@ -81,7 +81,9 @@ def _geometry(spec: Blueprint) -> Region:
     if not all(isinstance(v, (tuple, list)) for v in (spec.runs, spec.chains, spec.kerf)):
         raise ValueError("expected bounded measurements and chains")
     n = len(spec.runs)
-    if not n or n > 32 or len(spec.chains) > 128:
+    fixed_order = (isinstance(spec.cutting, Cutting) and n <= 127 and len(spec.kerf) == 2
+                   and all(lo == hi for lo, hi in spec.runs) and spec.kerf[0] == spec.kerf[1])
+    if not n or (n > 32 and not fixed_order) or len(spec.chains) > 128:
         raise SearchLimit("missing or oversized dimension chain")
     rows = []
     for i, (lo, hi) in enumerate(spec.runs):
@@ -144,6 +146,12 @@ def _validate_rules(spec: Blueprint):
         raise ValueError("no purchasing rules")
 
 
+def _cut_count(cut: Cutting, lengths, kerf):
+    if cut.bar is not None:
+        return min_bars(cut.bar, lengths, kerf, cut.demand)
+    return max_kits(cut.stocks, lengths, kerf, cut.demand).kits
+
+
 def _order(spec: Blueprint, world: Point) -> Order:
     lengths, kerf = world[:-1], world[-1]
     bom = {}
@@ -159,10 +167,7 @@ def _order(spec: Blueprint, world: Point) -> Order:
             bom[sku] = bom.get(sku, 0) + 1
     cut = spec.cutting
     if cut:
-        if cut.bar is not None:
-            bom["bars"] = min_bars(cut.bar, lengths, kerf, cut.demand)
-        else:
-            bom["kits"] = max_kits(cut.stocks, lengths, kerf, cut.demand).kits
+        bom["bars" if cut.bar is not None else "kits"] = _cut_count(cut, lengths, kerf)
 
     missing = bom.keys() - spec.rates.keys()
     if missing:
@@ -209,6 +214,15 @@ def _boundaries(spec: Blueprint):
         # its exact fill plane unless it also fits at the upper corner.
         small, large = zip(*spec.runs)
         stocks = ((cut.bar, 1),) if cut.bar else cut.stocks
+        lo, hi = spec.kerf
+        if small == large and lo == hi:
+            return
+        # Increasing lengths or kerf only removes patterns. Equal optima
+        # at the two box corners certify the entire box, including every
+        # feasible correlated subregion, without enumerating fill planes.
+        if _large_master(tuple((s + lo, c) for s, c in stocks), tuple(x + lo for x in small)):
+            if _cut_count(cut, small, lo) == _cut_count(cut, large, hi):
+                return
         for length, count in stocks:
             if not count:
                 continue

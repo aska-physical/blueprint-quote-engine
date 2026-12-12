@@ -47,6 +47,8 @@ def main() -> int:
     bench.add_argument("--repeats", type=int, default=2)
     commands.add_parser("purchase-benchmark", help="check synthetic orders and time loaded trusses")
 
+    commands.add_parser("routing-stock-benchmark", help="score synthetic routing and large cutting orders")
+
     val = commands.add_parser("validate-rate-card", help="validate a local JSON or CSV rate card")
     val.add_argument("rate_card", type=Path)
 
@@ -70,6 +72,11 @@ def main() -> int:
             code = 1
     elif args.action == "purchase-benchmark":
         from blueprint_engine.purchase_benchmark import run_benchmark
+
+        result = run_benchmark()
+        code = 0 if result["passed"] else 1
+    elif args.action == "routing-stock-benchmark":
+        from blueprint_engine.routing_stock_benchmark import run_benchmark
 
         result = run_benchmark()
         code = 0 if result["passed"] else 1

@@ -18,6 +18,14 @@ from blueprint_engine.verifier import (
     verify_orthogonal_loop_via_cad_planar,
     verify_sheet_geometry_exact_q,
 )
+from blueprint_engine.planar_routing import (
+    RoutingSheet,
+    certify_routing,
+    column_switch,
+    cut_embedding,
+    verify_kantorovich,
+    verify_world,
+)
 from blueprint_engine.purchase import Blueprint, Certificate, Cutting, certify_purchase
 from blueprint_engine.quote_engine import compute_linear_guard_takeoff, compute_verified_quote
 
@@ -25,6 +33,12 @@ __all__ = [
     "EXACT_UNREDUCED_SCALES",
     "STANDARD_ARCH_SCALES_Q",
     "Blueprint",
+    "RoutingSheet",
+    "certify_routing",
+    "column_switch",
+    "cut_embedding",
+    "verify_kantorovich",
+    "verify_world",
     "Certificate",
     "Cutting",
     "RateCard",

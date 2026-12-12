@@ -4,7 +4,7 @@ from __future__ import annotations
 from collections.abc import Iterator, Sequence
 from dataclasses import dataclass
 from fractions import Fraction
-from math import ceil
+from math import ceil, comb
 
 Length = int | Fraction
 Pattern = tuple[int, ...]
@@ -77,6 +77,44 @@ def feasible_patterns(stock_length: Length, lengths: Sequence[Length], kerf: Len
     return _patterns(_length(stock_length) + loss, sizes, maximal=False)
 
 
+def _large_master(inventory, sizes) -> bool:
+    """Count maximal columns up to the switch point without allocating them.
+
+    Omit one shortest type. Every feasible vector on the remaining types
+    extends uniquely to a maximal pattern by filling with that type.
+    """
+    shortest, *others = sorted(sizes)
+    remaining = 4096
+
+    def count(room, n, limit):
+        if not n:
+            return 1
+        if n == 1:
+            return 1 + room // others[0]
+        # Every multiset of up to k copies from the first n types fits.
+        k = room // others[n - 1]
+        if k >= limit or comb(n + k, n) > limit:
+            return limit + 1
+        total = 0
+        for _ in range(k + 1):
+            total += count(room, n - 1, limit - total)
+            if total > limit:
+                break
+            room -= others[n - 1]
+        return total
+
+    for room, stock in inventory:
+        if stock and room >= shortest:
+            # For one stock, an upper bound can settle a small master.
+            k = room // shortest
+            if len(inventory) == 1 and k < remaining and comb(len(others) + k, len(others)) <= remaining:
+                return False
+            remaining -= count(room, len(others), remaining)
+            if remaining < 0:
+                return True
+    return False
+
+
 def _simplex(rows: list[list[int]], budget: int) -> tuple[list[Fraction], list[Fraction], int]:
     """Maximize the last variable with nonnegative variables and Ax ≤ b, b ≥ 0."""
     n = len(rows[0]) - 1
@@ -128,6 +166,10 @@ def max_kits(
         raise ValueError("expected stocks with nonnegative integer counts")
     if len(inventory) + len(sizes) > 128:
         raise SearchLimit("too many stock or part types")
+    if _large_master(inventory, sizes):
+        from ._delayed_stock import delayed_kits
+
+        return delayed_kits(inventory, sizes, needs)
 
     columns = []
     for i, (room, count) in enumerate(inventory):
@@ -135,8 +177,6 @@ def max_kits(
             continue
         for pattern in _patterns(room, sizes, maximal=True):
             columns.append((i, pattern))
-            if len(columns) > 4096:
-                raise SearchLimit("too many maximal patterns")
     columns.sort()
     n = len(columns)
 
@@ -206,6 +246,10 @@ def min_bars(
     low = ceil(sum(n * s for n, s in zip(needs, sizes)) / room)
     if low == 1:
         return 1
+    if len(sizes) < 128 and _large_master(((room, 1),), sizes):
+        from ._delayed_stock import delayed_bars
+
+        return delayed_bars(room, sizes, needs)
     high = sum(ceil(Fraction(n, room // s)) for n, s in zip(needs, sizes))
     while low < high:
         mid = (low + high) // 2

@@ -113,5 +113,6 @@ class CuttingStockTests(unittest.TestCase):
             min_bars(3, (4,))
         with self.assertRaises(ValueError):
             max_kits(((5, -1),), (2,))
+        self.assertEqual(max_kits(((5000, 2),), (1, 1)).kits, 5000)
         with self.assertRaises(SearchLimit):
-            max_kits(((5000, 2),), (1, 1))
+            max_kits(((5000, 2),), (1,) * 128)
