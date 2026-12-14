@@ -160,7 +160,7 @@ int stock_price_blocks(uint64_t room, const size_t *blocks, const uint64_t *item
 
     /* Left weights decrease, so the feasible prefix of the ascending
        right pair-sum stream only grows. Keep its best profit and witness. */
-    StockState l, r, best_r = {0};
+    StockState l = {0}, r = {0}, best_r = {0};
     StockValue best = {0};
     bool more = stock_next(&pair[1], false, &r);
     for (size_t i = 0; i < 6; ++i)
