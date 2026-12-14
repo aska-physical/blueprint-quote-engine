@@ -96,14 +96,22 @@ class PurchaseTests(unittest.TestCase):
                 return replace(result, verdict="RELEASE", order=result.witness[0], witness=None)
             return result
 
-        # Keep machine latency out of this negative control.
         with patch("blueprint_engine.purchase_benchmark.certify_purchase", single_error), \
-                patch("blueprint_engine.purchase_benchmark._truss_times", return_value={"passed": True}):
+                patch("blueprint_engine.purchase_benchmark._truss_times",
+                      return_value={"trusses": 1000, "median_ms": 0.0, "p95_ms": 0.0}):
             report = run_benchmark()
         self.assertTrue(report["corpus_ok"])
         self.assertEqual(report["false_releases"], 1)
         self.assertEqual(len(report["failures"]), 1)
         self.assertFalse(report["passed"])
+
+    def test_gate_records_latency_without_failing_on_it(self):
+        slow = {"trusses": 1000, "median_ms": 999.0, "p95_ms": 999.0}
+        with patch("blueprint_engine.purchase_benchmark._truss_times", return_value=slow):
+            report = run_benchmark()
+        self.assertEqual(report["maxwell"], slow)
+        self.assertEqual(report["false_releases"], 0)
+        self.assertTrue(report["passed"])
 
     def test_overlapping_chains_and_infeasibility(self):
         spec = Blueprint(

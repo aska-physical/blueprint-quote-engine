@@ -52,6 +52,8 @@ python3 -I -B run.py quote-sample --rate-card schemas/rate_card.example.json \
 make clean
 ```
 
+The `quote-release` workflow runs the stock, reciprocal, purchase and routing tests and both synthetic benchmarks on the exact pull-request head, then records latency and peak memory in the step summary and the uploaded benchmark JSON. That corpus is synthetic. It is not a historical quote validation.
+
 To train the synthetic `CharCNN32` weights locally (outputs land under gitignored `build/char_cnn/`):
 
 ```sh
@@ -147,7 +149,7 @@ The finite audit uses the competing-tree construction of *Additive hardness and 
 
 Equilibrium alone cannot certify stability. The two-cell regression has positive stress on every nontranslation mechanism, yet a displacement at stiffness 39/4 gives energy −1784/15.
 
-The benchmark compares each decision and witness to a separate synthetic oracle. It counts one manual touch per held case. The reduction measures review volume only. The timing gate covers the full verification of loaded 6–10 panel Warren trusses, excluding generation. The command exits nonzero on any false release, invalid witness, invariant coverage below 80%, touch reduction below 30%, or median or p95 latency at or above 5 ms.
+The benchmark compares each decision and witness to a separate synthetic oracle. It counts one manual touch per held case. The reduction measures review volume only. The recorded latency covers the full verification of loaded 6–10 panel Warren trusses, excluding generation, on the machine that ran it. Latency and peak memory are recorded in the benchmark output and stay out of the pass gate. The command exits nonzero on any false release, invalid witness, invariant coverage below 80%, or touch reduction below 30%.
 
 ## Abstention Contract
 

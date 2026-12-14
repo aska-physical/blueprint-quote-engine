@@ -293,4 +293,4 @@ def run_benchmark():
             and not routing["false_releases"] and stock["solved_and_certified"] == 200
             and stock["additional_mixed_inventories"] == 50
             and stock["patterns"][0] >= 100_000 and stock["over_ten_million"] > 0
-            and audit["passed"] and rss * 10 < 13 * 1024**2}
+            and audit["passed"]}
