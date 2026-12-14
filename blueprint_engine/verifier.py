@@ -76,6 +76,7 @@ def _empty_metrics() -> dict[str, Any]:
         "chains_detected": 0,
         "chains_complete_verified": 0,
         "chains_exact_closed": 0,
+        "chains_closed_within_quarter_in": 0,
         "chains_mismatch": 0,
         "median_geom_err_in_q": Fraction(0, 1),
         "max_geom_err_in_q": Fraction(0, 1),
@@ -351,10 +352,11 @@ def verify_sheet_geometry_exact_q(
         span_results.append(rec)
         by_id[sp["span_id"]] = rec
 
-    # 4. Exact dimension-chain sum closure: sum(sub_spans) == overall_span.
+    # 4. Keep literal closure distinct from an accepted CAD rounding discrepancy.
     chain_results: list[dict[str, Any]] = []
     n_chains_complete = 0
     n_chains_exact_closed = 0
+    n_chains_rounded = 0
     n_chains_mismatch = 0
 
     for ch in chain_hierarchies:
@@ -369,9 +371,12 @@ def verify_sheet_geometry_exact_q(
             diff_q = abs(ov_in - sub_sum)
             exact_zero = diff_q == Fraction(0, 1)
             within_cad_round = diff_q <= Fraction(1, 4)
-            if within_cad_round:
+            if exact_zero:
                 n_chains_exact_closed += 1
-                c_status = "CHAIN_EXACT_CLOSED" if exact_zero else "CHAIN_CLOSED_WITHIN_QUARTER_IN"
+                c_status = "CHAIN_EXACT_CLOSED"
+            elif within_cad_round:
+                n_chains_rounded += 1
+                c_status = "CHAIN_CLOSED_WITHIN_QUARTER_IN"
             else:
                 n_chains_mismatch += 1
                 c_status = "ABSTAIN_CHAIN_SUM_MISMATCH"
@@ -427,6 +432,7 @@ def verify_sheet_geometry_exact_q(
             "chains_detected": len(chain_hierarchies),
             "chains_complete_verified": n_chains_complete,
             "chains_exact_closed": n_chains_exact_closed,
+            "chains_closed_within_quarter_in": n_chains_rounded,
             "chains_mismatch": n_chains_mismatch,
             "median_geom_err_in_q": med_err,
             "max_geom_err_in_q": max_err,

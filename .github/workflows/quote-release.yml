@@ -1,0 +1,140 @@
+name: quote-release
+
+# Dedicated exact-head check for the automated quote-release path.
+# The benchmark corpus is synthetic. It is not a historical quote validation.
+# Hardware-dependent latency and memory are recorded in the step summary and
+# the uploaded benchmark JSON. They do not gate this workflow.
+
+"on":
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quote-release-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quote-release:
+    name: Stock, reciprocal and synthetic quote-release checks
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Check out the exact head under review
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.event.pull_request.head.sha || github.sha }}
+          persist-credentials: false
+
+      - name: Verify the checked-out head
+        env:
+          EXPECTED_SHA: ${{ github.event.pull_request.head.sha || github.sha }}
+        run: test "$(git rev-parse HEAD)" = "$EXPECTED_SHA"
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Build the native stock and routing library
+        run: |
+          mkdir -p build
+          cc -std=c11 -O2 -Wall -Wextra -Werror -Wpedantic -fPIC -shared \
+            native/planar_l1_stock.c -o build/planar_l1_stock.so -lm
+
+      - name: Run stock, reciprocal, purchase and routing tests
+        run: |
+          PYTHONDONTWRITEBYTECODE=1 python3 -B -m unittest -v \
+            tests.test_cutting_stock \
+            tests.test_delayed_stock \
+            tests.test_pricing \
+            tests.test_stock_audit \
+            tests.test_maxwell \
+            tests.test_purchase \
+            tests.test_planar_routing \
+            tests.test_routing_tolerance
+
+      - name: Run the deterministic synthetic purchase benchmark
+        run: python3 -B run.py purchase-benchmark > purchase-benchmark.json
+
+      - name: Run the deterministic synthetic routing and stock benchmark
+        run: python3 -B run.py routing-stock-benchmark > routing-stock-benchmark.json
+
+      - name: Assert no false releases and witnessed holds
+        run: |
+          python3 - <<'PY'
+          import json
+
+          purchase = json.load(open("purchase-benchmark.json"))
+          assert purchase["passed"], purchase["failures"]
+          assert purchase["false_releases"] == 0
+          assert purchase["verified_witnesses"] == purchase["ambiguous_cases"]
+          assert purchase["missing_scope_cases"] == 100
+
+          routing = json.load(open("routing-stock-benchmark.json"))
+          assert routing["passed"]
+          assert routing["routing"]["false_releases"] == 0
+          assert routing["routing"]["failures"] == []
+          assert routing["stock"]["failed_cases"] == []
+          PY
+
+      - name: Record hardware-dependent latency and memory
+        if: always()
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import platform
+
+          lines = [
+              "## Synthetic quote-release benchmarks",
+              "",
+              "Synthetic corpus only. This is not a historical quote validation.",
+              "",
+              f"Runner: {platform.platform()} / Python {platform.python_version()}",
+              "",
+          ]
+          try:
+              purchase = json.load(open("purchase-benchmark.json"))
+              truss = purchase["maxwell"]
+              lines += [
+                  f"- Purchase cases: {purchase['cases']} "
+                  f"({purchase['invariant_auto_releases']} releases, "
+                  f"{purchase['verified_witnesses']} witnessed holds, "
+                  f"{purchase['false_releases']} false releases)",
+                  f"- Loaded Warren truss latency over {truss['trusses']} trusses: "
+                  f"median {truss['median_ms']:.3f} ms, p95 {truss['p95_ms']:.3f} ms "
+                  "(recorded, not gated)",
+              ]
+          except FileNotFoundError:
+              lines.append("- Purchase benchmark did not produce output.")
+          try:
+              routing = json.load(open("routing-stock-benchmark.json"))
+              lines += [
+                  f"- Routing sheets: {routing['routing']['sheets']} "
+                  f"({routing['routing']['released']} releases, "
+                  f"{routing['routing']['verified_holds']} verified holds, "
+                  f"{routing['routing']['false_releases']} false releases)",
+                  f"- Stock orders solved and certified: "
+                  f"{routing['stock']['solved_and_certified']}/{routing['stock']['orders']}",
+                  f"- Peak RSS: {routing['peak_rss_kib']} KiB (recorded, not gated)",
+              ]
+          except FileNotFoundError:
+              lines.append("- Routing and stock benchmark did not produce output.")
+          with open(os.environ["GITHUB_STEP_SUMMARY"], "a") as summary:
+              summary.write("\n".join(lines) + "\n")
+          PY
+
+      - name: Upload benchmark results
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: quote-release-benchmarks-${{ github.event.pull_request.head.sha || github.sha }}
+          path: |
+            purchase-benchmark.json
+            routing-stock-benchmark.json
+          if-no-files-found: ignore
