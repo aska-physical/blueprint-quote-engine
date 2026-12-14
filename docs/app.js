@@ -1170,7 +1170,7 @@
       '</dl>',
       ex.hazards.length ? `<h4 class="panel-sub">Exact witnesses</h4><ol class="witness">${ex.hazards.map((h) =>
         `<li><span class="mono cls">${esc(h.cls)}</span><span>${esc(h.detail)}</span>${h.question ? `<span class="question">Estimator question: ${esc(h.question)}</span>` : ''}</li>`).join('')}</ol>`
-        : `<p class="panel-note">All six ambiguity classes pass; the Kantorovich gate holds (h = 0) and the cent interval is a single point.</p>`,
+        : `<p class="panel-note">All six ambiguity classes pass on this straight-line sheet. The Kantorovich gate holds (h = 0, zero curved primitives) and the cent interval is a single point.</p>`,
     ].join('');
 
     const floatHTML = [

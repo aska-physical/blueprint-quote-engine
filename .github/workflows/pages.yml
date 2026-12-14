@@ -44,6 +44,15 @@ jobs:
           if (dup.length) throw new Error('duplicate ids: ' + [...new Set(dup)].join(', '));
           const ext = html.match(/<(script|link)\b[^>]*\s(src|href)="(https?:)?\/\/[^"]*"/gi);
           if (ext) throw new Error('external asset reference: ' + ext.join('\n'));
+          for (const s of ['max |x·y| = 180',
+                           'synthetic straight-line demo, not a bid or a PDF-to-quote run',
+                           'synthetic fixture blueprints / s',
+                           '1,248 wrong releases and 0 false holds']) {
+            if (!html.includes(s)) throw new Error('missing review label: ' + s);
+          }
+          if (/max \|x·y\| = 288|products reach 288/.test(html)) {
+            throw new Error('local-frame product still labelled 288');
+          }
           console.log(`ok: ${tags.length} inline SVGs with viewBox, ${ids.length} unique ids, no external assets`);
           EOF
 
