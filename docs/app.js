@@ -63,19 +63,22 @@
     return (a.num < 0n && q * a.den !== a.num) ? q - 1n : q;
   }
 
-  /** Half-up rounding to an integer: floor(a + 1/2). */
+  /** Half-up rounding toward +infinity: floor(a + 1/2) (used for non-negative integer-cent quotes). */
   function qRoundHalfUp(a) { return qFloor(qAdd(a, Q(1n, 2n))); }
 
   /** The naive parser's coordinate conversion: Number(num) / Number(den). */
   function qToNumber(a) { return Number(a.num) / Number(a.den); }
 
+  /** Pure-BigInt integer floor square root via Newton iteration (arbitrary precision, no Number cast). */
   function isqrtB(n) {
     if (n < 0n) throw new RangeError('isqrt of negative');
     if (n < 2n) return n;
-    let x = BigInt(Math.floor(Math.sqrt(Number(n))));
-    while (x * x > n) x -= 1n;
-    while ((x + 1n) * (x + 1n) <= n) x += 1n;
-    return x;
+    let x = 1n << BigInt((n.toString(2).length + 1) >> 1);
+    while (true) {
+      const y = (x + n / x) >> 1n;
+      if (y >= x) return x;
+      x = y;
+    }
   }
 
   /** Exact square root of a rational if it is a perfect square, else null. */
