@@ -36,7 +36,7 @@ static void print_i128(ek_i128 v) {
 }
 
 static int parse_i128(const char *s, ek_i128 *out) {
-    if (!s || !*s) return 0;
+    if (!s || !*s || !out) return 0;
     int neg = 0;
     if (*s == '-') {
         neg = 1;
@@ -45,10 +45,14 @@ static int parse_i128(const char *s, ek_i128 *out) {
         s++;
     }
     if (!*s) return 0;
+    /* Cap magnitude at INT128_MAX so signed negation never overflows. */
+    const ek_u128 limit = (((ek_u128)1) << 127) - (ek_u128)1;
     ek_u128 acc = 0;
     while (*s) {
         if (*s < '0' || *s > '9') return 0;
-        acc = acc * 10 + (ek_u128)(*s - '0');
+        ek_u128 digit = (ek_u128)(*s - '0');
+        if (acc > (limit - digit) / (ek_u128)10) return 0;
+        acc = acc * (ek_u128)10 + digit;
         s++;
     }
     *out = neg ? -(ek_i128)acc : (ek_i128)acc;
@@ -138,6 +142,16 @@ static int run_selftest(void) {
             ek_rat_make(1001, 10), ek_rat_make(1004, 10), ek_rat_make(1, 1), 0, &q_out
         ) != 1 || q_out != 100) {
         fprintf(stderr, "SELFTEST FAIL: clean quote interval rejected\n");
+        return 1;
+    }
+
+    /* 7. parse_i128 fail-closed overflow guard */
+    ek_i128 parsed = 0;
+    if (parse_i128("9999999999999999999999999999999999999999", &parsed) != 0 ||
+        parse_i128("-170141183460469231731687303715884105728", &parsed) != 0 ||
+        parse_i128("170141183460469231731687303715884105727", &parsed) != 1 ||
+        parse_i128("-170141183460469231731687303715884105727", &parsed) != 1) {
+        fprintf(stderr, "SELFTEST FAIL: parse_i128 overflow boundary\n");
         return 1;
     }
 

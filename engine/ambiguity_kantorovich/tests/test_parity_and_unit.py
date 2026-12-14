@@ -82,6 +82,20 @@ def test_schema_rejects_floats_and_bools() -> None:
         rejected_bool = True
     _check(rejected_bool, "RateItemQ must reject boolean cents")
 
+    for bad_kw in (
+        {"wilkinson_gap_tol": Fraction(-1, 1000)},
+        {"wilkinson_collinear_tol": Fraction(-1, 10000)},
+        {"label_attach_margin": Fraction(-1, 2)},
+        {"label_max_radius": Fraction(-1, 1)},
+        {"max_quote_interval_cents": Fraction(-1, 1)},
+    ):
+        rejected_neg = False
+        try:
+            BlueprintSheet(sheet_id="NEG_TOL", unit_system="imperial_ft", scale_bars=(), polygons=(), **bad_kw)
+        except ValueError:
+            rejected_neg = True
+        _check(rejected_neg, f"BlueprintSheet must reject negative tolerance {bad_kw}")
+
 
 def test_orient2d_antisymmetry_and_translation() -> None:
     base = Fraction(10**12, 1)

@@ -91,13 +91,38 @@ else
   BENCH_ARGS+=(--c11-bench-n 2000)
 fi
 PYTHONPATH="$SCRIPT_DIR" python3 -I -B "$SCRIPT_DIR/python/run_benchmark.py" "${BENCH_ARGS[@]}"
-python3 -I -B - "$SCRIPT_DIR/results/benchmark_summary.json" "$BENCH_JSON" << 'PY'
+python3 -I -B - "$SCRIPT_DIR/results/benchmark_summary.json" "$BENCH_JSON" "$SCRIPT_DIR/results/parity_digest.json" "$PARITY_JSON" "$WITH_BENCH" << 'PY'
 import json, sys
+
 ref = json.load(open(sys.argv[1], encoding="utf-8"))
 cur = json.load(open(sys.argv[2], encoding="utf-8"))
-for key in ("verdict_stream_sha256", "total_blueprints", "n_clean", "n_hazard"):
-    if ref[key] != cur[key]:
-        raise SystemExit(f"Benchmark mismatch on {key}: {cur[key]!r} != {ref[key]!r}")
+ref_parity = json.load(open(sys.argv[3], encoding="utf-8"))
+cur_parity = json.load(open(sys.argv[4], encoding="utf-8"))
+with_bench = int(sys.argv[5])
+
+if ref_parity != cur_parity:
+    raise SystemExit(f"Parity digest mismatch: {cur_parity!r} != {ref_parity!r}")
+
+def strip_timing(doc: dict, include_c11: bool) -> dict:
+    out = {
+        k: v for k, v in doc.items()
+        if k not in ("exact_engine", "c11_throughput_bench")
+    }
+    out["exact_engine"] = {
+        k: v for k, v in doc["exact_engine"].items()
+        if k not in ("python_elapsed_s", "python_blueprints_per_sec")
+    }
+    if include_c11 and doc.get("c11_throughput_bench") is not None:
+        out["c11_throughput_bench"] = {
+            k: v for k, v in doc["c11_throughput_bench"].items()
+            if k not in ("elapsed_s", "blueprints_per_sec")
+        }
+    return out
+
+ref_det = strip_timing(ref, bool(with_bench))
+cur_det = strip_timing(cur, bool(with_bench))
+if ref_det != cur_det:
+    raise SystemExit(f"Full deterministic benchmark mismatch:\nCUR={cur_det!r}\nREF={ref_det!r}")
 if cur["exact_engine"]["silent_wrong_quotes"] != 0:
     raise SystemExit(f"Nonzero silent wrong quotes: {cur['exact_engine']['silent_wrong_quotes']}")
 if cur["exact_engine"]["recall_pct"] != 100.0 or cur["exact_engine"]["precision_pct"] != 100.0:
@@ -105,7 +130,7 @@ if cur["exact_engine"]["recall_pct"] != 100.0 or cur["exact_engine"]["precision_
 print(
     f"BENCHMARK_DETERMINISM_PASS: exact_silent_wrong=0/{cur['total_blueprints']} "
     f"vs b64={cur['naive_binary64_baseline']['total_silent_wrong_quotes']}/{cur['total_blueprints']} "
-    f"verdict_sha256={cur['verdict_stream_sha256'][:16]}..."
+    f"verdict_sha256={cur['verdict_stream_sha256'][:16]}... parity_cases={cur_parity['total_parity_cases']}"
 )
 PY
 

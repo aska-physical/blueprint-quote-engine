@@ -273,3 +273,12 @@ class BlueprintSheet:
             "max_quote_interval_cents",
             require_fraction(self.max_quote_interval_cents, "BlueprintSheet.max_quote_interval_cents"),
         )
+        for tol_name in (
+            "wilkinson_gap_tol",
+            "wilkinson_collinear_tol",
+            "label_attach_margin",
+            "label_max_radius",
+            "max_quote_interval_cents",
+        ):
+            if getattr(self, tol_name) < 0:
+                raise ValueError(f"BlueprintSheet.{tol_name} must be non-negative")
