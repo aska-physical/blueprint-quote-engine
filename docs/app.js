@@ -1,0 +1,1390 @@
+/*
+ * blueprint-quote-engine — engineering showcase runtime.
+ *
+ * Two evaluators run side by side on the same vertex data:
+ *   1. an exact rational engine on native BigInt (Rat = { num, den }, den > 0, gcd(num, den) = 1);
+ *   2. a naive IEEE-754 binary64 parser that converts each coordinate with
+ *      Number(num) / Number(den) and evaluates the same formulas unguarded.
+ *
+ * Nothing on the comparison panels is canned: every verdict, area, orientation
+ * value, drift figure and quote is recomputed whenever the scenario, coordinate
+ * frame or unit rate changes. Under Node.js the module exports the engine so CI
+ * can test it directly; in a browser it mounts the interactive demo.
+ */
+(function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ *
+   * 1. Exact rational arithmetic on BigInt
+   * ------------------------------------------------------------------ */
+
+  function absB(a) { return a < 0n ? -a : a; }
+
+  function gcdB(a, b) {
+    a = absB(a); b = absB(b);
+    while (b !== 0n) { const t = a % b; a = b; b = t; }
+    return a;
+  }
+
+  /** Construct a reduced rational with a positive denominator. */
+  function Q(num, den) {
+    let n = BigInt(num);
+    let d = den === undefined ? 1n : BigInt(den);
+    if (d === 0n) throw new RangeError('Rat: zero denominator');
+    if (d < 0n) { n = -n; d = -d; }
+    const g = gcdB(n, d);
+    if (g > 1n) { n /= g; d /= g; }
+    return Object.freeze({ num: n, den: d });
+  }
+
+  const ZERO = Q(0n);
+  const ONE = Q(1n);
+
+  function toQ(v) {
+    if (v !== null && typeof v === 'object' && typeof v.num === 'bigint') return v;
+    return Q(v);
+  }
+
+  const qAdd = (a, b) => Q(a.num * b.den + b.num * a.den, a.den * b.den);
+  const qSub = (a, b) => Q(a.num * b.den - b.num * a.den, a.den * b.den);
+  const qMul = (a, b) => Q(a.num * b.num, a.den * b.den);
+  const qDiv = (a, b) => Q(a.num * b.den, a.den * b.num);
+  const qNeg = (a) => Q(-a.num, a.den);
+  const qAbs = (a) => (a.num < 0n ? qNeg(a) : a);
+  const qSign = (a) => (a.num > 0n ? 1 : a.num < 0n ? -1 : 0);
+  const qCmp = (a, b) => qSign(qSub(a, b));
+  const qEq = (a, b) => a.num === b.num && a.den === b.den;
+  const qMin = (a, b) => (qCmp(a, b) <= 0 ? a : b);
+  const qMax = (a, b) => (qCmp(a, b) >= 0 ? a : b);
+
+  /** floor() for a rational, as BigInt. */
+  function qFloor(a) {
+    const q = a.num / a.den;
+    return (a.num < 0n && q * a.den !== a.num) ? q - 1n : q;
+  }
+
+  /** Half-up rounding to an integer: floor(a + 1/2). */
+  function qRoundHalfUp(a) { return qFloor(qAdd(a, Q(1n, 2n))); }
+
+  /** The naive parser's coordinate conversion: Number(num) / Number(den). */
+  function qToNumber(a) { return Number(a.num) / Number(a.den); }
+
+  function isqrtB(n) {
+    if (n < 0n) throw new RangeError('isqrt of negative');
+    if (n < 2n) return n;
+    let x = BigInt(Math.floor(Math.sqrt(Number(n))));
+    while (x * x > n) x -= 1n;
+    while ((x + 1n) * (x + 1n) <= n) x += 1n;
+    return x;
+  }
+
+  /** Exact square root of a rational if it is a perfect square, else null. */
+  function qSqrtExact(a) {
+    if (a.num < 0n) return null;
+    const rn = isqrtB(a.num), rd = isqrtB(a.den);
+    return (rn * rn === a.num && rd * rd === a.den) ? Q(rn, rd) : null;
+  }
+
+  /* ---------- formatting ---------- */
+
+  function groupDigits(s, sep) { return s.replace(/\B(?=(\d{3})+(?!\d))/g, sep || ','); }
+
+  /** "num/den" (or "num" when den = 1). group: true (commas), false, or 'thin' (narrow spaces). */
+  function qFrac(a, group) {
+    const g = group === false ? (s) => s : group === 'thin' ? (s) => groupDigits(s, '\u202f') : (s) => groupDigits(s);
+    const n = a.num < 0n ? '-' + g((-a.num).toString()) : g(a.num.toString());
+    return a.den === 1n ? n : n + '/' + g(a.den.toString());
+  }
+
+  /** Fixed-point decimal string, rounded half away from zero at `places`. */
+  function qFixed(a, places, group) {
+    const p = places === undefined ? 2 : places;
+    const scale = 10n ** BigInt(p);
+    const n = absB(a.num) * scale;
+    let q = n / a.den;
+    const r = n % a.den;
+    if (2n * r >= a.den) q += 1n;
+    let s = q.toString().padStart(p + 1, '0');
+    let ip = p > 0 ? s.slice(0, s.length - p) : s;
+    const fp = p > 0 ? s.slice(-p) : '';
+    if (group !== false) ip = groupDigits(ip);
+    const neg = a.num < 0n && q !== 0n;
+    return (neg ? '-' : '') + ip + (p > 0 ? '.' + fp : '');
+  }
+
+  /** Express a rational whose denominator divides a power of ten as "n/10^k". */
+  function qPow10(a) {
+    let d = a.den, k2 = 0, k5 = 0;
+    while (d % 2n === 0n) { d /= 2n; k2++; }
+    while (d % 5n === 0n) { d /= 5n; k5++; }
+    if (d !== 1n) return null;
+    const k = Math.max(k2, k5);
+    if (k === 0) return null;
+    const n = a.num * (10n ** BigInt(k)) / a.den;
+    return { num: n, k };
+  }
+
+  const SUP = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+  const sup = (k) => String(k).split('').map((ch) => SUP[ch]).join('');
+
+  /** "n/10ᵏ" rendering of a rational with a power-of-ten denominator, or null. */
+  function pow10Str(a) { const p = qPow10(a); return p ? p.num + '/10' + sup(p.k) : null; }
+
+  /** Rational lower approximation of sqrt(a) with `digits` decimal places. */
+  function qSqrtApprox(a, digits) {
+    const s = 10n ** BigInt(digits);
+    return Q(isqrtB(qFloor(qMul(a, Q(s * s)))), s);
+  }
+
+  function fmtCents(c) {
+    const neg = c < 0n; const v = neg ? -c : c;
+    return (neg ? '-' : '') + '$' + groupDigits((v / 100n).toString()) + '.' + (v % 100n).toString().padStart(2, '0');
+  }
+
+  function fmtNum(x, places) {
+    if (!Number.isFinite(x)) return String(x);
+    const p = places === undefined ? 2 : places;
+    const s = Math.abs(x).toFixed(p);
+    const parts = s.split('.');
+    const body = groupDigits(parts[0]) + (parts[1] ? '.' + parts[1] : '');
+    return (x < 0 && Number(s) !== 0 ? '-' : '') + body;
+  }
+
+  function fmtDollars(x) {
+    const neg = x < 0;
+    return (neg ? '-' : '') + '$' + fmtNum(Math.abs(x), 2);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 2. Exact planar geometry (PointQ / SegmentQ)
+   * ------------------------------------------------------------------ */
+
+  function PointQ(x, y) { return Object.freeze({ x: toQ(x), y: toQ(y) }); }
+  function SegmentQ(p0, p1) { return Object.freeze({ p0, p1 }); }
+
+  const ptAdd = (p, d) => PointQ(qAdd(p.x, d.x), qAdd(p.y, d.y));
+  const ptSub = (p, d) => PointQ(qSub(p.x, d.x), qSub(p.y, d.y));
+  const ptEq = (p, q) => qEq(p.x, q.x) && qEq(p.y, q.y);
+  const dot = (u, v) => qAdd(qMul(u.x, v.x), qMul(u.y, v.y));
+  const dist2Big = (a, b) => { const d = ptSub(b, a); return dot(d, d); };
+  const lerpPt = (a, b, t) => PointQ(qAdd(a.x, qMul(t, qSub(b.x, a.x))), qAdd(a.y, qMul(t, qSub(b.y, a.y))));
+
+  /** Exact orientation determinant (b - a) x (c - a). Positive = counter-clockwise. */
+  function orient2dBig(a, b, c) {
+    return qSub(qMul(qSub(b.x, a.x), qSub(c.y, a.y)), qMul(qSub(b.y, a.y), qSub(c.x, a.x)));
+  }
+
+  /** Exact twice-signed Shoelace area: sum of x_i * y_{i+1} - x_{i+1} * y_i. */
+  function shoelaceTwiceAreaBig(pts) {
+    let acc = ZERO;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = pts[(i + 1) % pts.length];
+      acc = qAdd(acc, qSub(qMul(p.x, q.y), qMul(q.x, p.y)));
+    }
+    return acc;
+  }
+
+  function onSegmentCollinear(a, b, p) {
+    return qCmp(p.x, qMin(a.x, b.x)) >= 0 && qCmp(p.x, qMax(a.x, b.x)) <= 0 &&
+           qCmp(p.y, qMin(a.y, b.y)) >= 0 && qCmp(p.y, qMax(a.y, b.y)) <= 0;
+  }
+
+  /**
+   * Exact segment intersection. Returns
+   *   { kind: 'proper', point, t }          interior crossing, point in Q^2
+   *   { kind: 'touch', point }              an endpoint lies on the other segment
+   *   { kind: 'overlap', from, to, length2 } collinear overlap of positive length
+   *   { kind: 'none' }
+   */
+  function segmentIntersectionBig(p0, p1, q0, q1) {
+    const d1 = orient2dBig(q0, q1, p0), d2 = orient2dBig(q0, q1, p1);
+    const d3 = orient2dBig(p0, p1, q0), d4 = orient2dBig(p0, p1, q1);
+    const s1 = qSign(d1), s2 = qSign(d2), s3 = qSign(d3), s4 = qSign(d4);
+    if (s1 * s2 < 0 && s3 * s4 < 0) {
+      const t = qDiv(d1, qSub(d1, d2));
+      return { kind: 'proper', point: lerpPt(p0, p1, t), t };
+    }
+    if (s1 === 0 && s2 === 0 && s3 === 0 && s4 === 0) {
+      const dir = ptSub(p1, p0);
+      const L2 = dot(dir, dir);
+      if (qSign(L2) === 0) return { kind: 'none' };
+      const t0 = qDiv(dot(ptSub(q0, p0), dir), L2);
+      const t1 = qDiv(dot(ptSub(q1, p0), dir), L2);
+      const lo = qMax(ZERO, qMin(t0, t1));
+      const hi = qMin(ONE, qMax(t0, t1));
+      const c = qCmp(lo, hi);
+      if (c < 0) {
+        const span = qSub(hi, lo);
+        return { kind: 'overlap', from: lerpPt(p0, p1, lo), to: lerpPt(p0, p1, hi), length2: qMul(L2, qMul(span, span)) };
+      }
+      if (c === 0) return { kind: 'touch', point: lerpPt(p0, p1, lo) };
+      return { kind: 'none' };
+    }
+    if (s1 === 0 && onSegmentCollinear(q0, q1, p0)) return { kind: 'touch', point: p0 };
+    if (s2 === 0 && onSegmentCollinear(q0, q1, p1)) return { kind: 'touch', point: p1 };
+    if (s3 === 0 && onSegmentCollinear(p0, p1, q0)) return { kind: 'touch', point: q0 };
+    if (s4 === 0 && onSegmentCollinear(p0, p1, q1)) return { kind: 'touch', point: q1 };
+    return { kind: 'none' };
+  }
+
+  function ringSegments(ring) {
+    return ring.map((p, i) => SegmentQ(p, ring[(i + 1) % ring.length]));
+  }
+
+  /** All non-adjacent edge contacts of a closed ring, plus adjacent collinear back-tracking. */
+  function selfIntersectionsBig(ring) {
+    const segs = ringSegments(ring), n = segs.length, out = [];
+    for (let i = 0; i < n; i++) {
+      for (let j = i + 1; j < n; j++) {
+        const adjacent = (j === i + 1) || (i === 0 && j === n - 1);
+        const r = segmentIntersectionBig(segs[i].p0, segs[i].p1, segs[j].p0, segs[j].p1);
+        if (adjacent ? r.kind === 'overlap' : r.kind !== 'none') out.push(Object.assign({ i, j }, r));
+      }
+    }
+    return out;
+  }
+
+  /** Boundary chain continuity: seg[i].p1 must equal seg[i+1].p0 exactly (with wrap-around). */
+  function chainClosureBig(segs) {
+    const breaks = [];
+    for (let i = 0; i < segs.length; i++) {
+      const j = (i + 1) % segs.length;
+      if (!ptEq(segs[i].p1, segs[j].p0)) {
+        breaks.push({ i, j, from: segs[i].p1, to: segs[j].p0, gap2: dist2Big(segs[i].p1, segs[j].p0) });
+      }
+    }
+    return { closed: breaks.length === 0, breaks };
+  }
+
+  /**
+   * Wilkinson-tube pinch audit. For each vertex triple (a, b, c) the squared distance of b
+   * from chord ac is orient^2 / |ac|^2. A non-zero orientation whose distance is below the
+   * tube radius is a sub-tolerance pinch: rounding can silently collapse or keep the vertex.
+   */
+  function pinchAuditBig(pts, closed, tol) {
+    const rows = [], n = pts.length, tol2 = qMul(tol, tol);
+    const idx = [];
+    if (closed) for (let i = 0; i < n; i++) idx.push([(i + n - 1) % n, i, (i + 1) % n]);
+    else for (let i = 1; i < n - 1; i++) idx.push([i - 1, i, i + 1]);
+    for (const [ia, ib, ic] of idx) {
+      const a = pts[ia], b = pts[ib], c = pts[ic];
+      const o = orient2dBig(a, b, c);
+      const ac2 = dist2Big(a, c);
+      const d2 = qSign(ac2) === 0 ? null : qDiv(qMul(o, o), ac2);
+      const pinch = qSign(o) !== 0 && d2 !== null && qCmp(d2, tol2) < 0;
+      rows.push({ ia, ib, ic, a, b, c, orient: o, dist2: d2, pinch, collinear: qSign(o) === 0 });
+    }
+    return rows;
+  }
+
+  /** Exact Sutherland–Hodgman clip of `subject` by convex counter-clockwise `clip`. */
+  function clipConvexBig(subject, clip) {
+    let out = subject.slice();
+    for (let e = 0; e < clip.length && out.length; e++) {
+      const A = clip[e], B = clip[(e + 1) % clip.length];
+      const inp = out; out = [];
+      for (let k = 0; k < inp.length; k++) {
+        const P = inp[k], N = inp[(k + 1) % inp.length];
+        const oP = orient2dBig(A, B, P), oN = orient2dBig(A, B, N);
+        const sP = qSign(oP), sN = qSign(oN);
+        if (sP >= 0) out.push(P);
+        if ((sP > 0 && sN < 0) || (sP < 0 && sN > 0)) out.push(lerpPt(P, N, qDiv(oP, qSub(oP, oN))));
+      }
+      out = out.filter((p, i) => !ptEq(p, out[(i + 1) % out.length]) || out.length === 1);
+    }
+    return out;
+  }
+
+  function isConvexBig(ring) {
+    if (ring.length < 3) return false;
+    let sgn = 0;
+    for (let i = 0; i < ring.length; i++) {
+      const s = qSign(orient2dBig(ring[i], ring[(i + 1) % ring.length], ring[(i + 2) % ring.length]));
+      if (s === 0) continue;
+      if (sgn === 0) sgn = s; else if (s !== sgn) return false;
+    }
+    return sgn !== 0;
+  }
+
+  function ccw(ring) { return qSign(shoelaceTwiceAreaBig(ring)) < 0 ? ring.slice().reverse() : ring; }
+
+  /** Exact overlap area of two convex rings, or null when either ring is non-convex. */
+  function overlapBig(ringA, ringB) {
+    if (!isConvexBig(ringA) || !isConvexBig(ringB)) return null;
+    const poly = clipConvexBig(ccw(ringA), ccw(ringB));
+    const twice = poly.length >= 3 ? qAbs(shoelaceTwiceAreaBig(poly)) : ZERO;
+    return { polygon: poly, area: qDiv(twice, Q(2n)) };
+  }
+
+  /** Collinear duplicated boundary between two rings (positive-length overlaps only). */
+  function duplicateEdgesBig(ringA, ringB) {
+    const out = [];
+    for (const a of ringSegments(ringA)) {
+      for (const b of ringSegments(ringB)) {
+        const r = segmentIntersectionBig(a.p0, a.p1, b.p0, b.p1);
+        if (r.kind === 'overlap') out.push(r);
+      }
+    }
+    return out;
+  }
+
+  /** Even–odd point-in-ring test, exact, half-open in y. */
+  function pointInRingBig(p, ring) {
+    let inside = false;
+    for (let i = 0; i < ring.length; i++) {
+      const a = ring[i], b = ring[(i + 1) % ring.length];
+      if ((qCmp(a.y, p.y) > 0) !== (qCmp(b.y, p.y) > 0)) {
+        const xint = qAdd(a.x, qDiv(qMul(qSub(p.y, a.y), qSub(b.x, a.x)), qSub(b.y, a.y)));
+        if (qCmp(p.x, xint) < 0) inside = !inside;
+      }
+    }
+    return inside;
+  }
+
+  /** Split a ring with exactly one proper self-crossing into its two lobes. */
+  function splitAtCrossing(ring, i, j, X) {
+    const lobeA = ring.slice(0, i + 1).concat([X], ring.slice(j + 1));
+    const lobeB = [X].concat(ring.slice(i + 1, j + 1));
+    return [lobeA, lobeB];
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 3. Units, rate card and exact integer-cent quoting
+   * ------------------------------------------------------------------ */
+
+  const FOOT_M = Q(3048n, 10000n);              // international foot, exact
+  const SQFT_M2 = qMul(FOOT_M, FOOT_M);          // 9290304 / 100000000 m^2
+
+  function lengthToMetres(v, unit) {
+    if (unit === 'm') return v;
+    if (unit === 'mm') return qDiv(v, Q(1000n));
+    if (unit === 'ft') return qMul(v, FOOT_M);
+    throw new RangeError('unknown length unit ' + unit);
+  }
+
+  const UNIT_FAMILY = { m2: 'metric', sqft: 'imperial' };
+  const UNIT_LABEL = { m2: 'm²', sqft: 'ft²' };
+
+  const MARKUPS = Object.freeze([
+    ['waste', Q(105n, 100n)],
+    ['overhead', Q(110n, 100n)],
+    ['profit', Q(108n, 100n)],
+    ['tax', Q(107n, 100n)],
+  ]);
+  const MOBILISATION_CENTS = 25000n;
+
+  /**
+   * Exact quote: rate_cents x quantity x 1.05 x 1.10 x 1.08 x 1.07, rounded half-up to an
+   * integer cent, plus $250.00 mobilisation. Reports an exact half-cent tie.
+   */
+  function quoteCentsExact(qty, rateCents) {
+    let x = qMul(qty, Q(rateCents));
+    for (const m of MARKUPS) x = qMul(x, m[1]);
+    const line = qRoundHalfUp(x);
+    return {
+      preRounding: x,
+      lineCents: line,
+      totalCents: line + MOBILISATION_CENTS,
+      halfCentTie: x.den === 2n,
+    };
+  }
+
+  /** The naive parser's quote: unguarded float products and Math.round on dollars x 100. */
+  function quoteFloat(qty, rateDollars) {
+    const line = rateDollars * qty * 1.05 * 1.10 * 1.08 * 1.07;
+    const lineRounded = Math.round(line * 100) / 100;
+    return { line, lineRounded, total: lineRounded + 250 };
+  }
+
+  /** Parse a dollar amount ("185", "185.00", "$1,250.5") exactly into integer cents. */
+  function parseRateCents(str) {
+    const s = String(str).trim().replace(/^\$/, '').replace(/,/g, '');
+    const m = /^(\d{1,6})(?:\.(\d{0,2}))?$/.exec(s);
+    if (!m) return null;
+    const cents = BigInt(m[1]) * 100n + BigInt((m[2] || '').padEnd(2, '0'));
+    return cents > 0n ? cents : null;
+  }
+
+  function rateCard(rateCentsM2) {
+    return {
+      'CONC-SLAB-M2': { unit: 'm2', rateCents: rateCentsM2, label: 'Concrete slab / flooring' },
+      'CONC-SLAB-SQFT': { unit: 'sqft', rateCents: 1725n, label: 'Concrete slab, imperial SKU' },
+    };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 4. Scenarios (local coordinates; the survey offset is added exactly)
+   * ------------------------------------------------------------------ */
+
+  const P = PointQ;
+  const E8 = Q(1n, 100000000n);
+  const FRAMES = Object.freeze({
+    local: { id: 'local', label: 'Local Origin (0, 0)', offset: P(0, 0) },
+    utm: { id: 'utm', label: 'UTM Survey (500,000,000, 400,000,000)', offset: P(500000000, 400000000) },
+  });
+
+  const HAZARD_CLASSES = Object.freeze([
+    'SCALE_DIM_CONFLICT',
+    'WILKINSON_UNCLOSED_GAP',
+    'OVERLAPPING_TAKEOFF_REGION',
+    'AMBIGUOUS_LABEL_ATTACHMENT',
+    'UNPRICED_ELEMENT',
+    'UNIT_OR_ROUNDING_BOUNDARY',
+  ]);
+
+  const TOL = Object.freeze({
+    scaleRelTol: Q(1n, 200n),     // 0.5 %
+    pinchTol: Q(1n, 100n),        // 0.01 m Wilkinson tube radius
+    gapTol: Q(1n, 100n),          // gaps below 0.01 m are snap-ambiguous
+  });
+
+  const SCENARIOS = Object.freeze([
+    {
+      id: 's1', index: 1, title: 'Clean UTM survey footprint', tab: 'Clean UTM footprint',
+      expect: ['CERTIFIED'], defaultFrame: 'utm', sku: 'CONC-SLAB-M2',
+      unitLabel: 'm', scaleBar: { du: Q(1n), metres: Q(1n) }, callouts: [], chains: [],
+      regions: [{ id: 'S-1', name: 'Slab S-1', tag: P(5, 6),
+        ring: [P(0, 0), P(18, 0), P(18, 10), P(11, 10), P(11, 16), P(0, 16)] }],
+      brief: 'Orthogonal L-shaped concrete slab, 18 × 10 + 11 × 6 = 246.00 m² (exact 2A = 492). ' +
+        'Survey offsets push each Shoelace product xᵢ·yᵢ₊₁ to about 2 × 10¹⁷, more than 22 × 2⁵³.',
+    },
+    {
+      id: 's2', index: 2, title: 'Near-collinear sliver at UTM (5e8, 4e8)', tab: 'Near-collinear sliver',
+      expect: ['WILKINSON_UNCLOSED_GAP'], defaultFrame: 'utm', sku: 'CONC-SLAB-M2',
+      unitLabel: 'm', scaleBar: { du: Q(1n), metres: Q(1n) }, callouts: [],
+      regions: [{ id: 'PP-1', name: 'Parapet sliver', tag: P(12, 1),
+        ring: [P(0, 0), P(12, 0), P(24, qAdd(ONE, E8)), P(12, 2)] }],
+      chains: [{ id: 'C-1', name: 'Coping triad', pts: [P(0, 0), P(18, 1), P(36, qAdd(Q(2n), E8))] }],
+      brief: 'Tapered parapet sliver plus the coping triad (0, 0) → (18, 1) → (36, 2 + 1/10⁸). ' +
+        'The middle vertex sits about 5 × 10⁻⁹ m off its chord: inside the 0.01 m Wilkinson tube, yet not collinear.',
+    },
+    {
+      id: 's3', index: 3, title: 'Self-intersecting boundary', tab: 'Self-intersecting bowtie',
+      expect: ['OVERLAPPING_TAKEOFF_REGION'], defaultFrame: 'local', sku: 'CONC-SLAB-M2',
+      unitLabel: 'm', scaleBar: { du: Q(1n), metres: Q(1n) }, callouts: [], chains: [],
+      regions: [{ id: 'S-3', name: 'Bowtie slab', tag: P(9, 2),
+        ring: [P(0, 0), P(20, 0), P(4, 12), P(20, 12)] }],
+      brief: 'Asymmetric bowtie: edges (20, 0) → (4, 12) and (20, 12) → (0, 0) cross. ' +
+        'The signed Shoelace sum is non-zero (2A = +48) because the two lobes cancel only partly.',
+    },
+    {
+      id: 's4', index: 4, title: 'Unclosed wall loop', tab: 'Unclosed wall loop',
+      expect: ['WILKINSON_UNCLOSED_GAP'], defaultFrame: 'local', sku: 'CONC-SLAB-M2',
+      unitLabel: 'm', scaleBar: { du: Q(1n), metres: Q(1n) }, callouts: [], chains: [],
+      regions: [{ id: 'S-4', name: 'Slab S-4', tag: P(8, 5),
+        segments: [
+          SegmentQ(P(0, 0), P(16, 0)),
+          SegmentQ(P(16, 0), P(16, 10)),
+          SegmentQ(P(16, 10), P(0, 10)),
+          SegmentQ(P(0, 10), P(0, Q(1n, 500n))),
+        ] }],
+      brief: 'Four wall segments that stop 2 mm (1/500 m) short of the origin. ' +
+        'Exact chain continuity requires seg[i].p1 = seg[i+1].p0, including the wrap-around.',
+    },
+    {
+      id: 's5', index: 5, title: 'Duplicate / overlapping segment', tab: 'Overlapping zones',
+      expect: ['OVERLAPPING_TAKEOFF_REGION'], defaultFrame: 'local', sku: 'CONC-SLAB-M2',
+      unitLabel: 'm', scaleBar: { du: Q(1n), metres: Q(1n) }, callouts: [], chains: [],
+      regions: [
+        { id: 'A', name: 'Zone A', tag: P(5, 5), ring: [P(0, 0), P(14, 0), P(14, 10), P(0, 10)] },
+        { id: 'B', name: 'Zone B', tag: P(18, 5), ring: [P(10, 0), P(22, 0), P(22, 10), P(10, 10)] },
+      ],
+      brief: 'Zone A [0, 14] × [0, 10] = 140 m² and Zone B [10, 22] × [0, 10] = 120 m² share a ' +
+        '4 m × 10 m strip and duplicate collinear boundary on y = 0 and y = 10.',
+    },
+    {
+      id: 's6', index: 6, title: 'Unit / scale mismatch', tab: 'Unit / scale mismatch',
+      expect: ['SCALE_DIM_CONFLICT', 'UNIT_OR_ROUNDING_BOUNDARY'], defaultFrame: 'local', sku: 'CONC-SLAB-SQFT',
+      unitLabel: 'du', scaleBar: { du: Q(10n), metres: Q(10n) }, chains: [],
+      callouts: [{ region: 0, edge: 2, value: Q(35n), unit: 'ft', text: '35\'-0"' }],
+      regions: [{ id: 'S-6', name: 'Slab bay S-6', tag: P(5, 4),
+        ring: [P(0, 0), P(10, 0), P(10, 8), P(0, 8)] }],
+      brief: 'A 10 du × 8 du bay. The scale bar says 10 du = 10 m; the printed callout says the 10 du wall is 35 ft. ' +
+        'The polygon is metric but its SKU is priced per ft².',
+    },
+  ]);
+
+  function scenarioById(id) {
+    const s = SCENARIOS.find((x) => x.id === id);
+    if (!s) throw new RangeError('unknown scenario ' + id);
+    return s;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 5. Exact audit (fail-closed) and naive binary64 evaluation
+   * ------------------------------------------------------------------ */
+
+  function shiftRegion(r, d) {
+    const segments = r.segments
+      ? r.segments.map((s) => SegmentQ(ptAdd(s.p0, d), ptAdd(s.p1, d)))
+      : ringSegments(r.ring.map((p) => ptAdd(p, d)));
+    return { id: r.id, name: r.name, tag: ptAdd(r.tag, d), segments, vertices: segments.map((s) => s.p0) };
+  }
+
+  /** Largest |x_i * y_{i+1}| or |x_{i+1} * y_i| Shoelace product, exact. */
+  function maxShoelaceProduct(pts) {
+    let best = ZERO;
+    for (let i = 0; i < pts.length; i++) {
+      const p = pts[i], q = pts[(i + 1) % pts.length];
+      for (const v of [qAbs(qMul(p.x, q.y)), qAbs(qMul(q.x, p.y))]) if (qCmp(v, best) > 0) best = v;
+    }
+    return best;
+  }
+
+  function runExact(scn, frame, card) {
+    const d = FRAMES[frame].offset;
+    const regions = scn.regions.map((r) => shiftRegion(r, d));
+    const chains = scn.chains.map((c) => ({ id: c.id, name: c.name, pts: c.pts.map((p) => ptAdd(p, d)) }));
+    const hazards = [];
+    const add = (cls, detail, extra) => hazards.push(Object.assign({ cls, detail }, extra || {}));
+    const scale = qDiv(scn.scaleBar.metres, scn.scaleBar.du);   // metres per drawing unit
+    const scale2 = qMul(scale, scale);
+
+    const regionResults = regions.map((r) => {
+      const closure = chainClosureBig(r.segments);
+      const pts = r.vertices;
+      const openPts = closure.closed ? pts : pts.concat([r.segments[r.segments.length - 1].p1]);
+      const pinches = pinchAuditBig(closure.closed ? pts : openPts, closure.closed, TOL.pinchTol);
+      const crossings = closure.closed ? selfIntersectionsBig(pts) : [];
+      const twiceArea = shoelaceTwiceAreaBig(pts);
+      return { region: r, closure, pinches, crossings, twiceArea, maxProduct: maxShoelaceProduct(pts) };
+    });
+
+    // Stage 1a: WILKINSON_UNCLOSED_GAP — chain closure and tube pinches.
+    for (const rr of regionResults) {
+      for (const b of rr.closure.breaks) {
+        const sub = qCmp(b.gap2, qMul(TOL.gapTol, TOL.gapTol)) < 0;
+        add('WILKINSON_UNCLOSED_GAP',
+          `${rr.region.name}: seg[${b.i}].p1 ≠ seg[${b.j}].p0; squared gap ${qFrac(b.gap2)} m²` +
+          (sub ? ' (below the 0.01 m snap tolerance, so rounding would silently close it)' : ''),
+          { kind: 'gap', region: rr.region.id, break: b,
+            question: `Is the corner of ${rr.region.name} at seg[${b.j}].p0 closed, or is there a deliberate opening between ` +
+              `${ptStr(b.from)} and ${ptStr(b.to)}?` });
+      }
+      for (const pr of rr.pinches.filter((x) => x.pinch)) {
+        add('WILKINSON_UNCLOSED_GAP', `${rr.region.name}: vertex ${pr.ib} is a sub-tolerance pinch (orient2d = ${qFrac(pr.orient)})`,
+          { kind: 'pinch', region: rr.region.id, row: pr });
+      }
+    }
+    const chainResults = chains.map((c) => ({ chain: c, pinches: pinchAuditBig(c.pts, false, TOL.pinchTol) }));
+    for (const cr of chainResults) {
+      for (const pr of cr.pinches.filter((x) => x.pinch)) {
+        const p10 = pow10Str(pr.orient);
+        const distNm = qMul(qDiv(qAbs(pr.orient), qSqrtApprox(dist2Big(pr.a, pr.c), 12)), Q(10n ** 9n));
+        add('WILKINSON_UNCLOSED_GAP',
+          `${cr.chain.name}: orient2d(a, b, c) = ${qFrac(pr.orient)}${p10 ? ' = ' + p10 : ''} ≠ 0, ` +
+          `yet b lies ≈ ${qFixed(distNm, 2)} × 10⁻⁹ m from chord ac, inside the 0.01 m tube`,
+          { kind: 'pinch', chain: cr.chain.id, row: pr,
+            question: `Is the ${cr.chain.name.toLowerCase()} one straight run (merge vertex b) or a genuine kink at ${ptStr(pr.b)}?` });
+      }
+    }
+
+    // Stage 1b: OVERLAPPING_TAKEOFF_REGION — self-intersection, zero area, overlaps, duplicate edges.
+    for (const rr of regionResults) {
+      for (const c of rr.crossings) {
+        add('OVERLAPPING_TAKEOFF_REGION',
+          `${rr.region.name}: edge ${c.i} crosses edge ${c.j}` + (c.point ? ` at exact point ${ptStr(c.point)}` : ''),
+          { kind: 'crossing', region: rr.region.id, crossing: c,
+            question: `Should ${rr.region.name} be two separate slabs meeting at ${c.point ? ptStr(c.point) : 'the crossing'}, or is the vertex order wrong?` });
+      }
+      if (rr.closure.closed && qSign(rr.twiceArea) === 0) {
+        add('OVERLAPPING_TAKEOFF_REGION', `${rr.region.name}: zero signed area loop`, { kind: 'zero-area', region: rr.region.id });
+      }
+    }
+    const overlaps = [], duplicates = [];
+    for (let i = 0; i < regionResults.length; i++) {
+      for (let j = i + 1; j < regionResults.length; j++) {
+        const A = regionResults[i], B = regionResults[j];
+        const ov = overlapBig(A.region.vertices, B.region.vertices);
+        if (ov === null) {
+          add('OVERLAPPING_TAKEOFF_REGION', `${A.region.name} / ${B.region.name}: non-convex pair, overlap not certifiable`, { kind: 'overlap-unknown' });
+        } else if (qSign(ov.area) > 0) {
+          overlaps.push({ a: A.region.id, b: B.region.id, area: ov.area, polygon: ov.polygon });
+          add('OVERLAPPING_TAKEOFF_REGION',
+            `${A.region.name} ∩ ${B.region.name}: ${qFrac(qMul(ov.area, scale2))} m² billed twice`,
+            { kind: 'overlap', area: ov.area,
+              question: `Which zone owns the shared ${qFixed(qMul(ov.area, scale2), 2)} m² strip: ${A.region.name} or ${B.region.name}?` });
+        }
+        for (const dup of duplicateEdgesBig(A.region.vertices, B.region.vertices)) {
+          duplicates.push(dup);
+          add('OVERLAPPING_TAKEOFF_REGION',
+            `Duplicated collinear boundary ${ptStr(dup.from)} → ${ptStr(dup.to)} (length² ${qFrac(dup.length2)} m²)`,
+            { kind: 'duplicate', dup });
+        }
+      }
+    }
+
+    // Stage 1c: AMBIGUOUS_LABEL_ATTACHMENT — each tag must sit inside exactly its own region.
+    for (const rr of regionResults) {
+      if (!rr.closure.closed) continue;
+      const hits = regionResults.filter((o) => o.closure.closed && pointInRingBig(rr.region.tag, o.region.vertices));
+      if (hits.length !== 1 || hits[0] !== rr) {
+        add('AMBIGUOUS_LABEL_ATTACHMENT', `${rr.region.name}: tag attaches to ${hits.length} regions`, { kind: 'label' });
+      }
+    }
+
+    // Stage 1d: SCALE_DIM_CONFLICT — printed callouts against vector length x scale.
+    const scaleChecks = [];
+    for (const c of scn.callouts) {
+      const rr = regionResults[c.region];
+      const seg = rr.region.segments[c.edge];
+      const len2m = qMul(dist2Big(seg.p0, seg.p1), scale2);
+      const calloutM = lengthToMetres(c.value, c.unit);
+      const c2 = qMul(calloutM, calloutM);
+      const hi = qMul(len2m, qMul(qAdd(ONE, TOL.scaleRelTol), qAdd(ONE, TOL.scaleRelTol)));
+      const lo = qMul(len2m, qMul(qSub(ONE, TOL.scaleRelTol), qSub(ONE, TOL.scaleRelTol)));
+      const conflict = qCmp(c2, hi) > 0 || qCmp(c2, lo) < 0;
+      const lenM = qSqrtExact(len2m);
+      const rel = lenM ? qDiv(qAbs(qSub(calloutM, lenM)), lenM) : null;
+      const check = { callout: c, lengthM: lenM, calloutM, rel, conflict, segment: seg };
+      scaleChecks.push(check);
+      if (conflict) {
+        const p10 = rel ? pow10Str(rel) : null;
+        add('SCALE_DIM_CONFLICT',
+          `Callout ${c.text} = ${c.value.num} ft × 3048/10000 = ${qFrac(calloutM)} m, but edge ${c.edge} measures ` +
+          `${lenM ? qFrac(lenM) : '√' + qFrac(len2m)} m by the scale bar; relative conflict ${rel ? qFrac(rel) : '—'}` +
+          (p10 ? ` = ${p10} = ${qFixed(qMul(rel, Q(100n)), 2)} %` : '') + ' > 0.5 %',
+          { kind: 'scale', check,
+            question: `Which governs edge ${c.edge}: the scale bar (${lenM ? qFixed(lenM, 3) : '?'} m) or the printed ${c.text} callout (${qFixed(calloutM, 3)} m)?` });
+      }
+    }
+
+    // Stage 1e: UNPRICED_ELEMENT and UNIT_OR_ROUNDING_BOUNDARY — rate-card resolution.
+    const sku = card[scn.sku];
+    if (!sku) add('UNPRICED_ELEMENT', `SKU ${scn.sku} is missing from the active rate card`, { kind: 'unpriced' });
+    if (sku && UNIT_FAMILY[sku.unit] !== 'metric') {
+      add('UNIT_OR_ROUNDING_BOUNDARY',
+        `Polygon quantity is in m² (metric sheet) but SKU ${scn.sku} is priced per ${UNIT_LABEL[sku.unit]}; ` +
+        `1 ft² = ${qFrac(SQFT_M2)} m² — no implicit conversion is allowed`,
+        { kind: 'unit', question: `Re-price ${scn.sku} per m², or confirm an explicit m² → ft² conversion for this line item?` });
+    }
+
+    // Quantities.
+    const netTwice = regionResults.reduce((acc, rr) => qAdd(acc, rr.twiceArea), ZERO);
+    const areaM2 = qMul(qDiv(qAbs(netTwice), Q(2n)), scale2);
+
+    // Exact reference quantity (used only for the drift readout; never released on HOLD):
+    // lobe-resolved areas minus pairwise overlaps, converted into the SKU's unit.
+    let refM2 = ZERO, lobes = null, refResolvable = true;
+    for (const rr of regionResults) {
+      const proper = rr.crossings.filter((c) => c.kind === 'proper');
+      if (proper.length === 1) {
+        const c = proper[0];
+        lobes = splitAtCrossing(rr.region.vertices, c.i, c.j, c.point).map((l) => qDiv(qAbs(shoelaceTwiceAreaBig(l)), Q(2n)));
+        refM2 = qAdd(refM2, qAdd(lobes[0], lobes[1]));
+      } else if (proper.length > 1) {
+        refResolvable = false;
+      } else {
+        refM2 = qAdd(refM2, qDiv(qAbs(rr.twiceArea), Q(2n)));
+      }
+    }
+    for (const ov of overlaps) refM2 = qSub(refM2, ov.area);
+    refM2 = qMul(refM2, scale2);
+    const refQty = sku && sku.unit === 'sqft' ? qDiv(refM2, SQFT_M2) : refM2;
+
+    // Stage 2: Newton–Kantorovich gate. Every primitive in these sheets is a straight segment, so the
+    // Newton map is exact after one step: beta * eta * L = 0, h = 0 <= 1/2.
+    const stage2 = { primitives: regions.reduce((n, r) => n + r.segments.length, 0) + chains.reduce((n, c) => n + c.pts.length - 1, 0),
+      curved: 0, h: ZERO, pass: true };
+
+    // Stage 3: monotone interval pricing and the tolerance gate.
+    const policy = scn.roundingPolicy || 'HALF_UP';
+    const stage1Pass = hazards.length === 0;
+    let quote = null, stage3 = null;
+    if (stage1Pass && sku) {
+      const qLo = quoteCentsExact(areaM2, sku.rateCents);
+      const qHi = quoteCentsExact(areaM2, sku.rateCents);   // interval [A, A]: no curved spread
+      const spread = qAbs(qSub(qHi.preRounding, qLo.preRounding));
+      stage3 = { qMin: qLo, qMax: qHi, spreadCents: spread, sameCent: qLo.lineCents === qHi.lineCents, halfCentTie: qLo.halfCentTie };
+      if (qLo.halfCentTie && policy === 'UNSPECIFIED') {
+        add('UNIT_OR_ROUNDING_BOUNDARY', 'Exact half-cent tie under UNSPECIFIED rounding policy', { kind: 'tie' });
+      } else if (qCmp(spread, Q(1n)) <= 0 && stage3.sameCent) {
+        quote = qLo;
+      }
+    }
+    const refQuote = sku && refResolvable ? quoteCentsExact(refQty, sku.rateCents) : null;
+    const classes = Array.from(new Set(hazards.map((h) => h.cls)));
+
+    return {
+      verdict: hazards.length === 0 && quote ? 'CERTIFIED' : 'HOLD',
+      classes, hazards, regions: regionResults, chains: chainResults, overlaps, duplicates, scaleChecks,
+      scale, twiceArea: netTwice, areaM2, lobes, refQty, refM2, refQuote, quote, stage2, stage3, sku,
+      skuUnit: sku ? sku.unit : 'm2', frame, offset: d,
+    };
+  }
+
+  function ptStr(p) { return '(' + qFrac(p.x, 'thin') + ', ' + qFrac(p.y, 'thin') + ')'; }
+
+  /* ---------- naive binary64 parser ---------- */
+
+  const toF = (p) => [qToNumber(p.x), qToNumber(p.y)];
+
+  /** Unguarded binary64 Shoelace with implicit loop closure: acc += x0 * y1 - x1 * y0. */
+  function shoelaceTwiceAreaF(pts) {
+    let acc = 0;
+    for (let i = 0; i < pts.length; i++) {
+      const [x0, y0] = pts[i], [x1, y1] = pts[(i + 1) % pts.length];
+      acc += x0 * y1 - x1 * y0;
+    }
+    return acc;
+  }
+
+  /** Unguarded binary64 orientation. */
+  function orient2dF(a, b, c) {
+    return (b[0] - a[0]) * (c[1] - a[1]) - (b[1] - a[1]) * (c[0] - a[0]);
+  }
+
+  function runFloat(scn, frame, card) {
+    const d = FRAMES[frame].offset;
+    const regions = scn.regions.map((r) => shiftRegion(r, d));
+    const scale = qToNumber(scn.scaleBar.metres) / qToNumber(scn.scaleBar.du);
+    let qty = 0, twice = 0;
+    const perRegion = regions.map((r) => {
+      const ptsF = r.vertices.map(toF);            // takes seg.p0 only: the loop is closed implicitly
+      const t = shoelaceTwiceAreaF(ptsF);
+      const area = Math.abs(t) / 2 * scale * scale;
+      qty += area; twice += t;
+      return { id: r.id, twice: t, area };
+    });
+    const sku = card[scn.sku] || { rateCents: 0n, unit: 'm2' };
+    const rateDollars = Number(sku.rateCents) / 100;   // unit family never checked
+    return { qty, twice, perRegion, rateDollars, quote: quoteFloat(qty, rateDollars), verdict: 'QUOTED' };
+  }
+
+  /** Orientation rows: exact BigInt value against binary64 at every audited vertex triple. */
+  function orientRows(exact) {
+    const rows = [];
+    const push = (label, pr) => {
+      const f = orient2dF(toF(pr.a), toF(pr.b), toF(pr.c));
+      const se = qSign(pr.orient), sf = Math.sign(f);
+      rows.push({ label, exact: pr.orient, float: f, exactSign: se, floatSign: sf, flip: se !== sf, pinch: pr.pinch });
+    };
+    for (const cr of exact.chains) cr.pinches.forEach((pr) => push(`${cr.chain.id} · b = v${pr.ib}`, pr));
+    for (const rr of exact.regions) rr.pinches.forEach((pr) => push(`${rr.region.id} · v${pr.ib}`, pr));
+    return rows;
+  }
+
+  /**
+   * Run one scenario end to end. `opts.frame` is 'local' or 'utm' (default: the scenario's
+   * documented frame); `opts.rateCents` is the m² unit rate in integer cents (default 18500).
+   */
+  function runScenario(id, opts) {
+    const scn = scenarioById(id);
+    const o = opts || {};
+    const frame = o.frame || scn.defaultFrame;
+    if (!FRAMES[frame]) throw new RangeError('unknown frame ' + frame);
+    const rateCents = o.rateCents === undefined ? 18500n : BigInt(o.rateCents);
+    const card = rateCard(rateCents);
+    const exact = runExact(scn, frame, card);
+    const float = runFloat(scn, frame, card);
+    const refQtyN = qToNumber(exact.refQty);
+    const refTotal = exact.refQuote ? Number(exact.refQuote.totalCents) / 100 : NaN;
+    const drift = {
+      qty: float.qty - refQtyN,
+      pct: refQtyN === 0 ? NaN : (float.qty - refQtyN) / refQtyN * 100,
+      dollars: float.quote.total - refTotal,
+      factor: float.qty === 0 ? NaN : refQtyN / float.qty,
+      unit: UNIT_LABEL[exact.skuUnit],
+    };
+    return { scenario: scn, frame, rateCents, exact, float, drift, orient: orientRows(exact) };
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 6. SVG blueprint renderer (string output; explicit viewBox, collision-checked labels)
+   * ------------------------------------------------------------------ */
+
+  function esc(s) {
+    return String(s).replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+  }
+
+  const r1 = (v) => Math.round(v * 10) / 10;
+
+  function LabelPlacer(W, H) { this.W = W; this.H = H; this.boxes = []; }
+  LabelPlacer.prototype.reserve = function (x, y, w, h) { this.boxes.push([x, y, w, h]); };
+  LabelPlacer.prototype.fits = function (b) {
+    if (b[0] < 2 || b[1] < 2 || b[0] + b[2] > this.W - 2 || b[1] + b[3] > this.H - 2) return false;
+    return !this.boxes.some((o) => b[0] < o[0] + o[2] + 2 && o[0] < b[0] + b[2] + 2 && b[1] < o[1] + o[3] + 2 && o[1] < b[1] + b[3] + 2);
+  };
+  /** Try candidate offsets; emit the first non-colliding label or nothing at all. */
+  LabelPlacer.prototype.place = function (x, y, text, cls, size, candidates) {
+    const w = text.length * size * 0.62, h = size * 1.3;
+    for (const [dx, dy, anchor] of candidates) {
+      const tx = x + dx, ty = y + dy;
+      const left = anchor === 'middle' ? tx - w / 2 : anchor === 'end' ? tx - w : tx;
+      const box = [left, ty - size * 0.98, w, h];
+      if (this.fits(box)) {
+        this.boxes.push(box);
+        return `<text class="${cls}" x="${r1(tx)}" y="${r1(ty)}" text-anchor="${anchor}">${esc(text)}</text>`;
+      }
+    }
+    return '';
+  };
+
+  const AROUND = (r) => [[r, -r, 'start'], [r, r + 8, 'start'], [-r, -r, 'end'], [-r, r + 8, 'end'],
+    [0, -r - 2, 'middle'], [0, r + 12, 'middle'], [r + 4, 4, 'start'], [-r - 4, 4, 'end']];
+  const CENTRED = [[0, 4, 'middle'], [0, -12, 'middle'], [0, 20, 'middle']];
+
+  function niceStep(pxPerUnit, minPx) {
+    for (const s of [0.25, 0.5, 1, 2, 5, 10, 20, 50, 100]) if (s * pxPerUnit >= minPx) return s;
+    return 100;
+  }
+
+  function fmtTick(v) { return Math.abs(v - Math.round(v)) < 1e-9 ? String(Math.round(v)) : String(Math.round(v * 100) / 100); }
+
+  /** Map local world coordinates into a plot rectangle with an optional vertical exaggeration. */
+  function makeFrame(bounds, x, y, w, maxH, vex) {
+    const spanX = bounds.maxX - bounds.minX, spanY = bounds.maxY - bounds.minY;
+    let s = w / spanX;
+    if (spanY * s * vex > maxH) s = maxH / (spanY * vex);
+    const pw = spanX * s, ph = spanY * s * vex;
+    const ox = x + (w - pw) / 2;
+    return { s, vex, x: ox, y, w: pw, h: ph, bounds,
+      X: (v) => ox + (v - bounds.minX) * s, Y: (v) => y + ph - (v - bounds.minY) * s * vex };
+  }
+
+  function drawGrid(f, placer, compact, unit) {
+    const b = f.bounds, out = [];
+    const sx = f.s, sy = f.s * f.vex;
+    const gx = niceStep(sx, 12), gy = niceStep(sy, 12);
+    const lx = niceStep(sx, compact ? 34 : 42), ly = niceStep(sy, 22);
+    out.push(`<rect class="bp-plot" x="${r1(f.x)}" y="${r1(f.y)}" width="${r1(f.w)}" height="${r1(f.h)}"/>`);
+    for (let k = Math.ceil(b.minX / gx - 1e-9); k * gx <= b.maxX + 1e-9; k++) {
+      const v = k * gx;
+      const major = Math.abs(v / lx - Math.round(v / lx)) < 1e-9;
+      out.push(`<line class="${major ? 'bp-grid-major' : 'bp-grid'}" x1="${r1(f.X(v))}" y1="${r1(f.y)}" x2="${r1(f.X(v))}" y2="${r1(f.y + f.h)}"/>`);
+      if (major) out.push(placer.place(f.X(v), f.y + f.h + 16, fmtTick(v), 'bp-tick', 11, [[0, 0, 'middle']]));
+    }
+    for (let k = Math.ceil(b.minY / gy - 1e-9); k * gy <= b.maxY + 1e-9; k++) {
+      const v = k * gy;
+      const major = Math.abs(v / ly - Math.round(v / ly)) < 1e-9;
+      out.push(`<line class="${major ? 'bp-grid-major' : 'bp-grid'}" x1="${r1(f.x)}" y1="${r1(f.Y(v))}" x2="${r1(f.x + f.w)}" y2="${r1(f.Y(v))}"/>`);
+      if (major) out.push(placer.place(f.x - 6, f.Y(v) + 4, fmtTick(v), 'bp-tick', 11, [[0, 0, 'end']]));
+    }
+    out.push(placer.place(f.x + f.w, f.y + f.h + 30, unit, 'bp-unit', 11, [[0, 0, 'end']]));
+    return out.join('');
+  }
+
+  const localPt = (p, d) => [qToNumber(qSub(p.x, d.x)), qToNumber(qSub(p.y, d.y))];
+
+  function polyPath(f, pts) {
+    return pts.map((p, i) => (i ? 'L' : 'M') + r1(f.X(p[0])) + ' ' + r1(f.Y(p[1]))).join(' ');
+  }
+
+  function boundsOf(points, padFrac, minPad) {
+    let minX = Infinity, maxX = -Infinity, minY = Infinity, maxY = -Infinity;
+    for (const [x, y] of points) { minX = Math.min(minX, x); maxX = Math.max(maxX, x); minY = Math.min(minY, y); maxY = Math.max(maxY, y); }
+    const pad = Math.max(minPad, Math.max(maxX - minX, maxY - minY) * padFrac);
+    return { minX: minX - pad, maxX: maxX + pad, minY: minY - pad, maxY: maxY + pad };
+  }
+
+  /**
+   * Render the active scenario as an inline SVG string. `opts.width` is the target width in CSS
+   * pixels; the viewBox uses the same width so text renders at its true size (1 unit = 1 px).
+   */
+  function renderBlueprintSVG(res, opts) {
+    const want = opts && opts.width ? opts.width : (opts && opts.compact ? 360 : 640);
+    const W = Math.round(Math.min(900, Math.max(300, want)));
+    const compact = W < 480;
+    const sideInset = W >= 560;
+    const L = 46, R = 16, T = 14;
+    const ex = res.exact, scn = res.scenario, d = ex.offset;
+    const parts = [], defs = [];
+    let H = 0;
+
+    defs.push('<pattern id="bp-hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">' +
+      '<rect width="7" height="7" class="bp-hatch-bg"/><line x1="0" y1="0" x2="0" y2="7" class="bp-hatch-line"/></pattern>');
+
+    const regionsLocal = ex.regions.map((rr) => ({ rr, pts: rr.region.vertices.map((p) => localPt(p, d)),
+      segs: rr.region.segments.map((s) => [localPt(s.p0, d), localPt(s.p1, d)]), tag: localPt(rr.region.tag, d) }));
+
+    // Panels: one plot for most scenarios, two stacked plots for the sliver (polygon + triad).
+    const panels = [];
+    const allPts = [];
+    regionsLocal.forEach((r) => r.segs.forEach((s) => allPts.push(s[0], s[1])));
+    if (scn.id === 's2') {
+      panels.push({ title: 'Parapet sliver PP-1', bounds: boundsOf(allPts, 0.04, 0.5), target: compact ? 96 : 120, kind: 'region' });
+      const cp = ex.chains[0].chain.pts.map((p) => localPt(p, d));
+      // Extra headroom above the coping line keeps the orient2d label clear of every segment.
+      const tb = boundsOf(cp, 0.04, 0.5);
+      tb.maxY += (tb.maxY - tb.minY) * 0.6;
+      panels.push({ title: 'Coping triad C-1: orient2d check', bounds: tb, target: compact ? 96 : 120, kind: 'triad', pts: cp });
+    } else {
+      panels.push({ bounds: boundsOf(allPts, 0.08, 1.5), kind: 'region' });
+    }
+
+    const extraRight = (sideInset && scn.id === 's4') ? 172 : 0;
+    const plotW = W - L - R - extraRight;
+    let y = T;
+    // The printed-dimension callout sits above the plan; reserve room for its line and label.
+    if (scn.id === 's6') y += 30;
+    const frames = [];
+    for (const pnl of panels) {
+      if (pnl.title) y += 16;
+      const b = pnl.bounds;
+      let vex = 1;
+      if (pnl.target) {
+        const sGuess = plotW / (b.maxX - b.minX);
+        vex = Math.max(1, Math.round(pnl.target / ((b.maxY - b.minY) * sGuess)));
+      }
+      const maxH = pnl.target ? pnl.target * 1.4 : (compact ? 300 : 380);
+      const f = makeFrame(b, L, y, plotW, maxH, vex);
+      frames.push({ pnl, f, titleY: y - 6 });
+      y += f.h + 34;
+    }
+    const extraBottomTop = y;
+    if (scn.id === 's6') y += 40;
+    if (!sideInset && scn.id === 's4') y += 150;
+    H = Math.ceil(y + 4);
+
+    const placer = new LabelPlacer(W, H);
+
+    for (const { pnl, f, titleY } of frames) {
+      if (pnl.title) {
+        const ttl = pnl.title + (f.vex > 1 ? `  ·  V:H = ${f.vex}:1` : '');
+        parts.push(placer.place(L, titleY, ttl, 'bp-panel-title', 11.5, [[0, 0, 'start']]) ||
+          placer.place(L, titleY, pnl.title, 'bp-panel-title', 11.5, [[0, 0, 'start']]));
+      }
+      parts.push(drawGrid(f, placer, compact, scn.unitLabel === 'du' ? 'drawing units (du)' : 'metres'));
+
+      if (pnl.kind === 'triad') {
+        const [a, b, c] = pnl.pts;
+        const row = ex.chains[0].pinches[0];
+        parts.push(`<path class="bp-chord" d="M${r1(f.X(a[0]))} ${r1(f.Y(a[1]))} L${r1(f.X(c[0]))} ${r1(f.Y(c[1]))}"/>`);
+        parts.push(`<path class="bp-chain" d="${polyPath(f, pnl.pts)}"/>`);
+        pnl.pts.forEach((p, i) => {
+          const cx = f.X(p[0]), cy = f.Y(p[1]);
+          placer.reserve(cx - 4, cy - 4, 8, 8);
+          parts.push(`<circle class="${i === 1 && row.pinch ? 'bp-vertex bp-fault' : 'bp-vertex'}" cx="${r1(cx)}" cy="${r1(cy)}" r="3.4"/>`);
+        });
+        const bx = f.X(b[0]), by = f.Y(b[1]);
+        if (row.pinch) parts.push(`<circle class="bp-ring" cx="${r1(bx)}" cy="${r1(by)}" r="10"/>`);
+        placer.reserve(bx - 11, by - 11, 22, 22);
+        parts.push(placer.place(f.X(a[0]), f.Y(a[1]), 'a', 'bp-vlabel', 11.5, AROUND(7)));
+        parts.push(placer.place(f.X(c[0]), f.Y(c[1]), 'c', 'bp-vlabel', 11.5, AROUND(7)));
+        const txt = 'b · orient2d = ' + (pow10Str(row.orient) || qFrac(row.orient));
+        // Lift the label above b far enough that its box clears a → b, b → c and the a → c chord
+        // across its full width (with a 6 px margin), then keep only offsets inside the plot frame.
+        const tw = txt.length * 11.5 * 0.62;
+        const slope = Math.max(Math.abs((f.Y(c[1]) - by) / (f.X(c[0]) - bx)), Math.abs((by - f.Y(a[1])) / (bx - f.X(a[0]))));
+        const lift = Math.max(20, Math.ceil(tw / 2 * slope + 10));
+        const inFrame = ([dx, dy, anchor]) => {
+          const left = anchor === 'middle' ? bx + dx - tw / 2 : anchor === 'end' ? bx + dx - tw : bx + dx;
+          return by + dy - 11.5 * 0.98 >= f.y + 2 && left >= f.x + 2 && left + tw <= f.x + f.w - 2;
+        };
+        parts.push(placer.place(bx, by, txt, 'bp-fault-label bp-halo', 11.5,
+          [[0, -lift, 'middle'], [0, -lift - 10, 'middle'], [-16, -lift, 'end'], [16, -lift, 'start']].filter(inFrame)));
+        continue;
+      }
+
+      // Regions.
+      regionsLocal.forEach((r, ri) => {
+        const closed = r.rr.closure.closed;
+        const cls = ri === 0 ? 'bp-region' : 'bp-region bp-region-alt';
+        if (closed) parts.push(`<path class="${cls}" d="${polyPath(f, r.pts)} Z"/>`);
+        else parts.push(`<path class="bp-region-open" d="${polyPath(f, r.pts.concat([r.segs[r.segs.length - 1][1]]))}"/>`);
+      });
+
+      // Bowtie lobes and crossing edges.
+      if (scn.id === 's3') {
+        const rr = ex.regions[0];
+        const c = rr.crossings.find((x) => x.kind === 'proper');
+        if (c) {
+          const X = localPt(c.point, d);
+          const pts = regionsLocal[0].pts;
+          const lobeA = pts.slice(0, c.i + 1).concat([X], pts.slice(c.j + 1));
+          const lobeB = [X].concat(pts.slice(c.i + 1, c.j + 1));
+          parts.push(`<path class="bp-lobe-pos" d="${polyPath(f, lobeA)} Z"/>`);
+          parts.push(`<path class="bp-lobe-neg" d="${polyPath(f, lobeB)} Z"/>`);
+          for (const k of [c.i, c.j]) {
+            const s = regionsLocal[0].segs[k];
+            parts.push(`<path class="bp-fault-edge" d="${polyPath(f, s)}"/>`);
+          }
+          const cx = f.X(X[0]), cy = f.Y(X[1]);
+          parts.push(`<circle class="bp-cross" cx="${r1(cx)}" cy="${r1(cy)}" r="5.5"/>`);
+          placer.reserve(cx - 7, cy - 7, 14, 14);
+          parts.push(placer.place(cx, cy, 'X = ' + ptStrLocal(c.point, d), 'bp-fault-label', 11.5,
+            [[12, 4, 'start'], [-12, 4, 'end'], [0, -12, 'middle'], [0, 22, 'middle']]));
+        }
+      }
+
+      // Overlap strip and duplicated edges.
+      for (const ov of ex.overlaps) {
+        const poly = ov.polygon.map((p) => localPt(p, d));
+        parts.push(`<path class="bp-overlap" d="${polyPath(f, poly)} Z"/>`);
+      }
+      for (const dup of ex.duplicates) {
+        parts.push(`<path class="bp-fault-edge" d="${polyPath(f, [localPt(dup.from, d), localPt(dup.to, d)])}"/>`);
+      }
+
+      // Vertices and their labels.
+      regionsLocal.forEach((r) => {
+        const verts = r.rr.closure.closed ? r.pts : r.pts.concat([r.segs[r.segs.length - 1][1]]);
+        verts.forEach((p) => placer.reserve(f.X(p[0]) - 4, f.Y(p[1]) - 4, 8, 8));
+      });
+      regionsLocal.forEach((r) => {
+        const verts = r.rr.closure.closed ? r.pts : r.pts.concat([r.segs[r.segs.length - 1][1]]);
+        const cx = verts.reduce((s, p) => s + p[0], 0) / verts.length, cy = verts.reduce((s, p) => s + p[1], 0) / verts.length;
+        verts.forEach((p, i) => {
+          const X = f.X(p[0]), Y = f.Y(p[1]);
+          const pinch = r.rr.pinches.some((pr) => pr.pinch && pr.ib === i);
+          parts.push(`<circle class="${pinch ? 'bp-vertex bp-fault' : 'bp-vertex'}" cx="${r1(X)}" cy="${r1(Y)}" r="3.2"/>`);
+          if (ex.regions.length > 1) return;
+          const ux = Math.sign(p[0] - cx) || 1, uy = Math.sign(p[1] - cy) || 1;
+          const cand = [[ux * 7, uy > 0 ? -7 : 16, ux > 0 ? 'start' : 'end']].concat(AROUND(7));
+          parts.push(placer.place(X, Y, (r.rr.closure.closed ? 'v' : 'p') + i, 'bp-vlabel', 11, cand));
+        });
+      });
+
+      // Region tags.
+      regionsLocal.forEach((r, ri) => {
+        const rr = r.rr;
+        const a2 = qMul(qDiv(qAbs(rr.twiceArea), Q(2n)), qMul(ex.scale, ex.scale));
+        const full = `${rr.region.id} · ${qFixed(a2, 2)} m²`;
+        const X = f.X(r.tag[0]), Y = f.Y(r.tag[1]);
+        const label = (scn.id === 's3') ? `${rr.region.id} · net ${qFixed(a2, 2)} m²` : full;
+        let out = placer.place(X, Y, label, ri === 0 ? 'bp-tag' : 'bp-tag bp-tag-alt', 12.5, CENTRED);
+        if (!out) out = placer.place(X, Y, rr.region.id, ri === 0 ? 'bp-tag' : 'bp-tag bp-tag-alt', 12.5, CENTRED);
+        parts.push(out);
+      });
+      for (const ov of ex.overlaps) {
+        const poly = ov.polygon.map((p) => localPt(p, d));
+        const mx = poly.reduce((s, p) => s + p[0], 0) / poly.length, my = poly.reduce((s, p) => s + p[1], 0) / poly.length;
+        parts.push(placer.place(f.X(mx), f.Y(my) - 18, `${qFixed(qMul(ov.area, qMul(ex.scale, ex.scale)), 2)} m²`, 'bp-fault-label bp-on-hatch', 11.5,
+          [[0, 0, 'middle'], [0, 40, 'middle']]));
+      }
+
+      // Unclosed corner: detail bubble on the plan, magnified detail beside or below it.
+      if (scn.id === 's4') {
+        const br = ex.regions[0].closure.breaks[0];
+        if (br) {
+          const g = localPt(br.to, d);
+          const gx = f.X(g[0]), gy = f.Y(g[1]);
+          parts.push(`<circle class="bp-ring" cx="${r1(gx)}" cy="${r1(gy)}" r="13"/>`);
+          placer.reserve(gx - 14, gy - 14, 28, 28);
+          parts.push(placer.place(gx, gy, 'A', 'bp-bubble', 11.5, [[-17, -10, 'end'], [17, -10, 'start'], [-17, 24, 'end'], [17, 24, 'start']]));
+          const box = !sideInset ? { x: (W - 220) / 2, y: extraBottomTop + 4, w: 220, h: 136 } : { x: W - R - 160, y: f.y, w: 160, h: 140 };
+          parts.push(renderGapDetail(box, br, d, f.s, placer));
+        }
+      }
+
+      // Scale bar and printed dimension callout.
+      if (scn.id === 's6') {
+        const chk = ex.scaleChecks[0];
+        const seg = chk.segment;
+        const p0 = localPt(seg.p0, d), p1 = localPt(seg.p1, d);
+        const yA = f.Y(p0[1]) - 22, xa = f.X(Math.min(p0[0], p1[0])), xb = f.X(Math.max(p0[0], p1[0]));
+        parts.push(`<path class="bp-dim ${chk.conflict ? 'bp-dim-fault' : ''}" d="M${r1(xa)} ${r1(f.Y(p0[1]) - 4)} V${r1(yA - 5)} M${r1(xb)} ${r1(f.Y(p0[1]) - 4)} V${r1(yA - 5)} M${r1(xa)} ${r1(yA)} H${r1(xb)}"/>`);
+        parts.push(`<path class="bp-dim-tick ${chk.conflict ? 'bp-dim-fault' : ''}" d="M${r1(xa - 4)} ${r1(yA + 4)} L${r1(xa + 4)} ${r1(yA - 4)} M${r1(xb - 4)} ${r1(yA + 4)} L${r1(xb + 4)} ${r1(yA - 4)}"/>`);
+        placer.reserve(xa - 5, yA - 5, xb - xa + 10, 10);
+        // Baseline 12 px above the dimension line so the label box clears the reserved tick band.
+        const lenM = chk.lengthM ? qFixed(chk.lengthM, 3) : '?';
+        const lenShort = lenM.replace(/\.?0+$/, '');
+        const cv = chk.callout.value;
+        const dimTxt = cv.den === 1n ? `${cv.num} ${chk.callout.unit}` : chk.callout.text;
+        const xm = (xa + xb) / 2, yl = yA - 12;
+        parts.push(placer.place(xm, yl, `${dimTxt} printed  ≠  ${lenM} m by scale bar`, 'bp-fault-label bp-halo', 11.5, [[0, 0, 'middle']]) ||
+          placer.place(xm, yl, `${dimTxt} printed ≠ ${lenM} m`, 'bp-fault-label bp-halo', 11.5, [[0, 0, 'middle']]) ||
+          placer.place(xm, yl, `${dimTxt} ≠ ${lenShort} m`, 'bp-fault-label bp-halo', 11.5, [[0, 0, 'middle']]));
+        // Scale bar: 0 → 10 du, alternating fills, aligned with the plan mapping.
+        const by = extraBottomTop + 4, x0 = f.X(0), seg5 = f.s * 5;
+        parts.push(`<rect class="bp-scale-dark" x="${r1(x0)}" y="${r1(by)}" width="${r1(seg5)}" height="6"/>`);
+        parts.push(`<rect class="bp-scale-light" x="${r1(x0 + seg5)}" y="${r1(by)}" width="${r1(seg5)}" height="6"/>`);
+        parts.push(placer.place(x0, by + 21, '0', 'bp-tick', 11, [[0, 0, 'middle']]));
+        parts.push(placer.place(x0 + 2 * seg5, by + 21, 'scale bar: 10 du = 10 m', 'bp-unit', 11, [[0, 0, 'end'], [0, 0, 'middle']]));
+      }
+    }
+
+    return `<svg xmlns="http://www.w3.org/2000/svg" class="bp-svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" role="img" ` +
+      `aria-label="${esc('Scenario ' + scn.index + ': ' + scn.title + ' — ' + (ex.verdict === 'CERTIFIED' ? 'certified' : 'held for engineer'))}">` +
+      `<defs>${defs.join('')}</defs>${parts.join('')}</svg>`;
+  }
+
+  function ptStrLocal(p, d) { return ptStr(ptSub(p, d)); }
+
+  /** Magnified detail of the unclosed corner (local coordinates). */
+  function renderGapDetail(box, br, d, mainScale, placer) {
+    const a = localPt(br.to, d);      // seg[0].p0 (start of loop)
+    const b = localPt(br.from, d);    // seg[3].p1 (end of loop)
+    const win = { minX: a[0] - 0.004, maxX: a[0] + 0.008, minY: Math.min(a[1], b[1]) - 0.003, maxY: Math.max(a[1], b[1]) + 0.004 };
+    const inner = { x: box.x + 8, y: box.y + 24, w: box.w - 16, h: box.h - 32 };
+    const s = Math.min(inner.w / (win.maxX - win.minX), inner.h / (win.maxY - win.minY));
+    const X = (v) => inner.x + (v - win.minX) * s;
+    const Y = (v) => inner.y + inner.h - (v - win.minY) * s;
+    const out = [];
+    placer.reserve(box.x, box.y, box.w, box.h);
+    out.push(`<rect class="bp-detail" x="${r1(box.x)}" y="${r1(box.y)}" width="${box.w}" height="${box.h}"/>`);
+    out.push(`<text class="bp-panel-title" x="${r1(box.x + 8)}" y="${r1(box.y + 15)}">Detail A · ×${Math.round(s / mainScale).toLocaleString('en-GB')}</text>`);
+    out.push(`<path class="bp-region-open" d="M${r1(X(a[0]))} ${r1(Y(a[1]))} H${r1(inner.x + inner.w)}"/>`);
+    out.push(`<path class="bp-region-open" d="M${r1(X(b[0]))} ${r1(inner.y)} V${r1(Y(b[1]))}"/>`);
+    out.push(`<circle class="bp-vertex" cx="${r1(X(a[0]))}" cy="${r1(Y(a[1]))}" r="3.2"/>`);
+    out.push(`<circle class="bp-vertex bp-fault" cx="${r1(X(b[0]))}" cy="${r1(Y(b[1]))}" r="3.2"/>`);
+    const dx = X(a[0]) - 12;
+    out.push(`<path class="bp-dim bp-dim-fault" d="M${r1(dx)} ${r1(Y(a[1]))} V${r1(Y(b[1]))} M${r1(dx - 4)} ${r1(Y(a[1]))} H${r1(dx + 4)} M${r1(dx - 4)} ${r1(Y(b[1]))} H${r1(dx + 4)}"/>`);
+    const gapMm = Math.round(Math.sqrt(qToNumber(br.gap2)) * 1000 * 1000) / 1000;
+    out.push(`<text class="bp-fault-label" x="${r1(dx - 6)}" y="${r1((Y(a[1]) + Y(b[1])) / 2 + 4)}" text-anchor="end">${gapMm} mm</text>`);
+    out.push(`<text class="bp-vlabel" x="${r1(X(a[0]) + 8)}" y="${r1(Y(a[1]) + 16)}">seg[0].p0</text>`);
+    out.push(`<text class="bp-vlabel" x="${r1(X(b[0]) + 8)}" y="${r1(Y(b[1]) + 4)}">seg[3].p1</text>`);
+    return out.join('');
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 7. Browser UI
+   * ------------------------------------------------------------------ */
+
+  const CLASS_DESCRIPTIONS = {
+    SCALE_DIM_CONFLICT: 'Printed dimension or scale bar contradicts vector length × scale',
+    WILKINSON_UNCLOSED_GAP: 'Unclosed chain, sub-tolerance gap or near-collinear pinch',
+    OVERLAPPING_TAKEOFF_REGION: 'Self-intersection, zero-area loop, overlap or duplicate edge',
+    AMBIGUOUS_LABEL_ATTACHMENT: 'Callout attaches to zero or several regions',
+    UNPRICED_ELEMENT: 'SKU missing from the active rate card',
+    UNIT_OR_ROUNDING_BOUNDARY: 'Unit-family mismatch or exact half-cent tie',
+  };
+
+  function fracHTML(q) {
+    const p10 = qPow10(q);
+    const main = `<span class="mono">${esc(qFrac(q))}</span>`;
+    if (p10 && q.den !== 1n && String(p10.num).length < 14) return main + ` <span class="muted mono">= ${esc(groupDigits(String(p10.num)))}/10<sup>${p10.k}</sup></span>`;
+    return main;
+  }
+
+  function signGlyph(s) { return s > 0 ? '+' : s < 0 ? '−' : '0'; }
+
+  function minus(s) { return String(s).replace(/^-/, '−'); }
+
+  function renderPanels(res) {
+    const ex = res.exact, fl = res.float, scn = res.scenario;
+    const unit = UNIT_LABEL[ex.skuUnit];
+    const certified = ex.verdict === 'CERTIFIED';
+
+    const exactHTML = [
+      `<div class="verdict ${certified ? 'verdict-ok' : 'verdict-hold'}"><span class="verdict-k">Verdict</span>` +
+        `<strong>${certified ? 'CERTIFIED INTEGER-CENT QUOTE' : 'AMBIGUITY CERTIFICATE · HOLD FOR ENGINEER'}</strong></div>`,
+      ex.classes.length ? `<ul class="chips">${ex.classes.map((c) => `<li class="chip chip-fault">${esc(c)}</li>`).join('')}</ul>` : '',
+      '<dl class="kv">',
+      `<dt>Exact 2A</dt><dd>${fracHTML(ex.twiceArea)}</dd>`,
+      `<dt>Area</dt><dd class="mono">${esc(qFixed(ex.areaM2, 2))} m²${ex.areaM2.den !== 1n ? ` <span class="muted">(${esc(qFrac(ex.areaM2))})</span>` : ''}</dd>`,
+      `<dt>Quote</dt><dd class="mono ${certified ? 'ok' : 'fault'}">${certified ? esc(fmtCents(ex.quote.totalCents)) : 'withheld: no figure released'}</dd>`,
+      '</dl>',
+      ex.hazards.length ? `<h4 class="panel-sub">Exact witnesses</h4><ol class="witness">${ex.hazards.map((h) =>
+        `<li><span class="mono cls">${esc(h.cls)}</span><span>${esc(h.detail)}</span>${h.question ? `<span class="question">Estimator question: ${esc(h.question)}</span>` : ''}</li>`).join('')}</ol>`
+        : `<p class="panel-note">All six ambiguity classes pass; the Kantorovich gate holds (h = 0) and the cent interval is a single point.</p>`,
+    ].join('');
+
+    const floatHTML = [
+      `<div class="verdict verdict-float"><span class="verdict-k">Verdict</span><strong>QUOTED · NO GUARD</strong></div>`,
+      '<dl class="kv">',
+      `<dt>binary64 2A</dt><dd class="mono">${esc(minus(String(fl.twice)))}</dd>`,
+      `<dt>Area</dt><dd class="mono">${esc(fmtNum(fl.qty, 2))} ${scn.id === 's6' ? 'treated as ' + unit : unit}</dd>`,
+      `<dt>Quote</dt><dd class="mono warn">${esc(fmtDollars(fl.quote.total))}</dd>`,
+      '</dl>',
+      `<p class="panel-note">${esc(floatNarrative(res))}</p>`,
+    ].join('');
+
+    return { exactHTML, floatHTML };
+  }
+
+  function floatNarrative(res) {
+    const scn = res.scenario, fl = res.float, frame = res.frame;
+    switch (scn.id) {
+      case 's1': return frame === 'utm'
+        ? `Products near 2 × 10¹⁷ are rounded to multiples of 32 before they cancel, so the sum lands on ${fmtNum(fl.qty, 2)} m² and is quoted.`
+        : 'At the local origin every product is below 2⁵³, so binary64 agrees with the exact engine on this sheet.';
+      case 's2': return `orient2d on the coping triad evaluates to ${res.orient[0] ? minus(String(res.orient[0].float)) : '0'}, so the vertex is merged as collinear; the sliver is quoted at ${fmtNum(fl.qty, 2)} m².`;
+      case 's3': return 'Edge crossings are never tested. The cancelled net signed area is quoted as if it were the slab.';
+      case 's4': return 'Vertices are taken from seg.p0 and the loop is closed implicitly; the 2 mm gap disappears and a full quote is emitted.';
+      case 's5': return 'Each zone is summed independently, so the shared 40 m² strip is billed twice.';
+      case 's6': return `The scale bar is trusted, the 35 ft callout is ignored, and ${fmtNum(fl.qty, 2)} m² is multiplied by the $17.25 / ft² rate.`;
+      default: return '';
+    }
+  }
+
+  function renderTrace(res) {
+    const ex = res.exact;
+    const byClass = {};
+    ex.hazards.forEach((h) => { byClass[h.cls] = (byClass[h.cls] || 0) + 1; });
+    const nPts = ex.regions.reduce((n, r) => n + r.region.vertices.length, 0) + ex.chains.reduce((n, c) => n + c.chain.pts.length, 0);
+    const nSeg = ex.stage2.primitives;
+    const s1 = HAZARD_CLASSES.map((c) => `<li class="${byClass[c] ? 'trace-fail' : 'trace-pass'}"><span class="mono">${c}</span>` +
+      `<span class="trace-state">${byClass[c] ? byClass[c] + ' witness' + (byClass[c] > 1 ? 'es' : '') : 'pass'}</span></li>`).join('');
+    const s3 = ex.stage3
+      ? `|Q<sub>max</sub> − Q<sub>min</sub>| = ${esc(qFrac(ex.stage3.spreadCents))}¢ ≤ 1¢ · same cent: ${ex.stage3.sameCent ? 'yes' : 'no'}`
+      : 'not reached: held at Stage 1';
+    return `<ol class="trace">
+      <li class="trace-pass"><span class="trace-k">Input</span><span>${nPts} PointQ · ${nSeg} SegmentQ · frame ${esc(FRAMES[res.frame].label)}</span></li>
+      <li class="${ex.hazards.length ? 'trace-fail' : 'trace-pass'}"><span class="trace-k">Stage 1 · 6-class audit</span><ul class="trace-classes">${s1}</ul></li>
+      <li class="trace-pass"><span class="trace-k">Stage 2 · Newton–Kantorovich</span><span>${ex.stage2.curved} curved primitives · h = β·η·L = ${esc(qFrac(ex.stage2.h))} ≤ 1/2</span></li>
+      <li class="${ex.stage3 ? 'trace-pass' : 'trace-skip'}"><span class="trace-k">Stage 3 · interval pricing</span><span>${s3}</span></li>
+    </ol>`;
+  }
+
+  function renderReadout(res) {
+    const ex = res.exact, fl = res.float, dr = res.drift;
+    const unit = UNIT_LABEL[ex.skuUnit];
+    const rows = [];
+    const off = ex.offset;
+    rows.push(['Frame origin', `<span class="mono">(${esc(groupDigits(off.x.num.toString()))}, ${esc(groupDigits(off.y.num.toString()))})</span>`]);
+    rows.push(['2A exact numerator / denominator', `<span class="mono">${esc(minus(groupDigits(ex.twiceArea.num.toString())))} / ${esc(groupDigits(ex.twiceArea.den.toString()))}</span>`]);
+    rows.push(['2A binary64', `<span class="mono">${esc(minus(String(fl.twice)))}</span>`]);
+    const mp = ex.regions.reduce((m, r) => (qCmp(r.maxProduct, m) > 0 ? r.maxProduct : m), ZERO);
+    const mpInt = qFloor(mp);
+    const bits = mpInt > 0n ? mpInt.toString(2).length : 0;
+    const ulp = bits > 53 ? (2n ** BigInt(bits - 53)).toString() : '≤ 1';
+    rows.push(['Largest Shoelace product |x·y|', `<span class="mono">${esc(qFixed(mp, 0))}</span> <span class="muted">= ${esc(qFixed(qDiv(mp, Q(2n ** 53n)), 2))} × 2<sup>53</sup>; binary64 spacing there: ${esc(ulp)}</span>`]);
+    if (ex.lobes) rows.push(['Lobe areas (exact)', `${fracHTML(ex.lobes[0])} m² and ${fracHTML(ex.lobes[1])} m²`]);
+    for (const h of ex.hazards) {
+      if (h.kind === 'gap') rows.push(['Squared corner gap', `${fracHTML(h.break.gap2)} m² <span class="muted">at ${esc(ptStr(h.break.from))} → ${esc(ptStr(h.break.to))}</span>`]);
+      if (h.kind === 'crossing' && h.crossing.point) rows.push(['Exact crossing point', `<span class="mono">${esc(ptStr(h.crossing.point))}</span>`]);
+      if (h.kind === 'overlap') rows.push(['Double-counted strip', `${fracHTML(qMul(h.area, qMul(ex.scale, ex.scale)))} m²`]);
+      if (h.kind === 'scale') rows.push(['Scale witness', `${fracHTML(h.check.calloutM)} m vs ${h.check.lengthM ? fracHTML(h.check.lengthM) : '—'} m · rel ${h.check.rel ? fracHTML(h.check.rel) : '—'}`]);
+    }
+    rows.push([`Exact reference quantity${ex.verdict === 'CERTIFIED' ? '' : ' (not released)'}`, `<span class="mono">${esc(qFixed(ex.refQty, 4))} ${unit}</span>${ex.refQty.den !== 1n && String(ex.refQty.den).length < 16 ? ` <span class="muted mono">= ${esc(qFrac(ex.refQty))}</span>` : ''}`]);
+    if (ex.refQuote) rows.push(['Exact pre-rounding line cents', `${fracHTML(ex.refQuote.preRounding)} → <span class="mono">${esc(groupDigits(ex.refQuote.lineCents.toString()))}¢</span> + 25,000¢ mobilisation`]);
+
+    const orientTable = res.orient.length ? `<table class="orient"><caption>orient2d at audited vertex triples</caption>
+      <thead><tr><th scope="col">Triple</th><th scope="col">Exact BigInt</th><th scope="col">binary64</th><th scope="col">Status</th></tr></thead><tbody>
+      ${res.orient.map((o) => `<tr class="${o.flip ? 'row-fault' : ''}"><th scope="row" class="mono">${esc(o.label)}</th>
+        <td class="mono">${esc(minus(qFrac(o.exact)))}</td><td class="mono">${esc(minus(String(o.float)))}</td>
+        <td>${o.flip ? `<span class="tag tag-fault">sign ${signGlyph(o.exactSign)} → ${signGlyph(o.floatSign)}</span>` : o.pinch ? '<span class="tag tag-warn">pinch</span>' : '<span class="tag tag-ok">agree</span>'}</td></tr>`).join('')}
+      </tbody></table>` : '';
+
+    const pct = Number.isFinite(dr.pct) ? (dr.pct >= 0 ? '+' : '−') + fmtNum(Math.abs(dr.pct), 2) + ' %' : '—';
+    const driftCls = Math.abs(dr.qty) < 1e-9 ? 'ok' : 'fault';
+    const driftHTML = `<div class="drift">
+      <div class="drift-cell"><span class="drift-k">Δ quantity</span><span class="drift-v ${driftCls}">${esc((dr.qty >= 0 ? '+' : '−') + fmtNum(Math.abs(dr.qty), 2))} ${unit}</span></div>
+      <div class="drift-cell"><span class="drift-k">Δ relative</span><span class="drift-v ${driftCls}">${esc(pct)}</span></div>
+      <div class="drift-cell"><span class="drift-k">Δ quote</span><span class="drift-v ${Math.abs(dr.dollars) < 0.005 ? 'ok' : 'fault'}">${Number.isFinite(dr.dollars) ? esc((dr.dollars >= 0 ? '+' : '−') + fmtDollars(Math.abs(dr.dollars))) : '—'}</span></div>
+      ${res.scenario.id === 's6' ? `<div class="drift-cell"><span class="drift-k">Slab under-quote factor</span><span class="drift-v fault">${esc(fmtNum(dr.factor, 2))}×</span></div>`
+        : res.scenario.id === 's4' ? `<div class="drift-cell"><span class="drift-k">Released on an open boundary</span><span class="drift-v fault">${esc(fmtDollars(fl.quote.total))}</span></div>` : ''}
+    </div>
+    <p class="drift-note">binary64 result minus the exact reference quantity priced by the same exact formula. ${ex.verdict === 'CERTIFIED' ? 'Here the reference is the certified quote.' : 'On HOLD the reference resolves the hazard one way for comparison only; the exact engine releases no figure.'}</p>`;
+
+    return `<dl class="readout">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>${orientTable}${driftHTML}`;
+  }
+
+  const LEGENDS = {
+    base: [['sw-region', 'Takeoff region'], ['sw-vertex', 'Exact vertex (PointQ)']],
+    s2: [['sw-chain', 'Coping chain'], ['sw-chord', 'Chord a → c'], ['sw-fault', 'Pinch vertex (inside 0.01 m tube)']],
+    s3: [['sw-lobe-pos', 'Positive lobe'], ['sw-lobe-neg', 'Cancelling lobe'], ['sw-fault', 'Crossing edges and exact X']],
+    s4: [['sw-open', 'Open wall chain'], ['sw-fault', 'Unclosed corner (Detail A)']],
+    s5: [['sw-region-alt', 'Zone B'], ['sw-overlap', 'Double-counted strip'], ['sw-fault', 'Duplicated collinear edge']],
+    s6: [['sw-fault', 'Conflicting printed dimension'], ['sw-scale', 'Primary scale bar']],
+  };
+
+  function renderLegend(scn) {
+    const items = LEGENDS.base.concat(LEGENDS[scn.id] || []);
+    return items.map(([cls, txt]) => `<li><span class="sw ${cls}" aria-hidden="true"></span>${esc(txt)}</li>`).join('');
+  }
+
+  function mount(doc, win) {
+    const root = doc.getElementById('demo-app');
+    if (!root) return;
+    const $ = (sel) => root.querySelector(sel);
+    const state = { id: 's1', frame: scenarioById('s1').defaultFrame, rateCents: 18500n };
+    const tabs = Array.from(root.querySelectorAll('[data-scenario]'));
+    const frameBtns = Array.from(root.querySelectorAll('[data-frame]'));
+    const rateInput = $('#rate-input');
+    const rateMsg = $('#rate-msg');
+    const svgHost = $('#demo-svg');
+    let last = null, lastW = 0;
+    const hostWidth = () => {
+      const cs = win.getComputedStyle(svgHost);
+      return Math.floor(svgHost.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight)) || 640;
+    };
+    const drawSVG = () => { lastW = hostWidth(); svgHost.innerHTML = renderBlueprintSVG(last, { width: lastW }); };
+
+    function update() {
+      const res = runScenario(state.id, { frame: state.frame, rateCents: state.rateCents });
+      last = res;
+      const scn = res.scenario;
+      tabs.forEach((t) => {
+        const on = t.dataset.scenario === state.id;
+        t.setAttribute('aria-selected', on ? 'true' : 'false');
+        t.tabIndex = on ? 0 : -1;
+      });
+      frameBtns.forEach((b) => b.setAttribute('aria-pressed', b.dataset.frame === state.frame ? 'true' : 'false'));
+      $('#demo-title').textContent = `Scenario ${scn.index} · ${scn.title}`;
+      $('#demo-brief').textContent = scn.brief;
+      $('#demo-expect').textContent = 'Expected exact verdict: ' + scn.expect.join(' + ') + ' · documented frame: ' + FRAMES[scn.defaultFrame].label;
+      drawSVG();
+      $('#demo-legend').innerHTML = renderLegend(scn);
+      $('#demo-trace').innerHTML = renderTrace(res);
+      const p = renderPanels(res);
+      $('#panel-exact-body').innerHTML = p.exactHTML;
+      $('#panel-float-body').innerHTML = p.floatHTML;
+      $('#demo-readout').innerHTML = renderReadout(res);
+      const sku = res.exact.sku;
+      $('#rate-note').textContent = scn.sku === 'CONC-SLAB-SQFT'
+        ? 'This sheet bills SKU CONC-SLAB-SQFT at a fixed $17.25 / ft²; the m² rate applies to scenarios 1–5.'
+        : `SKU ${scn.sku} · ${sku ? fmtCents(sku.rateCents) : '—'} / m²`;
+      $('#demo-status').textContent = `Scenario ${scn.index} recomputed: exact ${res.exact.verdict === 'CERTIFIED' ? 'certified ' + fmtCents(res.exact.quote.totalCents) : 'hold (' + res.exact.classes.join(', ') + ')'}; binary64 quoted ${fmtDollars(res.float.quote.total)}.`;
+    }
+
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => {
+        state.id = t.dataset.scenario;
+        state.frame = scenarioById(state.id).defaultFrame;
+        update();
+      });
+      t.addEventListener('keydown', (e) => {
+        const k = e.key;
+        let n = null;
+        if (k === 'ArrowRight' || k === 'ArrowDown') n = (i + 1) % tabs.length;
+        else if (k === 'ArrowLeft' || k === 'ArrowUp') n = (i - 1 + tabs.length) % tabs.length;
+        else if (k === 'Home') n = 0;
+        else if (k === 'End') n = tabs.length - 1;
+        if (n !== null) { e.preventDefault(); tabs[n].focus(); tabs[n].click(); }
+      });
+    });
+    frameBtns.forEach((b) => b.addEventListener('click', () => { state.frame = b.dataset.frame; update(); }));
+    rateInput.addEventListener('input', () => {
+      const c = parseRateCents(rateInput.value);
+      if (c === null) {
+        rateInput.setAttribute('aria-invalid', 'true');
+        rateMsg.textContent = 'Enter a positive amount with at most two decimals, e.g. 185.00';
+        return;
+      }
+      rateInput.removeAttribute('aria-invalid');
+      rateMsg.textContent = '';
+      state.rateCents = c;
+      update();
+    });
+    let raf = 0;
+    const onResize = () => {
+      if (raf) return;
+      raf = win.requestAnimationFrame(() => { raf = 0; if (last && Math.abs(hostWidth() - lastW) >= 4) drawSVG(); });
+    };
+    if (win.ResizeObserver) new win.ResizeObserver(onResize).observe(svgHost); else win.addEventListener('resize', onResize);
+    // Tab badges come from the engine itself, not from the markup.
+    root.querySelectorAll('[data-verdict]').forEach((el) => {
+      const r = runScenario(el.dataset.verdict, { rateCents: state.rateCents });
+      const n = r.exact.classes.length;
+      el.textContent = r.exact.verdict === 'CERTIFIED' ? 'CERTIFIED' : `HOLD · ${n} class${n > 1 ? 'es' : ''}`;
+      el.classList.toggle('tab-v-ok', r.exact.verdict === 'CERTIFIED');
+      el.classList.toggle('tab-v-hold', r.exact.verdict !== 'CERTIFIED');
+    });
+    root.classList.add('is-live');
+    update();
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 8. Exports (CommonJS guard for CI) and browser mount
+   * ------------------------------------------------------------------ */
+
+  const api = {
+    Q, ZERO, ONE, qAdd, qSub, qMul, qDiv, qNeg, qAbs, qSign, qCmp, qEq, qFloor, qRoundHalfUp, qToNumber,
+    qFrac, qFixed, qPow10, qSqrtExact, isqrtB, gcdB, fmtCents,
+    PointQ, SegmentQ, orient2dBig, shoelaceTwiceAreaBig, segmentIntersectionBig, selfIntersectionsBig,
+    chainClosureBig, pinchAuditBig, overlapBig, duplicateEdgesBig, pointInRingBig, clipConvexBig,
+    shoelaceTwiceAreaF, orient2dF, quoteCentsExact, quoteFloat, parseRateCents, rateCard,
+    FOOT_M, SQFT_M2, FRAMES, TOL, HAZARD_CLASSES, SCENARIOS, runScenario, renderBlueprintSVG,
+  };
+
+  if (typeof module !== 'undefined' && module.exports) {
+    module.exports = api;
+  }
+  if (typeof window !== 'undefined' && typeof document !== 'undefined') {
+    window.BlueprintShowcase = api;
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => mount(document, window));
+    else mount(document, window);
+  }
+})();
