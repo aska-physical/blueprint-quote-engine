@@ -1,0 +1,108 @@
+{
+  "c11_throughput_bench": {
+    "blueprints_per_sec": 251318.94,
+    "caught_hazards": 10000,
+    "certified_clean": 10000,
+    "checksum": 372266,
+    "elapsed_s": 0.07958,
+    "false_alarms": 0,
+    "n_blueprints": 20000,
+    "n_clean": 10000,
+    "n_hazard": 10000,
+    "silent_wrong": 0
+  },
+  "exact_engine": {
+    "clean_certified": 1000,
+    "clean_false_alarms": 0,
+    "false_alarm_rate_pct": 0.0,
+    "hazard_caught_any": 1000,
+    "hazard_caught_exact_class": 1000,
+    "precision_pct": 100.0,
+    "python_blueprints_per_sec": 724.16,
+    "python_elapsed_s": 2.7618,
+    "recall_pct": 100.0,
+    "silent_wrong_quotes": 0,
+    "silent_wrong_rate_pct": 0.0
+  },
+  "n_clean": 1000,
+  "n_hazard": 1000,
+  "naive_binary64_baseline": {
+    "clean_wrong_or_abstain": 248,
+    "hazard_abstained": 0,
+    "hazard_silent_wrong_quotes": 1000,
+    "silent_wrong_rate_pct": 62.4,
+    "total_silent_wrong_quotes": 1248
+  },
+  "per_hazard_class": {
+    "AMBIGUOUS_GEOMETRY_REQUIRES_REVIEW": {
+      "b64_silent_wrong": 142,
+      "exact_caught": 142,
+      "exact_silent_wrong": 0,
+      "n": 142
+    },
+    "AMBIGUOUS_LABEL_ATTACHMENT": {
+      "b64_silent_wrong": 143,
+      "exact_caught": 143,
+      "exact_silent_wrong": 0,
+      "n": 143
+    },
+    "OVERLAPPING_TAKEOFF_REGION": {
+      "b64_silent_wrong": 143,
+      "exact_caught": 143,
+      "exact_silent_wrong": 0,
+      "n": 143
+    },
+    "SCALE_DIM_CONFLICT": {
+      "b64_silent_wrong": 143,
+      "exact_caught": 143,
+      "exact_silent_wrong": 0,
+      "n": 143
+    },
+    "UNIT_OR_ROUNDING_BOUNDARY": {
+      "b64_silent_wrong": 143,
+      "exact_caught": 143,
+      "exact_silent_wrong": 0,
+      "n": 143
+    },
+    "UNPRICED_ELEMENT": {
+      "b64_silent_wrong": 143,
+      "exact_caught": 143,
+      "exact_silent_wrong": 0,
+      "n": 143
+    },
+    "WILKINSON_UNCLOSED_GAP": {
+      "b64_silent_wrong": 143,
+      "exact_caught": 143,
+      "exact_silent_wrong": 0,
+      "n": 143
+    }
+  },
+  "seed": 20261214,
+  "statistics": {
+    "bucket_p_holm": {
+      "AMBIGUOUS_GEOMETRY_REQUIRES_REVIEW": "1.256e-42",
+      "AMBIGUOUS_LABEL_ATTACHMENT": "1.256e-42",
+      "OVERLAPPING_TAKEOFF_REGION": "1.256e-42",
+      "SCALE_DIM_CONFLICT": "1.256e-42",
+      "UNIT_OR_ROUNDING_BOUNDARY": "1.256e-42",
+      "UNPRICED_ELEMENT": "1.256e-42",
+      "WILKINSON_UNCLOSED_GAP": "1.256e-42"
+    },
+    "bucket_p_raw": {
+      "AMBIGUOUS_GEOMETRY_REQUIRES_REVIEW": "3.587e-43",
+      "AMBIGUOUS_LABEL_ATTACHMENT": "1.794e-43",
+      "OVERLAPPING_TAKEOFF_REGION": "1.794e-43",
+      "SCALE_DIM_CONFLICT": "1.794e-43",
+      "UNIT_OR_ROUNDING_BOUNDARY": "1.794e-43",
+      "UNPRICED_ELEMENT": "1.794e-43",
+      "WILKINSON_UNCLOSED_GAP": "1.794e-43"
+    },
+    "mcnemar_discordant_exact_right_b64_wrong": 1248,
+    "mcnemar_discordant_exact_wrong_b64_right": 0,
+    "overall_fisher_p_raw": "8.869e-504",
+    "overall_mcnemar_p_holm": "3.302e-375",
+    "overall_mcnemar_p_raw": "4.127e-376"
+  },
+  "total_blueprints": 2000,
+  "verdict_stream_sha256": "93a24c13d9604e5a0ee936ea40dd3049de67fd7f7530f46ec175298eb0c1466f"
+}

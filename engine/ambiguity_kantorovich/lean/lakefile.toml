@@ -1,0 +1,9 @@
+name = "blueprint_kantorovich_certs"
+version = "0.1.0"
+defaultTargets = ["BlueprintKantorovichCerts", "VerifyAxioms"]
+
+[[lean_lib]]
+name = "BlueprintKantorovichCerts"
+
+[[lean_lib]]
+name = "VerifyAxioms"
