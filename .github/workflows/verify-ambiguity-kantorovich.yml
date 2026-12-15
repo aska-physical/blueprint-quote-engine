@@ -1,0 +1,106 @@
+name: Verify Ambiguity Detector & Kantorovich Certifier
+
+on:
+  push:
+    branches:
+      - main
+      - feat/ambiguity-detector-kantorovich
+    paths:
+      - "engine/ambiguity_kantorovich/**"
+      - ".github/workflows/verify-ambiguity-kantorovich.yml"
+  pull_request:
+    paths:
+      - "engine/ambiguity_kantorovich/**"
+      - ".github/workflows/verify-ambiguity-kantorovich.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  python-c11-parity-mutations-benchmark:
+    name: Python + C11 5-Way Parity, 20 Mutations & Benchmark
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Set up Python ${{ matrix.python-version }}
+        uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+
+      - name: Run full check.sh (AST assert check, C11 -O2 & ASan/UBSan, 5-way parity, 20 mutations, N=2000 benchmark, SHA256SUMS)
+        run: bash engine/ambiguity_kantorovich/check.sh --with-bench
+
+  lean4-soundness-certs:
+    name: Pure-Init Lean 4.36.0 + leanchecker --fresh + Axiom Audit
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install SHA-256 verified Lean 4.36.0 release
+        shell: bash
+        run: |
+          set -euo pipefail
+          LEAN_VER="v4.36.0"
+          LEAN_TARBALL_SHA256="2b7ab1ed8b92d2e6abfaf41344823b510064dbc9c0260cac73eb496ab2dea6eb"
+          mkdir -p "$RUNNER_TEMP/lean"
+          curl -fsSL "https://github.com/leanprover/lean4/releases/download/${LEAN_VER}/lean-4.36.0-linux.tar.zst" \
+            -o "$RUNNER_TEMP/lean/lean.tar.zst"
+          echo "${LEAN_TARBALL_SHA256}  $RUNNER_TEMP/lean/lean.tar.zst" | sha256sum -c -
+          tar --zstd -xf "$RUNNER_TEMP/lean/lean.tar.zst" -C "$RUNNER_TEMP/lean"
+          echo "$RUNNER_TEMP/lean/lean-4.36.0-linux/bin" >> "$GITHUB_PATH"
+
+      - name: Build, verify axioms <= {propext}, forbid unsafe/sorry/omega, and run leanchecker --fresh
+        shell: bash
+        run: |
+          set -euo pipefail
+          LEAN_DIR="engine/ambiguity_kantorovich/lean"
+
+          # Forbidden-token static check on Lean sources
+          python3 -I -B - "$LEAN_DIR" << 'PY'
+          import pathlib, re, sys
+          root = pathlib.Path(sys.argv[1])
+          forbidden = re.compile(
+              r"\b(sorry|admit|axiom|native_decide|implemented_by|extern|unsafe|partial|omega)\b"
+          )
+          for p in sorted(root.glob("*.lean")):
+              text = p.read_text(encoding="utf-8")
+              # Strip block and line comments before token scan
+              cleaned = re.sub(r"/-.*?-/", "", text, flags=re.S)
+              cleaned = re.sub(r"--[^\n]*", "", cleaned)
+              hits = forbidden.findall(cleaned)
+              if hits:
+                  raise SystemExit(f"Forbidden Lean tokens in {p.name}: {hits}")
+          print("LEAN_STATIC_TOKEN_CHECK_PASS")
+          PY
+
+          cd "$LEAN_DIR"
+          BUILD_LOG="$RUNNER_TEMP/lean_build.log"
+          lake build 2>&1 | tee "$BUILD_LOG"
+
+          # Verify every printed axiom line uses ONLY {propext} or no axioms
+          python3 -I -B - "$BUILD_LOG" << 'PY'
+          import pathlib, re, sys
+          log = pathlib.Path(sys.argv[1]).read_text(encoding="utf-8")
+          axiom_lines = [l for l in log.splitlines() if "depends on axioms:" in l or "does not depend on any axioms" in l]
+          if len(axiom_lines) != 44:
+              raise SystemExit(f"Expected 44 axiom audit lines, found {len(axiom_lines)}")
+          for line in axiom_lines:
+              if "does not depend on any axioms" in line:
+                  continue
+              m = re.search(r"depends on axioms: \[(.*)\]", line)
+              if not m:
+                  raise SystemExit(f"Unparsed axiom line: {line}")
+              axioms = {a.strip() for a in m.group(1).split(",") if a.strip()}
+              if not axioms.issubset({"propext"}):
+                  raise SystemExit(f"Disallowed axioms in {line}: {axioms}")
+          print(f"AXIOM_STRICT_SUBSET_PROPEXT_PASS ({len(axiom_lines)} theorems verified)")
+          PY
+
+          LEAN_PATH=".lake/build/lib/lean" leanchecker --fresh BlueprintKantorovichCerts
+          LEAN_PATH=".lake/build/lib/lean" leanchecker --fresh VerifyAxioms
+          echo "LEANCHECKER_FRESH_PASS"

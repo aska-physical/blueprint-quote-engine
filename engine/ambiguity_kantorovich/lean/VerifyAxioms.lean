@@ -1,0 +1,59 @@
+/-
+  VerifyAxioms.lean
+  Exhaustive `#print axioms` audit for ALL 44 public theorems in
+  `BlueprintKantorovichCerts`.
+  Every theorem MUST satisfy `axioms ⊆ {propext}` (ZERO `sorryAx`, ZERO
+  `Classical.choice`, ZERO `Quot.sound`, ZERO `Lean.ofReduceBool`).
+-/
+import BlueprintKantorovichCerts
+
+open BlueprintKantorovichCerts
+open BlueprintKantorovichCerts.RatQ
+
+#print axioms BlueprintKantorovichCerts.RatQ.leDec_true_iff
+#print axioms BlueprintKantorovichCerts.RatQ.num_nonneg_of_zero_le
+#print axioms BlueprintKantorovichCerts.RatQ.zero_le_of_num_nonneg
+#print axioms BlueprintKantorovichCerts.RatQ.le_refl
+#print axioms BlueprintKantorovichCerts.RatQ.le_trans
+#print axioms BlueprintKantorovichCerts.RatQ.add_le_add
+#print axioms BlueprintKantorovichCerts.RatQ.mul_nonneg
+#print axioms BlueprintKantorovichCerts.RatQ.mul_le_mul_of_nonneg_left
+#print axioms BlueprintKantorovichCerts.RatQ.mul_le_mul_of_nonneg_right
+#print axioms BlueprintKantorovichCerts.RatQ.sub_nonneg_iff
+#print axioms BlueprintKantorovichCerts.RatQ.sub_nonneg_of_le
+#print axioms BlueprintKantorovichCerts.RatQ.le_of_sub_nonneg
+
+#print axioms BlueprintKantorovichCerts.kantorovich_discriminant_nonneg
+#print axioms BlueprintKantorovichCerts.kantorovich_h_and_disc_bounds
+#print axioms BlueprintKantorovichCerts.kantorovich_one_sub_h_pos
+#print axioms BlueprintKantorovichCerts.kantorovich_next_eta_halving
+#print axioms BlueprintKantorovichCerts.kantorovich_ball_inclusion_one_step
+#print axioms BlueprintKantorovichCerts.kantorovich_next_h_quadratic
+#print axioms BlueprintKantorovichCerts.kantorovich_orbit_ball_invariant
+#print axioms BlueprintKantorovichCerts.pow2Rat_nonneg
+#print axioms BlueprintKantorovichCerts.kantorovich_orbit_geometric_decay
+#print axioms BlueprintKantorovichCerts.kantorovich_sqrt_lb_cert_bounds
+
+#print axioms BlueprintKantorovichCerts.line_cost_interval_sound
+#print axioms BlueprintKantorovichCerts.quote_sum_interval_sound
+#print axioms BlueprintKantorovichCerts.quote_markup_tax_monotonic
+#print axioms BlueprintKantorovichCerts.cent_rounding_monotone
+#print axioms BlueprintKantorovichCerts.cent_rounding_squeeze
+#print axioms BlueprintKantorovichCerts.fail_closed_quote_gate_sound
+
+#print axioms BlueprintKantorovichCerts.wedge_antisym
+#print axioms BlueprintKantorovichCerts.wedge_cancel
+#print axioms BlueprintKantorovichCerts.orient2d_antisym
+#print axioms BlueprintKantorovichCerts.orient2d_as_wedge_sum
+#print axioms BlueprintKantorovichCerts.orient2d_cyclic
+#print axioms BlueprintKantorovichCerts.orient2d_translate
+#print axioms BlueprintKantorovichCerts.wedge_translate
+#print axioms BlueprintKantorovichCerts.chainShoelace_append
+#print axioms BlueprintKantorovichCerts.chainLast_append
+#print axioms BlueprintKantorovichCerts.chainShoelace_translate
+#print axioms BlueprintKantorovichCerts.closedShoelace_translate
+#print axioms BlueprintKantorovichCerts.chainShoelace_reverse
+#print axioms BlueprintKantorovichCerts.closedShoelace_reverse
+#print axioms BlueprintKantorovichCerts.shared_edge_partition_additivity
+#print axioms BlueprintKantorovichCerts.totalTwiceArea_append
+#print axioms BlueprintKantorovichCerts.totalTwiceArea_translate
