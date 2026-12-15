@@ -130,6 +130,24 @@ static int run_selftest(void) {
         return 1;
     }
 
+    /* 5b. SO(2) certifier overflow: cross/dot products that do not fit in
+       signed __int128 fail closed (overflow set, certified clear), including
+       the 2^70 / 2^69 case whose true cross product is 2^139. */
+    {
+        ek_i128 big70 = (ek_i128)1 << 70;
+        ek_i128 big69 = (ek_i128)1 << 69;
+        EkKantorovichResult k_ov1 = ek_certify_kantorovich_2d_so2(
+            big70, 0, big69, big69, ek_rat_make(1, 1), ek_rat_make(0, 1)
+        );
+        EkKantorovichResult k_ov2 = ek_certify_kantorovich_2d_so2(
+            big70, 0, big69 + 1, big69, ek_rat_make(1, 1), ek_rat_make(0, 1)
+        );
+        if (k_ov1.certified || !k_ov1.overflow || k_ov2.certified || !k_ov2.overflow) {
+            fprintf(stderr, "SELFTEST FAIL: SO(2) i128 overflow not fail-closed\n");
+            return 1;
+        }
+    }
+
     /* 6. Quote interval gate: straddling half-cent fails closed, tight interval certifies */
     int64_t q_out = 0;
     if (ek_certify_quote_interval_gate(
@@ -484,10 +502,14 @@ static int run_bench(int n_blueprints) {
     if (elapsed_s <= 0.0) elapsed_s = 1e-9;
     double bps = (double)n_blueprints / elapsed_s;
 
+    /* Synthetic rectangle and predicate fixtures only: no PDF extraction
+       and no independently priced quotes run in this driver. */
     printf(
-        "{\"n_blueprints\": %d, \"n_clean\": %d, \"n_hazard\": %d, "
-        "\"certified_clean\": %d, \"false_alarms\": %d, \"caught_hazards\": %d, "
-        "\"silent_wrong\": %d, \"elapsed_s\": %.6f, \"blueprints_per_sec\": %.2f, "
+        "{\"workload\": \"synthetic_rectangle_and_predicate_fixtures\", "
+        "\"n_blueprints\": %d, \"n_clean\": %d, \"n_hazard\": %d, "
+        "\"certified_clean\": %d, \"false_holds\": %d, \"caught_hazards\": %d, "
+        "\"wrong_releases\": %d, \"elapsed_s\": %.6f, "
+        "\"synthetic_fixture_blueprints_per_sec\": %.2f, "
         "\"checksum\": %" PRIu64 "}\n",
         n_blueprints, n_clean, n_hazard, certified_clean, false_alarms,
         caught_hazards, silent_wrong, elapsed_s, bps, checksum

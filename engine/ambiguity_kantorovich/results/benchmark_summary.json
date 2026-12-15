@@ -1,20 +1,22 @@
 {
   "c11_throughput_bench": {
-    "blueprints_per_sec": 251318.94,
     "caught_hazards": 10000,
     "certified_clean": 10000,
     "checksum": 372266,
     "elapsed_s": 0.07958,
-    "false_alarms": 0,
+    "false_holds": 0,
     "n_blueprints": 20000,
     "n_clean": 10000,
     "n_hazard": 10000,
-    "silent_wrong": 0
+    "synthetic_fixture_blueprints_per_sec": 251318.94,
+    "workload": "synthetic_rectangle_and_predicate_fixtures",
+    "wrong_releases": 0
   },
   "exact_engine": {
     "clean_certified": 1000,
     "clean_false_alarms": 0,
     "false_alarm_rate_pct": 0.0,
+    "false_holds": 0,
     "hazard_caught_any": 1000,
     "hazard_caught_exact_class": 1000,
     "precision_pct": 100.0,
@@ -22,16 +24,20 @@
     "python_elapsed_s": 2.7618,
     "recall_pct": 100.0,
     "silent_wrong_quotes": 0,
-    "silent_wrong_rate_pct": 0.0
+    "silent_wrong_rate_pct": 0.0,
+    "wrong_releases": 0
   },
   "n_clean": 1000,
   "n_hazard": 1000,
   "naive_binary64_baseline": {
-    "clean_wrong_or_abstain": 248,
+    "clean_false_holds": 0,
+    "clean_wrong_releases": 248,
+    "false_holds": 0,
     "hazard_abstained": 0,
     "hazard_silent_wrong_quotes": 1000,
     "silent_wrong_rate_pct": 62.4,
-    "total_silent_wrong_quotes": 1248
+    "total_silent_wrong_quotes": 1248,
+    "wrong_releases": 1248
   },
   "per_hazard_class": {
     "AMBIGUOUS_GEOMETRY_REQUIRES_REVIEW": {

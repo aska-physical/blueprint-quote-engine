@@ -596,27 +596,38 @@ def certify_rigid_registration_q(
         )
         return (bad_rot, scale_cert, (k_lo, k_hi), False)
 
-    # Optional 3rd anchor point check to catch sheared/anisotropic scans
-    check3_ok = True
+    # Third anchor transverse check. Two baseline anchors cannot distinguish
+    # a rigid scale fit from a sheared or anisotropic scan (identity versus
+    # unchanged x scale with doubled y scale, for anchors on the x-axis), so
+    # transverse calibration stays unverified, and check3_ok stays False,
+    # until a valid noncollinear anchor pair is present on both sheets and
+    # its residual clears check_tol.
+    check3_ok = False
     if reg.check_p3 is not None and reg.check_q3 is not None:
-        vx = reg.check_p3.x - reg.p1.x
-        vy = reg.check_p3.y - reg.p1.y
-        # Center estimate of q3 = q1 + k0 * R(c0, s0) * v
-        rx0 = c0 * vx - s0 * vy
-        ry0 = s0 * vx + c0 * vy
-        pred_x = reg.q1.x + k0 * rx0
-        pred_y = reg.q1.y + k0 * ry0
-        # Rigorous worst-case interval radius for k * (c*vx - s*vy)
-        v_l1 = abs(vx) + abs(vy)
-        r_scale = scale_cert.r_cert
-        # |(k0+dk)*(rx0+drx) - k0*rx0| <= |k0|*drx + r_scale*|rx0| + r_scale*drx
-        dr = r_rot * v_l1
-        err_x_bound = abs(k0) * dr + r_scale * abs(rx0) + r_scale * dr
-        err_y_bound = abs(k0) * dr + r_scale * abs(ry0) + r_scale * dr
-        res_x = abs(pred_x - reg.check_q3.x)
-        res_y = abs(pred_y - reg.check_q3.y)
-        # Fail closed if maximum possible residual exceeds check_tol (guaranteed conservative)
-        if res_x + err_x_bound > reg.check_tol or res_y + err_y_bound > reg.check_tol:
-            check3_ok = False
+        transverse_p = orient2d_q(reg.p1, reg.p2, reg.check_p3) != 0
+        transverse_q = orient2d_q(reg.q1, reg.q2, reg.check_q3) != 0
+        if transverse_p and transverse_q:
+            vx = reg.check_p3.x - reg.p1.x
+            vy = reg.check_p3.y - reg.p1.y
+            # Center estimate of q3 = q1 + k0 * R(c0, s0) * v
+            rx0 = c0 * vx - s0 * vy
+            ry0 = s0 * vx + c0 * vy
+            pred_x = reg.q1.x + k0 * rx0
+            pred_y = reg.q1.y + k0 * ry0
+            # Rigorous worst-case interval radius for k * (c*vx - s*vy)
+            v_l1 = abs(vx) + abs(vy)
+            r_scale = scale_cert.r_cert
+            # |(k0+dk)*(rx0+drx) - k0*rx0| <= |k0|*drx + r_scale*|rx0| + r_scale*drx
+            dr = r_rot * v_l1
+            err_x_bound = abs(k0) * dr + r_scale * abs(rx0) + r_scale * dr
+            err_y_bound = abs(k0) * dr + r_scale * abs(ry0) + r_scale * dr
+            res_x = abs(pred_x - reg.check_q3.x)
+            res_y = abs(pred_y - reg.check_q3.y)
+            # Fail closed if maximum possible residual exceeds check_tol
+            # (guaranteed conservative)
+            check3_ok = (
+                res_x + err_x_bound <= reg.check_tol
+                and res_y + err_y_bound <= reg.check_tol
+            )
 
     return (rot_cert, scale_cert, (k_lo, k_hi), check3_ok)

@@ -23,7 +23,7 @@ This module replaces unguarded floating-point takeoff with a strictly fail-close
    Curved primitives and scanned-sheet registrations cannot be resolved by linear Shoelace sums alone. The engine certifies three nonlinear tasks purely in exact rationals (`h = beta * eta * L <= 1/2`, using integer `math.isqrt` floor bounds `s^2 <= 1 - 2h` clamped to `s >= 1 - 2h` so `r_cert = (1 - s)/(beta * L)` satisfies `r_* <= r_cert <= 2*eta`):
    - **Circular arc fillets**: exact 1D Kantorovich contraction on line–circle tangency/intersection plus rational alternating-series enclosures of `arcsin` and `pi`.
    - **Quadratic Bézier wall curves**: exact 1D Kantorovich certification of the split parameter `t*` and exact De Casteljau cubic-scaling `(t*)^3` segment area enclosure.
-   - **2D rigid scale-fit registration** (`R(theta) p + t = q`): exact 2×2 `||.||_inf` Newton–Kantorovich certification on the nonlinear `(cos theta, sin theta)` unit-circle + anchor-distance system, verified against a third anchor to catch shear or scan distortion.
+   - **2D rigid scale-fit registration** (`R(theta) p + t = q`): exact 2×2 `||.||_inf` Newton–Kantorovich certification on the nonlinear `(cos theta, sin theta)` unit-circle + anchor-distance system, verified against a required noncollinear third anchor pair to catch shear or scan distortion. A missing, one-sided or collinear third anchor leaves transverse calibration unverified and holds any quote that depends on the registration, because two baseline anchors cannot distinguish a rigid fit from an anisotropic scan.
 
    All parameter radii propagate monotonically into `[A_min, A_max]` and `[Q_min, Q_max]`. If `Q_max - Q_min > $0.01` or the endpoints round to different cents, the engine emits `AMBIGUOUS_GEOMETRY_REQUIRES_REVIEW` rather than guessing.
 
@@ -39,7 +39,8 @@ Because real client drawings and rate sheets are still pending on the project da
 
 | Metric | Exact Kantorovich + Ambiguity Engine | Naive `binary64` Baseline |
 | --- | ---: | ---: |
-| Silent wrong quotes (`N = 2,000`) | **`0 / 2,000` (`0.00%`)** | `1,248 / 2,000` (`62.40%`) |
+| Wrong releases (`N = 2,000`) | **`0 / 2,000` (`0.00%`)** | `1,248 / 2,000` (`62.40%`) |
+| False holds (`N = 2,000`) | **`0`** | `0` (baseline abstains only on NTS or missing scale) |
 | Clean UTM sheets corrupted (`N = 1,000`) | **`0 / 1,000`** | `248 / 1,000` |
 | Planted hazards silently quoted (`N = 1,000`) | **`0 / 1,000`** | `1,000 / 1,000` |
 | Ambiguity precision / recall | **`100.00%` / `100.00%`** (`0` false alarms) | `0.00%` recall |
@@ -47,13 +48,13 @@ Because real client drawings and rate sheets are still pending on the project da
 | Per-class Holm `p` (all 7 buckets) | **`1.256e-42`** each | — |
 | Cross-implementation Python ↔ C11 parity | **`496 / 496`** (`0` mismatches, 5-way Python/C11 parity) | — |
 | Source-mutation kill rate | **`20 / 20` (`100.0%`)** across `-I -B`, `-I -O -B`, `-I -B -W error` | — |
-| Exact C11 `__int128` throughput (`N = 20,000`) | **`251,318.94 blueprints/sec`** (`0.07958 s`, `0` wrong) | — |
+| C11 synthetic fixture throughput (`N = 20,000`) | **`251,318.94 synthetic fixture blueprints/sec`** (`0.07958 s`, `0` wrong releases, `0` false holds) | — |
 | Exact Python throughput (`N = 2,000`) | `724.16 blueprints/sec` (`2.7618 s`) | — |
 
 ## Scope & Honest Caveats
 
 - **Known foundations vs new engineering**: exact integer/rational geometric predicates (Shewchuk-style orientation, Shoelace, winding numbers) and the Newton–Kantorovich theorem are classical mathematics. The contribution here is their coupled, fail-closed assembly for vector construction takeoff with dual zero-shared-code Python/C11 implementations, a 20-mutation verification harness, and Pure-`Init` Lean 4.36.0 soundness proofs covering the exact `isqrt`-floor radius clamp and cent-rounding gate.
-- **Synthetic corpus boundary**: benchmark figures reflect exact-rational synthetic floorplans with planted degeneracies, not yet live rasterised or CAD-exported contractor PDFs. Once real sample drawings and rate tables arrive, vector extraction tolerances (`scale_rel_tol`, `gap_tol`, `pinch_tol`, `label_attach_margin`) will need calibration against real CAD export jitter without loosening the fail-closed quarantine invariant.
+- **Synthetic corpus boundary**: benchmark figures reflect exact-rational synthetic floorplans with planted degeneracies, not yet live rasterised or CAD-exported contractor PDFs. The C11 driver throughput measures synthetic rectangle and predicate fixtures, with no PDF extraction and no independently priced quotes. A unit regression runs one local synthetic vector PDF through content-stream extraction, the ambiguity certificate and pricing (200 sqft at $1.00/sqft certifies at 20,000 cents; a conflicting-scale revision holds). That regression covers this module's structured-sheet route; it is not a verified production PDF-to-quote path, and the repository PDFio extraction route is separate. Once real sample drawings and rate tables arrive, vector extraction tolerances (`scale_rel_tol`, `gap_tol`, `pinch_tol`, `label_attach_margin`) will need calibration against real CAD export jitter without loosening the fail-closed quarantine invariant.
 - **C11 integer range**: the fast C11 path uses checked `__int128` exact arithmetic and fails closed on overflow (`EK_ERR_OVERFLOW`) rather than wrapping; arbitrary-precision fallback lives in the Python `Fraction` engine.
 
 ## Verification

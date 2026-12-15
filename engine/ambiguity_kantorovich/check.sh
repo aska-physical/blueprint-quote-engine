@@ -115,7 +115,7 @@ def strip_timing(doc: dict, include_c11: bool) -> dict:
     if include_c11 and doc.get("c11_throughput_bench") is not None:
         out["c11_throughput_bench"] = {
             k: v for k, v in doc["c11_throughput_bench"].items()
-            if k not in ("elapsed_s", "blueprints_per_sec")
+            if k not in ("elapsed_s", "synthetic_fixture_blueprints_per_sec")
         }
     return out
 

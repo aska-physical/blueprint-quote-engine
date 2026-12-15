@@ -333,6 +333,233 @@ def test_distance_and_margin_exactness() -> None:
     _check(not distance_diff_within_margin_q(Fraction(9, 1), Fraction(16, 1), Fraction(1, 2)), "4-3 > 0.5 false hit")
 
 
+def _rect_q(prefix: str, x0: Fraction, y0: Fraction, x1: Fraction, y1: Fraction) -> tuple[SegmentQ, ...]:
+    p00, p10 = PointQ(x0, y0), PointQ(x1, y0)
+    p11, p01 = PointQ(x1, y1), PointQ(x0, y1)
+    return (
+        SegmentQ(f"{prefix}_0", p00, p10),
+        SegmentQ(f"{prefix}_1", p10, p11),
+        SegmentQ(f"{prefix}_2", p11, p01),
+        SegmentQ(f"{prefix}_3", p01, p00),
+    )
+
+
+def test_inter_room_gap_is_order_independent() -> None:
+    # Review fixture: the close vertices belong to the smaller room, so a
+    # one-directional vertex-to-edge check certifies one listing order and
+    # holds the other. Both orders must hold; a gap beyond tolerance quotes.
+    rc = RateCardQ(
+        currency="USD",
+        items={"SLAB_CONC": RateItemQ("SLAB_CONC", "sqft", 100)},
+        overhead_rate=Fraction(0, 1),
+        profit_rate=Fraction(0, 1),
+        tax_rate=Fraction(0, 1),
+        mobilization_cents=0,
+        rounding_mode="half_up_cent",
+    )
+    sb = ScaleBar("SB", PointQ(0, -10), PointQ(10, -10), Fraction(10, 1), "ft")
+    big = PolygonRegion(
+        "BIG", "SLAB_CONC", "sqft",
+        _rect_q("BIG", Fraction(0), Fraction(0), Fraction(100), Fraction(10)), "slab",
+    )
+    eps = Fraction(1, 10000)
+    small = PolygonRegion(
+        "SMALL", "SLAB_CONC", "sqft",
+        _rect_q("SMALL", Fraction(40), Fraction(10) + eps, Fraction(60), Fraction(20)),
+        "slab",
+    )
+    for order in ((big, small), (small, big)):
+        sheet = BlueprintSheet("GAP_ORDER", "imperial_ft", (sb,), order)
+        ev = evaluate_blueprint_exact(sheet, rc)
+        _check(
+            ev.status == "QUARANTINED_AMBIGUOUS"
+            and "WILKINSON_UNCLOSED_GAP" in ev.hazard_classes()
+            and ev.certified_quote_cents is None,
+            f"Inter-room 1/10000 gap not held for order {[p.region_id for p in order]}",
+        )
+    clear = PolygonRegion(
+        "SMALL", "SLAB_CONC", "sqft",
+        _rect_q("SMALL", Fraction(40), Fraction(1001, 100), Fraction(60), Fraction(20)),
+        "slab",
+    )
+    ev_clear = evaluate_blueprint_exact(
+        BlueprintSheet("GAP_CLEAR", "imperial_ft", (sb,), (big, clear)), rc
+    )
+    # 100x10 + 20x9.99 = 1199.8 sqft at 100 cents, zero markup.
+    _check(
+        ev_clear.status == "CERTIFIED_EXACT" and ev_clear.certified_quote_cents == 119980,
+        "Gap beyond tolerance should certify at the exact total",
+    )
+
+
+def test_registration_transverse_calibration() -> None:
+    base = dict(
+        reg_id="R30_T",
+        p1=PointQ(0, 0),
+        p2=PointQ(100, 0),
+        q1=PointQ(0, 0),
+        q2=PointQ(80, 60),
+        init_c=Fraction(79, 100),
+        init_s=Fraction(61, 100),
+        init_k=Fraction(101, 100),
+        check_tol=Fraction(1, 1000),
+    )
+    variants = {
+        "missing": {},
+        "one_sided_p": {"check_p3": PointQ(0, 100)},
+        "one_sided_q": {"check_q3": PointQ(-60, 80)},
+        "collinear_both": {"check_p3": PointQ(50, 0), "check_q3": PointQ(40, 30)},
+        "collinear_q": {"check_p3": PointQ(0, 100), "check_q3": PointQ(40, 30)},
+        "collinear_p": {"check_p3": PointQ(50, 0), "check_q3": PointQ(-60, 80)},
+    }
+    for name, extra in variants.items():
+        rc_, sc_, _, c3 = certify_rigid_registration_q(
+            RigidRegistrationPair(**base, **extra)
+        )
+        _check(
+            rc_.certified and sc_.certified and not c3,
+            f"Transverse calibration must stay unverified: {name}",
+        )
+    genuine = RigidRegistrationPair(
+        **base, check_p3=PointQ(0, 100), check_q3=PointQ(-60, 80)
+    )
+    _, _, _, c3_ok = certify_rigid_registration_q(genuine)
+    _check(c3_ok, "Genuine noncollinear third anchor must verify")
+
+    # Sheet level: a quote depending on an unverified registration is held,
+    # with the transverse witness named.
+    rc = make_synthetic_rate_card("imperial_ft", "half_up_cent")
+    sb = ScaleBar("SB", PointQ(0, -10), PointQ(10, -10), Fraction(10, 1), "ft")
+    r1 = PolygonRegion("R1", "SLAB_CONC", "sqft", _rect("R1", 0, 0, 20, 10), "slab")
+    sheet = BlueprintSheet(
+        "REG_UNVERIFIED", "imperial_ft", (sb,), (r1,),
+        registrations=(RigidRegistrationPair(**base),),
+    )
+    ev = evaluate_blueprint_exact(sheet, rc)
+    reasons = {a.numeric_witness.get("reason") for a in ev.ambiguities}
+    _check(
+        ev.status == "QUARANTINED_AMBIGUOUS"
+        and "SCALE_DIM_CONFLICT" in ev.hazard_classes()
+        and "TRANSVERSE_CALIBRATION_UNVERIFIED" in reasons
+        and ev.certified_quote_cents is None,
+        "Unverified transverse calibration must hold the quote",
+    )
+
+
+def _vector_pdf(paths: list[list[tuple[int, int]]]) -> bytes:
+    """Minimal one-page vector PDF: one stroked path per entry."""
+    ops = []
+    for path in paths:
+        ops.append(f"{path[0][0]} {path[0][1]} m")
+        for x, y in path[1:]:
+            ops.append(f"{x} {y} l")
+        ops.append("h S" if len(path) > 2 else "S")
+    stream = ("\n".join(ops) + "\n").encode("ascii")
+    objects = [
+        b"<< /Type /Catalog /Pages 2 0 R >>",
+        b"<< /Type /Pages /Kids [3 0 R] /Count 1 >>",
+        b"<< /Type /Page /Parent 2 0 R /MediaBox [-20 -30 60 40] /Contents 4 0 R >>",
+        b"<< /Length %d >>\nstream\n" % len(stream) + stream + b"endstream",
+    ]
+    data = bytearray(b"%PDF-1.7\n")
+    offsets = []
+    for i, item in enumerate(objects, 1):
+        offsets.append(len(data))
+        data.extend(b"%d 0 obj\n" % i + item + b"\nendobj\n")
+    xref = len(data)
+    data.extend(b"xref\n0 5\n0000000000 65535 f \n")
+    for offset in offsets:
+        data.extend(b"%010d 00000 n \n" % offset)
+    data.extend(
+        b"trailer\n<< /Size 5 /Root 1 0 R >>\nstartxref\n%d\n%%%%EOF\n" % xref
+    )
+    return bytes(data)
+
+
+def _extract_pdf_paths(pdf: bytes) -> list[list[PointQ]]:
+    """Exact content-stream extraction: m/l/h/S operators, Fraction coords."""
+    start = pdf.index(b"stream\n") + len(b"stream\n")
+    end = pdf.index(b"endstream", start)
+    tokens = pdf[start:end].decode("ascii").split()
+    paths: list[list[PointQ]] = []
+    current: list[PointQ] = []
+    stack: list[Fraction] = []
+    for tok in tokens:
+        if tok == "m":
+            current = [PointQ(stack[-2], stack[-1])]
+            stack.clear()
+        elif tok == "l":
+            current.append(PointQ(stack[-2], stack[-1]))
+            stack.clear()
+        elif tok == "h":
+            stack.clear()
+        elif tok == "S":
+            paths.append(current)
+            current = []
+            stack.clear()
+        else:
+            stack.append(Fraction(tok))
+    return paths
+
+
+def test_local_vector_pdf_extraction_to_quote() -> None:
+    # One local vector PDF through extraction, certificate and pricing.
+    # Slab 20x10 ft at $1.00/sqft, zero markup: 200 sqft, 20,000 cents,
+    # enumerated independently of the engine. The conflicting-scale
+    # revision adds a second scale bar and must hold.
+    rc = RateCardQ(
+        currency="USD",
+        items={"SLAB_CONC": RateItemQ("SLAB_CONC", "sqft", 100)},
+        overhead_rate=Fraction(0, 1),
+        profit_rate=Fraction(0, 1),
+        tax_rate=Fraction(0, 1),
+        mobilization_cents=0,
+        rounding_mode="half_up_cent",
+    )
+    slab_path = [(0, 0), (20, 0), (20, 10), (0, 10)]
+    scale_path = [(0, -10), (10, -10)]
+
+    def sheet_from_pdf(pdf: bytes, declared: list[Fraction]) -> BlueprintSheet:
+        paths = _extract_pdf_paths(pdf)
+        _check(len(paths) == 1 + len(declared), "PDF path count mismatch")
+        segs = tuple(
+            SegmentQ(f"SLAB_{i}", paths[0][i], paths[0][(i + 1) % len(paths[0])])
+            for i in range(len(paths[0]))
+        )
+        bars = tuple(
+            ScaleBar(f"SB{i}", paths[1 + i][0], paths[1 + i][1], declared[i], "ft")
+            for i in range(len(declared))
+        )
+        return BlueprintSheet(
+            "PDF_SHEET", "imperial_ft", bars,
+            (PolygonRegion("SLAB", "SLAB_CONC", "sqft", segs, "slab"),),
+        )
+
+    clean = sheet_from_pdf(_vector_pdf([slab_path, scale_path]), [Fraction(10, 1)])
+    ev = evaluate_blueprint_exact(clean, rc)
+    _check(
+        ev.status == "CERTIFIED_EXACT" and ev.certified_quote_cents == 20000,
+        f"PDF slab must certify at 20000 cents, got {ev.status} {ev.certified_quote_cents}",
+    )
+    _check(
+        ev.sku_quantities_q.get("SLAB_CONC") == (Fraction(200, 1), Fraction(200, 1)),
+        "PDF slab quantity must be exactly 200 sqft",
+    )
+
+    conflict_path = [(0, -20), (10, -20)]
+    revised = sheet_from_pdf(
+        _vector_pdf([slab_path, scale_path, conflict_path]),
+        [Fraction(10, 1), Fraction(25, 2)],
+    )
+    ev_bad = evaluate_blueprint_exact(revised, rc)
+    _check(
+        ev_bad.status == "QUARANTINED_AMBIGUOUS"
+        and "SCALE_DIM_CONFLICT" in ev_bad.hazard_classes()
+        and ev_bad.certified_quote_cents is None,
+        "Conflicting-scale PDF revision must hold",
+    )
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description="Run unit, invariant, and C11 parity tests")
     parser.add_argument("--c11-bin", type=Path, default=None, help="Optional C11 binary for differential parity")
@@ -346,6 +573,9 @@ def main() -> int:
         test_kantorovich_primitives_and_pi_enclosure,
         test_all_six_ambiguity_classes_and_witness_quality,
         test_distance_and_margin_exactness,
+        test_inter_room_gap_is_order_independent,
+        test_registration_transverse_calibration,
+        test_local_vector_pdf_extraction_to_quote,
     ]
     for fn in tests:
         fn()

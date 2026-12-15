@@ -193,6 +193,9 @@ def _build_clean_blueprint(idx: int, rng: random.Random) -> tuple[BlueprintSheet
             init_c=Fraction(707, 1000),
             init_s=Fraction(707, 1000),
             init_k=Fraction(10, 1),
+            check_p3=PointQ(Fraction(0, 1), Fraction(100, 1)),
+            check_q3=PointQ(Fraction(-7071, 10), Fraction(7071, 10)),
+            check_tol=Fraction(1, 1),
         )
     elif wing_mode == 1:
         # 30-degree wing: (1000, 0) -> (8660, 5000)
@@ -205,6 +208,9 @@ def _build_clean_blueprint(idx: int, rng: random.Random) -> tuple[BlueprintSheet
             init_c=Fraction(866, 1000),
             init_s=Fraction(500, 1000),
             init_k=Fraction(10, 1),
+            check_p3=PointQ(Fraction(0, 1), Fraction(100, 1)),
+            check_q3=PointQ(Fraction(-500, 1), Fraction(866, 1)),
+            check_tol=Fraction(1, 1),
         )
     else:
         # 15-degree wing: (1000, 0) -> (9659, 2588)
@@ -217,6 +223,9 @@ def _build_clean_blueprint(idx: int, rng: random.Random) -> tuple[BlueprintSheet
             init_c=Fraction(966, 1000),
             init_s=Fraction(259, 1000),
             init_k=Fraction(10, 1),
+            check_p3=PointQ(Fraction(0, 1), Fraction(100, 1)),
+            check_q3=PointQ(Fraction(-2588, 10), Fraction(9659, 10)),
+            check_tol=Fraction(1, 1),
         )
 
     # Circular arc corner fillet (transverse line-circle intersection, guaranteed certified)
@@ -930,7 +939,8 @@ def run_benchmark(
     clean_certified = 0
     clean_false_alarms = 0
     clean_exact_silent_wrong = 0
-    clean_b64_wrong_or_abstain = 0
+    clean_b64_wrong_releases = 0
+    clean_b64_false_holds = 0
 
     hazard_caught_exact_class = 0
     hazard_caught_any = 0
@@ -978,7 +988,10 @@ def run_benchmark(
 
         b64_ok = (not b64.abstained) and (b64.emitted_quote_cents == gt_cents)
         if not b64_ok:
-            clean_b64_wrong_or_abstain += 1
+            if b64.abstained:
+                clean_b64_false_holds += 1
+            else:
+                clean_b64_wrong_releases += 1
             if exact_ok:
                 mcnemar_c += 1
         elif not exact_ok:
@@ -1020,7 +1033,8 @@ def run_benchmark(
     py_elapsed_s = time.perf_counter() - t_start
     total_n = n_clean + n_hazard
     total_exact_silent_wrong = clean_exact_silent_wrong + hazard_exact_silent_wrong
-    total_b64_silent_wrong = clean_b64_wrong_or_abstain + hazard_b64_silent_wrong
+    total_b64_wrong_releases = clean_b64_wrong_releases + hazard_b64_silent_wrong
+    total_b64_false_holds = clean_b64_false_holds
 
     # Exact McNemar & Fisher tests + Holm-Bonferroni correction across 8 tests (overall + 7 buckets)
     raw_p_list: list[tuple[str, str]] = []
@@ -1028,8 +1042,8 @@ def run_benchmark(
     _, overall_fisher_sci = exact_fisher_one_sided_less_str(
         total_exact_silent_wrong,
         total_n - total_exact_silent_wrong,
-        total_b64_silent_wrong,
-        total_n - total_b64_silent_wrong,
+        total_b64_wrong_releases,
+        total_n - total_b64_wrong_releases,
     )
     raw_p_list.append(("overall_silent_wrong_mcnemar", overall_mcnemar_sci))
     bucket_p_raw: dict[str, str] = {}
@@ -1069,6 +1083,8 @@ def run_benchmark(
             "hazard_caught_exact_class": hazard_caught_exact_class,
             "hazard_caught_any": hazard_caught_any,
             "silent_wrong_quotes": total_exact_silent_wrong,
+            "wrong_releases": total_exact_silent_wrong,
+            "false_holds": clean_false_alarms,
             "silent_wrong_rate_pct": round(100.0 * total_exact_silent_wrong / total_n, 4),
             "precision_pct": round(100.0 * precision, 4),
             "recall_pct": round(100.0 * recall, 4),
@@ -1076,11 +1092,14 @@ def run_benchmark(
             "python_blueprints_per_sec": round(total_n / max(py_elapsed_s, 1e-9), 2),
         },
         "naive_binary64_baseline": {
-            "clean_wrong_or_abstain": clean_b64_wrong_or_abstain,
+            "clean_wrong_releases": clean_b64_wrong_releases,
+            "clean_false_holds": clean_b64_false_holds,
             "hazard_silent_wrong_quotes": hazard_b64_silent_wrong,
             "hazard_abstained": hazard_b64_abstained,
-            "total_silent_wrong_quotes": total_b64_silent_wrong,
-            "silent_wrong_rate_pct": round(100.0 * total_b64_silent_wrong / total_n, 4),
+            "wrong_releases": total_b64_wrong_releases,
+            "false_holds": total_b64_false_holds,
+            "total_silent_wrong_quotes": total_b64_wrong_releases,
+            "silent_wrong_rate_pct": round(100.0 * total_b64_wrong_releases / total_n, 4),
         },
         "statistics": {
             "mcnemar_discordant_exact_wrong_b64_right": mcnemar_b,
@@ -1139,9 +1158,10 @@ def main() -> int:
     b64 = summary["naive_binary64_baseline"]
     st = summary["statistics"]
     print(
-        f"BENCHMARK_PASS: exact_silent_wrong={ex['silent_wrong_quotes']}/{summary['total_blueprints']} "
-        f"(0.00%) vs binary64={b64['total_silent_wrong_quotes']}/{summary['total_blueprints']} "
-        f"({b64['silent_wrong_rate_pct']:.2f}%), precision={ex['precision_pct']:.2f}%, "
+        f"BENCHMARK_PASS: exact wrong_releases={ex['wrong_releases']}/{summary['total_blueprints']} "
+        f"false_holds={ex['false_holds']} vs binary64 wrong_releases={b64['wrong_releases']}"
+        f"/{summary['total_blueprints']} ({b64['silent_wrong_rate_pct']:.2f}%) "
+        f"false_holds={b64['false_holds']}, precision={ex['precision_pct']:.2f}%, "
         f"recall={ex['recall_pct']:.2f}%, p_holm={st['overall_mcnemar_p_holm']}"
     )
     return 0

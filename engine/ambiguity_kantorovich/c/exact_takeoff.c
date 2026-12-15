@@ -822,8 +822,21 @@ EkKantorovichResult ek_certify_kantorovich_2d_so2(
     res.r_cert = ek_rat_make(0, 1);
     res.r_uniq = ek_rat_make(0, 1);
 
-    ek_i128 cross_pq = dpx * dqy - dpy * dqx;
-    ek_i128 dot_pq = dpx * dqx + dpy * dqy;
+    /* Checked products: dp/dq are unbounded i128 inputs, so a bare multiply
+       overflows signed __int128 (UB) and can certify on a wrapped value.
+       Any product or sum that does not fit fails closed with overflow set. */
+    ek_i128 cross_a, cross_b, dot_a, dot_b, cross_pq, dot_pq, neg_dot_pq;
+    if (!ek_mul_i128_checked(dpx, dqy, &cross_a) ||
+        !ek_mul_i128_checked(dpy, dqx, &cross_b) ||
+        !ek_mul_i128_checked(dpx, dqx, &dot_a) ||
+        !ek_mul_i128_checked(dpy, dqy, &dot_b) ||
+        !ek_add_i128_checked(cross_a, -cross_b, &cross_pq) ||
+        !ek_add_i128_checked(dot_a, dot_b, &dot_pq) ||
+        dot_pq == -ek_i128_max_val() - 1) {
+        res.overflow = 1;
+        return res;
+    }
+    neg_dot_pq = -dot_pq;
     EkRat one = ek_rat_make(1, 1);
     EkRat two = ek_rat_make(2, 1);
     EkRat four = ek_rat_make(4, 1);
@@ -835,7 +848,7 @@ EkKantorovichResult ek_certify_kantorovich_2d_so2(
     EkRat j11 = ek_rat_mul(two, c0);
     EkRat j12 = ek_rat_mul(two, s0);
     EkRat j21 = r_cross;
-    EkRat j22 = ek_rat_make(-dot_pq, 1);
+    EkRat j22 = ek_rat_make(neg_dot_pq, 1);
     EkRat det = ek_rat_sub(ek_rat_mul(j11, j22), ek_rat_mul(j12, j21));
     if (!f1.ok || !f2.ok || !det.ok) {
         res.overflow = 1;

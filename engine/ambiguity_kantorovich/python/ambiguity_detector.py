@@ -13,6 +13,7 @@ from typing import Any
 
 from .exact_geometry import (
     check_segment_chain_closure_q,
+    orient2d_q,
     dist_sq_q,
     distance_diff_within_margin_q,
     point_to_segment_dist_sq_q,
@@ -415,26 +416,32 @@ def evaluate_blueprint_exact(sheet: BlueprintSheet, rate_card: RateCardQ) -> Blu
                         )
                     )
                     continue
-                # Check microscopic non-zero inter-polygon gap (e.g. near-touching gap binary64 snaps)
+                # Check microscopic non-zero inter-polygon gap (e.g. near-touching
+                # gap binary64 snaps). Both directions: vertices of each polygon
+                # against edges of the other, so the verdict cannot depend on
+                # which room is listed first.
                 found_inter_gap = False
-                for v in verts_a:
-                    for seg_b in poly_b.segments:
-                        d2 = point_to_segment_dist_sq_q(v, seg_b.p0, seg_b.p1)
-                        if 0 < d2 <= pinch_tol_sq:
-                            ambiguities.append(
-                                AmbiguityCertificate(
-                                    hazard_class="WILKINSON_UNCLOSED_GAP",
-                                    element_ids=(poly_a.region_id, poly_b.region_id),
-                                    witness_coords_q=(v, seg_b.p0, seg_b.p1),
-                                    numeric_witness={"inter_polygon_gap_sq": _frac_str(d2)},
-                                    engineer_question=(
-                                        f"Regions {poly_a.region_id} and {poly_b.region_id} have a "
-                                        f"microscopic gap (squared distance {_frac_str(d2)}). Confirm "
-                                        f"whether these slabs abut cleanly or contain an expansion joint."
-                                    ),
+                for verts_src, poly_dst in ((verts_a, poly_b), (verts_b, poly_a)):
+                    for v in verts_src:
+                        for seg_dst in poly_dst.segments:
+                            d2 = point_to_segment_dist_sq_q(v, seg_dst.p0, seg_dst.p1)
+                            if 0 < d2 <= pinch_tol_sq:
+                                ambiguities.append(
+                                    AmbiguityCertificate(
+                                        hazard_class="WILKINSON_UNCLOSED_GAP",
+                                        element_ids=(poly_a.region_id, poly_b.region_id),
+                                        witness_coords_q=(v, seg_dst.p0, seg_dst.p1),
+                                        numeric_witness={"inter_polygon_gap_sq": _frac_str(d2)},
+                                        engineer_question=(
+                                            f"Regions {poly_a.region_id} and {poly_b.region_id} have a "
+                                            f"microscopic gap (squared distance {_frac_str(d2)}). Confirm "
+                                            f"whether these slabs abut cleanly or contain an expansion joint."
+                                        ),
+                                    )
                                 )
-                            )
-                            found_inter_gap = True
+                                found_inter_gap = True
+                                break
+                        if found_inter_gap:
                             break
                     if found_inter_gap:
                         break
@@ -531,16 +538,33 @@ def evaluate_blueprint_exact(sheet: BlueprintSheet, rate_card: RateCardQ) -> Blu
                 )
             )
         elif not check3_ok:
+            transverse_unverified = (
+                reg.check_p3 is None
+                or reg.check_q3 is None
+                or orient2d_q(reg.p1, reg.p2, reg.check_p3) == 0
+                or orient2d_q(reg.q1, reg.q2, reg.check_q3) == 0
+            )
+            if transverse_unverified:
+                reason = "TRANSVERSE_CALIBRATION_UNVERIFIED"
+                question = (
+                    f"Rotated registration {reg.reg_id} has no valid noncollinear 3rd anchor "
+                    f"pair, so transverse scale is unverified and a sheared or anisotropic "
+                    f"scan cannot be ruled out. Supply a 3rd anchor off the baseline on "
+                    f"both sheets before quoting."
+                )
+            else:
+                reason = "ANISOTROPIC_OR_SHEARED_REGISTRATION_CHECK3"
+                question = (
+                    f"Rotated registration {reg.reg_id} fails 3rd anchor consistency beyond "
+                    f"tolerance {_frac_str(reg.check_tol)}, indicating scan shear or scale distortion."
+                )
             ambiguities.append(
                 AmbiguityCertificate(
                     hazard_class="SCALE_DIM_CONFLICT",
                     element_ids=(reg.reg_id,),
                     witness_coords_q=(reg.check_p3, reg.check_q3) if reg.check_p3 and reg.check_q3 else (),
-                    numeric_witness={"reason": "ANISOTROPIC_OR_SHEARED_REGISTRATION_CHECK3"},
-                    engineer_question=(
-                        f"Rotated registration {reg.reg_id} fails 3rd anchor consistency beyond "
-                        f"tolerance {_frac_str(reg.check_tol)}, indicating scan shear or scale distortion."
-                    ),
+                    numeric_witness={"reason": reason},
+                    engineer_question=question,
                 )
             )
 
