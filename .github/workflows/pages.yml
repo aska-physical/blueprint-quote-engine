@@ -49,6 +49,7 @@ jobs:
                            'synthetic fixture blueprints / s',
                            '1,248 wrong releases and 0 false holds',
                            '<body data-view="plain">',
+                           'body[data-view] .view-tech, body[data-view] .view-plain { display: block !important; }',
                            'Plain English', 'Engineering',
                            'A quote is only as good as the measurements behind it']) {
             if (!html.includes(s)) throw new Error('missing review label: ' + s);

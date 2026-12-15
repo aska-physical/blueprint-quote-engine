@@ -9,7 +9,12 @@
 <meta name="theme-color" content="#0f223d">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='3' fill='%230f223d'/%3E%3Cpath d='M7 25 V7 H18 V14 H25 V25 Z' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M7 7 L25 25' stroke='%23fff' stroke-opacity='.35' stroke-dasharray='2 2'/%3E%3Ccircle cx='18' cy='14' r='2.2' fill='%235eead4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
-<noscript><style>.view-tech, .view-plain { display: block !important; }</style></noscript>
+<noscript><style>
+/* No script: show both views. Selectors match the stylesheet's hiding rules in specificity, and this block comes later, so it wins. */
+body[data-view] .view-tech, body[data-view] .view-plain { display: block !important; }
+body[data-view] .hero-grid.view-tech, body[data-view] .hero-grid.view-plain { display: grid !important; }
+body[data-view] .nav-links a.view-tech, body[data-view] .nav-links a.view-plain { display: inline !important; }
+</style></noscript>
 </head>
 <body data-view="plain">
 <a class="skip" href="#main">Skip to content</a>
@@ -66,7 +71,7 @@
   <div class="wrap view-plain">
     <ul class="kpis" aria-label="Headline results in plain English">
       <li class="kpi kpi-ok"><span class="kpi-v">0 / 2,000</span><span class="kpi-k">wrong quotes from this engine</span></li>
-      <li class="kpi kpi-fault"><span class="kpi-v">1,248 / 2,000</span><span class="kpi-k">wrong quotes from ordinary floating-point software</span></li>
+      <li class="kpi kpi-fault"><span class="kpi-v">1,248 / 2,000</span><span class="kpi-k">wrong quotes from the unguarded baseline in this test</span></li>
       <li class="kpi"><span class="kpi-v">100 %</span><span class="kpi-k">of planted drawing problems caught</span></li>
       <li class="kpi"><span class="kpi-v">0</span><span class="kpi-k">good drawings held back by mistake</span></li>
       <li class="kpi"><span class="kpi-v">294</span><span class="kpi-k">machine-checked proofs behind the core rules</span></li>
@@ -132,7 +137,7 @@
     <header class="section-head">
       <p class="kicker"><span class="kicker-n">02</span>Evidence, stated plainly</p>
       <h2 id="plain-proof-h">What we tested</h2>
-      <p class="section-lead">We built 2,000 test drawings: 1,000 clean floorplans and 1,000 with a planted problem. Ordinary floating-point software quoted 1,248 of them wrongly. This engine quoted none wrongly, caught every planted problem, and held back no clean drawing.</p>
+      <p class="section-lead">We built 2,000 test drawings: 1,000 clean floorplans and 1,000 with a planted problem. The unguarded baseline in this test, one deliberately incomplete comparator, released all 1,000 drawings it should have held and mispriced 248 clean ones, 1,248 wrong quotes in all. This engine released nothing wrongly, caught every planted problem, and held back no clean drawing.</p>
     </header>
     <div class="grid-3">
       <article class="card metric">
@@ -142,8 +147,8 @@
       </article>
       <article class="card metric">
         <p class="metric-v mono">1,248 / 2,000</p>
-        <p class="metric-k">Wrong quotes, ordinary software</p>
-        <p class="metric-d">248 clean drawings corrupted by rounding at survey coordinates, plus all 1,000 planted problems quoted anyway.</p>
+        <p class="metric-k">Wrong quotes, unguarded baseline</p>
+        <p class="metric-d">0 incorrect releases in 2,000 synthetic tests. The unguarded baseline released 1,000 cases it should have held and mispriced 248 clean cases. It is one deliberately incomplete comparator, not a claim about production estimators.</p>
       </article>
       <article class="card metric">
         <p class="metric-v mono">294</p>
@@ -321,7 +326,7 @@
     <header class="section-head">
       <p class="kicker view-plain"><span class="kicker-n">03</span>See the checks run</p>
       <h2 class="view-plain" id="demo-plain-h">Try it: six drawings</h2>
-      <p class="section-lead view-plain">Each scenario runs in this page. One drawing is clean and gets a price. Five have a problem and get held, each for a different reason. Switch the coordinate frame to survey coordinates and watch the ordinary calculation drift while the exact one holds. These are synthetic test drawings, built to show the checks.</p>
+      <p class="section-lead view-plain">Each scenario runs in this page. One drawing is clean and gets a price. Five have a problem and get held, each for a different reason. Switch the coordinate frame to survey coordinates and watch the ordinary calculation drift while the exact one holds. These are synthetic test drawings, built to show the checks. The demo checks straight-line geometry only. It is not a live PDF-to-bid run.</p>
       <p class="kicker view-tech"><span class="kicker-n">03</span>Exact BigInt rationals against IEEE-754 binary64, live</p>
       <h2 class="view-tech" id="demo-h">Interactive Demo</h2>
       <p class="section-lead view-tech">This interaction is a synthetic straight-line demo, not a bid or a PDF-to-quote run: every primitive is a straight segment, so Stage 2 runs with zero curved primitives and <var>h</var> = 0, and Stage 3 prices a single-point interval from the exact area. The nonlinear Kantorovich certifier and a nontrivial price interval are exercised in the section 02 benchmark corpus. Each scenario runs in this page through two evaluators on identical vertices: an exact rational engine on native <code>BigInt</code>, and a naive parser that converts every coordinate with <code>Number(num) / Number(den)</code> and evaluates the same Shoelace, <code>orient2d</code> and quote formulas unguarded. Changing the scenario, the coordinate frame or the unit rate recomputes every figure.</p>
