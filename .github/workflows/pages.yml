@@ -51,8 +51,17 @@ jobs:
                            '<body data-view="plain">',
                            'body[data-view] .view-tech, body[data-view] .view-plain { display: block !important; }',
                            'Plain English', 'Engineering',
-                           'A quote is only as good as the measurements behind it']) {
+                           'A quote is only as good as the measurements behind it',
+                           'Unchecked ordinary calculation (wrong example)', 'IEEE-754 binary64',
+                           'Contractor calculation', 'Customer quote', 'id="mk-waste"', 'id="mk-overhead"',
+                           'id="mk-profit"', 'id="mk-tax"', 'id="mk-mobilisationCents"',
+                           'before markups and tax', '2,000 / 2,000', 'Where these numbers come from']) {
             if (!html.includes(s)) throw new Error('missing review label: ' + s);
+          }
+          const js = fs.readFileSync('docs/app.js', 'utf8');
+          for (const s of ['PROVISIONAL - DO NOT SUBMIT UNTIL THIS IS RESOLVED', 'PRICE RELEASED WITH NO CHECK',
+                           'Do not use this price', 'Wrong unchecked price', 'WITHHELD']) {
+            if (!js.includes(s)) throw new Error('missing demo label in app.js: ' + s);
           }
           if (/max \|x·y\| = 288|products reach 288/.test(html)) {
             throw new Error('local-frame product still labelled 288');
@@ -184,6 +193,59 @@ jobs:
               ok(/<text\b[^>]*>[^<]*35 ft[^<]*<\/text>/.test(svg), `s6 ${frame} ${width} dimension callout label rendered`);
             }
           }
+          // Issue 7: the contractor build-up reconciles line by line, at the default and edited markups.
+          const cents = (c) => Number(c);
+          const reconciles = (b, msg) => {
+            const sum = b.baseCents + b.steps.reduce((a, st) => a + st.effectCents, 0n) + b.mobilisationCents;
+            eq(sum, b.totalCents, `${msg}: base + steps + mobilisation = total`);
+            let acc = b.baseCents;
+            for (const st of b.steps) { acc += st.effectCents; eq(acc, st.subtotalCents, `${msg}: ${st.key} running total`); }
+          };
+          const at195 = (id, pricing) => E.runScenario(id, { rateCents: 19500n, pricing });
+          const r1 = at195('s1');
+          const b1 = r1.readings[0].buildUp;
+          eq(b1.baseCents, 4797000n, 's1 246 m² × $195.00 = $47,970.00');
+          eq(b1.steps.map((st) => `${st.key}:${cents(st.effectCents)}`).join(' '),
+            'waste:239850 overhead:503685 profit:443243 tax:418864', 's1 markup steps at 5/10/8/7 %');
+          eq(b1.mobilisationCents, 25000n, 's1 $250 mobilisation');
+          eq(b1.totalCents, 6427642n, 's1 total $64,276.42 at $195.00');
+          eq(r1.exact.quote.totalCents, b1.totalCents, 's1 customer quote equals the contractor total');
+          reconciles(b1, 's1 default');
+          const edited = { overhead: E.parsePercent('12.5'), mobilisationCents: E.parseMoneyCents('400') };
+          const r1e = at195('s1', edited);
+          const b1e = r1e.readings[0].buildUp;
+          reconciles(b1e, 's1 edited');
+          eq(b1e.baseCents, 4797000n, 's1 edited base unchanged');
+          eq(r1e.exact.quote.totalCents, b1e.totalCents, 's1 edited customer quote follows the contractor inputs');
+          eq(b1e.totalCents, E.quoteCentsExact(E.Q(246n), 19500n, edited).totalCents, 's1 edited total matches the exact formula');
+          ok(b1e.totalCents !== b1.totalCents, 's1 editing a markup changes the total');
+          eq(E.parsePercent('101'), null, 'percent above 100 rejected');
+          eq(E.parsePercent('7.125'), null, 'percent with three decimals rejected');
+          eq(E.parseMoneyCents('0'), 0n, 'zero mobilisation allowed');
+
+          // Issue 8: the unchecked example at $195.00/m² is the wrong $75,207.76.
+          eq(r1.float.quote.total, 75207.76, 's1 unchecked price at $195.00');
+
+          // Issues 9 and 10: every held sheet has a provisional build-up per reading and no customer quote.
+          const totals = (r) => r.readings.map((rd) => (rd.buildUp ? cents(rd.buildUp.totalCents) : 'none')).join(' ');
+          const want = { s2: '649648 649648', s3: '2870619 5646832', s4: '4189320 none', s5: '5750940 5750940', s6: '2007616 2281341' };
+          for (const id of ['s2', 's3', 's4', 's5', 's6']) {
+            const r = at195(id);
+            eq(r.exact.quote, null, `${id} customer quote withheld`);
+            ok(r.scenario.questions.length >= 1, `${id} states the question to resolve`);
+            eq(totals(r), want[id], `${id} provisional totals at $195.00`);
+            r.readings.filter((rd) => rd.buildUp).forEach((rd) => reconciles(rd.buildUp, `${id} ${rd.id}`));
+            const re = at195(id, edited);
+            r.readings.forEach((rd, i) => ok(!rd.buildUp || re.readings[i].buildUp.totalCents !== rd.buildUp.totalCents, `${id} ${rd.id} follows edited markups`));
+          }
+          eq(q(at195('s3').readings[0].qtyM2), '328/3', 's3 two-slab reading area');
+          eq(q(at195('s3').readings[1].qtyM2), '216/1', 's3 corrected-order reading area');
+          const s6r = at195('s6').readings;
+          eq(s6r.map((rd) => rd.unit).join(','), 'sqft,sqft', 's6 readings priced per ft² after conversion');
+          eq(q(s6r[1].qty), '980/1', 's6 printed-dimension reading is 35 ft × 28 ft = 980 ft²');
+          eq(q(E.qMul(s6r[0].qty, E.SQFT_M2)), '80/1', 's6 scale-bar reading converts back to 80 m²');
+          eq(s6r[0].buildUp.rateCents, 1725n, 's6 uses the $17.25/ft² rate');
+
           console.log(`ok: ${n} exact BigInt vs binary64 assertions passed`);
           EOF
 
