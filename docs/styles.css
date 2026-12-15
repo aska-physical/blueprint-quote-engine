@@ -577,7 +577,7 @@ tbody th { font-weight: 600; color: #fff; }
 [aria-selected="true"] .tab-v { color: var(--red-2); }
 [aria-selected="true"] .tab-v.tab-v-ok { color: var(--green); }
 
-.demo-controls { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; margin: 22px 0 24px; align-items: start; padding: 18px 20px; background: rgba(10, 15, 21, 0.85); border: 1px solid var(--line); }
+.demo-controls { display: grid; grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr); gap: 24px; margin: 22px 0 24px; align-items: start; padding: 18px 20px 6px; background: rgba(10, 15, 21, 0.85); border: 1px solid var(--line); }
 .ctl-label { display: block; font: 600 0.68rem var(--mono); letter-spacing: 0.12em; text-transform: uppercase; color: var(--muted); margin-bottom: 9px; }
 .seg-buttons { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr); border: 1px solid var(--line-2); background: #05080b; padding: 3px; gap: 3px; }
 .seg-buttons button { font: 600 0.86rem var(--display); letter-spacing: 0.04em; color: var(--text-2); background: transparent; border: 0; padding: 9px 12px; cursor: pointer; min-height: 46px; text-align: center; line-height: 1.35; transition: background-color 0.15s, color 0.15s; }
@@ -670,6 +670,8 @@ tbody th { font-weight: 600; color: #fff; }
 .verdict-hold::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 10px; background: repeating-linear-gradient(-45deg, var(--red) 0 6px, #1a0a09 6px 12px); }
 .verdict-float { background: var(--orange-soft); color: var(--orange-2); border-color: rgba(255, 139, 34, 0.4); }
 .chips { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.panel > div > * + * { margin-top: 12px; }
+.panel > div > .kv + .panel-sub { margin-top: 14px; }
 .chip { font: 700 0.7rem var(--mono); padding: 4px 9px; overflow-wrap: anywhere; letter-spacing: 0.03em; }
 .chip-fault { background: var(--red); color: #fff; box-shadow: 0 0 14px -4px var(--red); }
 .kv { margin: 0; display: grid; grid-template-columns: max-content minmax(0, 1fr); gap: 8px 18px; font-size: 0.92rem; }
