@@ -1278,6 +1278,32 @@
     return items.map(([cls, txt]) => `<li><span class="sw ${cls}" aria-hidden="true"></span>${esc(txt)}</li>`).join('');
   }
 
+  // Reading view: Plain English by default, Engineering for technical
+  // readers. A ?view=engineering link wins, then the stored choice.
+  function resolveView(param, stored) {
+    if (param === 'plain' || param === 'engineering') return param;
+    if (stored === 'plain' || stored === 'engineering') return stored;
+    return 'plain';
+  }
+
+  function mountViewToggle(doc, win) {
+    const btns = Array.from(doc.querySelectorAll('[data-view-btn]'));
+    if (!btns.length) return;
+    let stored = null;
+    try { stored = win.localStorage.getItem('bqe-view'); } catch (e) { stored = null; }
+    const param = new win.URLSearchParams(win.location.search).get('view');
+    const apply = (view) => {
+      doc.body.dataset.view = view;
+      btns.forEach((b) => b.setAttribute('aria-pressed',
+        b.dataset.viewBtn === view ? 'true' : 'false'));
+    };
+    apply(resolveView(param, stored));
+    btns.forEach((b) => b.addEventListener('click', () => {
+      apply(b.dataset.viewBtn);
+      try { win.localStorage.setItem('bqe-view', b.dataset.viewBtn); } catch (e) { /* private mode */ }
+    }));
+  }
+
   function mount(doc, win) {
     const root = doc.getElementById('demo-app');
     if (!root) return;
@@ -1379,7 +1405,7 @@
     PointQ, SegmentQ, orient2dBig, shoelaceTwiceAreaBig, segmentIntersectionBig, selfIntersectionsBig,
     chainClosureBig, pinchAuditBig, overlapBig, duplicateEdgesBig, pointInRingBig, clipConvexBig,
     shoelaceTwiceAreaF, orient2dF, quoteCentsExact, quoteFloat, parseRateCents, rateCard,
-    FOOT_M, SQFT_M2, FRAMES, TOL, HAZARD_CLASSES, SCENARIOS, runScenario, renderBlueprintSVG,
+    FOOT_M, SQFT_M2, FRAMES, TOL, HAZARD_CLASSES, SCENARIOS, runScenario, renderBlueprintSVG, resolveView,
   };
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -1387,7 +1413,8 @@
   }
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     window.BlueprintShowcase = api;
-    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', () => mount(document, window));
-    else mount(document, window);
+    const boot = () => { mountViewToggle(document, window); mount(document, window); };
+    if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
+    else boot();
   }
 })();
