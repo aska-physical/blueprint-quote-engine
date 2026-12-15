@@ -14,9 +14,11 @@
 body[data-view] .view-tech, body[data-view] .view-plain { display: block !important; }
 body[data-view] .hero-grid.view-tech, body[data-view] .hero-grid.view-plain { display: grid !important; }
 body[data-view] .nav-links a.view-tech, body[data-view] .nav-links a.view-plain { display: inline !important; }
+body[data-view] .view-toggle { display: none !important; }
 </style></noscript>
 </head>
 <body data-view="plain">
+<script>try{var v=new URLSearchParams(location.search).get("view"),s=null;try{s=localStorage.getItem("bqe-view");}catch(e){}document.body.dataset.view=(v==="plain"||v==="engineering")?v:(s==="plain"||s==="engineering"?s:"plain");}catch(e){}</script>
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="site-nav">
@@ -326,7 +328,7 @@ body[data-view] .nav-links a.view-tech, body[data-view] .nav-links a.view-plain 
     <header class="section-head">
       <p class="kicker view-plain"><span class="kicker-n">03</span>See the checks run</p>
       <h2 class="view-plain" id="demo-plain-h">Try it: six drawings</h2>
-      <p class="section-lead view-plain">Each scenario runs in this page. One drawing is clean and gets a price. Five have a problem and get held, each for a different reason. Switch the coordinate frame to survey coordinates and watch the ordinary calculation drift while the exact one holds. These are synthetic test drawings, built to show the checks. The demo checks straight-line geometry only. It is not a live PDF-to-bid run.</p>
+      <p class="section-lead view-plain">Each scenario runs in this page. One drawing is clean and gets a price. Five have a problem and get held, by four different checks. Switch the coordinate frame to survey coordinates and watch the ordinary calculation drift while the exact one holds. These are synthetic test drawings, built to show the checks. The demo checks straight-line geometry only. It is not a live PDF-to-bid run.</p>
       <p class="kicker view-tech"><span class="kicker-n">03</span>Exact BigInt rationals against IEEE-754 binary64, live</p>
       <h2 class="view-tech" id="demo-h">Interactive Demo</h2>
       <p class="section-lead view-tech">This interaction is a synthetic straight-line demo, not a bid or a PDF-to-quote run: every primitive is a straight segment, so Stage 2 runs with zero curved primitives and <var>h</var> = 0, and Stage 3 prices a single-point interval from the exact area. The nonlinear Kantorovich certifier and a nontrivial price interval are exercised in the section 02 benchmark corpus. Each scenario runs in this page through two evaluators on identical vertices: an exact rational engine on native <code>BigInt</code>, and a naive parser that converts every coordinate with <code>Number(num) / Number(den)</code> and evaluates the same Shoelace, <code>orient2d</code> and quote formulas unguarded. Changing the scenario, the coordinate frame or the unit rate recomputes every figure.</p>
@@ -498,10 +500,562 @@ body[data-view] .nav-links a.view-tech, body[data-view] .nav-links a.view-plain 
       <figure class="card viz-card">
         <figcaption>
           <h3>Theorem count by repository</h3>
-          <p>Pure-<code>Init</code> theorems; total 290.</p>
+          <p>Pure-<code>Init</code> theorems; total 290, plus 4 compiled exact-integer gate theorems: 294 machine-checked in all.</p>
         </figcaption>
-        <svg class="viz viz-wide" viewBox="0 0 592 246" role="img" aria-labelledby="pf-w-t"><title id="pf-w-t">Theorems by repository: blueprint-quote-engine 44, aska-physical/works 35, Foundation-0/rigid-realizations 107, ahrazzle/soko 104; total 290.</title><text class="pf-label" x="4" y="22">blueprint-quote-engine · ambiguity and Kantorovich</text><rect class="pf-bar pf-b1" x="4" y="32" width="200" height="22" rx="2"/><text class="pf-value" x="212" y="48">44 / 44</text><text class="pf-label" x="4" y="78">aska-physical/works · equivariant Dekker CAD/CNC/truss</text><rect class="pf-bar pf-b2" x="4" y="88" width="159.1" height="22" rx="2"/><text class="pf-value" x="171.1" y="104">35 / 35</text><text class="pf-label" x="4" y="134">Foundation-0/rigid-realizations · Bareiss and Connelly</text><rect class="pf-bar pf-b3" x="4" y="144" width="486.4" height="22" rx="2"/><text class="pf-value" x="498.4" y="160">107 / 107</text><text class="pf-label" x="4" y="190">ahrazzle/soko · discrete flow-cut conservation</text><rect class="pf-bar pf-b4" x="4" y="200" width="472.7" height="22" rx="2"/><text class="pf-value" x="484.7" y="216">104 / 104</text></svg>
-        <svg class="viz viz-narrow" viewBox="0 0 340 276" role="img" aria-labelledby="pf-n-t"><title id="pf-n-t">Theorems by repository: blueprint-quote-engine 44, aska-physical/works 35, Foundation-0/rigid-realizations 107, ahrazzle/soko 104; total 290.</title><text class="pf-repo" x="4" y="16">blueprint-quote-engine</text><text class="pf-label" x="4" y="32">Ambiguity and Kantorovich</text><rect class="pf-bar pf-b1" x="4" y="40" width="104" height="18" rx="2"/><text class="pf-value" x="114" y="54">44</text><text class="pf-repo" x="4" y="84">aska-physical/works</text><text class="pf-label" x="4" y="100">Equivariant Dekker CAD/CNC/truss</text><rect class="pf-bar pf-b2" x="4" y="108" width="82.7" height="18" rx="2"/><text class="pf-value" x="92.7" y="122">35</text><text class="pf-repo" x="4" y="152">Foundation-0/rigid-realizations</text><text class="pf-label" x="4" y="168">Bareiss rigidity, Connelly stress</text><rect class="pf-bar pf-b3" x="4" y="176" width="252.9" height="18" rx="2"/><text class="pf-value" x="262.9" y="190">107</text><text class="pf-repo" x="4" y="220">ahrazzle/soko</text><text class="pf-label" x="4" y="236">Discrete flow-cut conservation</text><rect class="pf-bar pf-b4" x="4" y="244" width="245.8" height="18" rx="2"/><text class="pf-value" x="255.8" y="258">104</text></svg>
+        <svg class="viz viz-wide" viewBox="0 0 592 246" role="img" aria-labelledby="pf-w-t"><title id="pf-w-t">Theorems by repository: blueprint-quote-engine 44, aska-physical/works 35, Foundation-0/rigid-realizations 107, ahrazzle/soko 104; total 290, plus 4 compiled gate theorems, 294 in all.</title><text class="pf-label" x="4" y="22">blueprint-quote-engine · ambiguity and Kantorovich</text><rect class="pf-bar pf-b1" x="4" y="32" width="200" height="22" rx="2"/><text class="pf-value" x="212" y="48">44 / 44</text><text class="pf-label" x="4" y="78">aska-physical/works · equivariant Dekker CAD/CNC/truss</text><rect class="pf-bar pf-b2" x="4" y="88" width="159.1" height="22" rx="2"/><text class="pf-value" x="171.1" y="104">35 / 35</text><text class="pf-label" x="4" y="134">Foundation-0/rigid-realizations · Bareiss and Connelly</text><rect class="pf-bar pf-b3" x="4" y="144" width="486.4" height="22" rx="2"/><text class="pf-value" x="498.4" y="160">107 / 107</text><text class="pf-label" x="4" y="190">ahrazzle/soko · discrete flow-cut conservation</text><rect class="pf-bar pf-b4" x="4" y="200" width="472.7" height="22" rx="2"/><text class="pf-value" x="484.7" y="216">104 / 104</text></svg>
+        <svg class="viz viz-narrow" viewBox="0 0 340 276" role="img" aria-labelledby="pf-n-t"><title id="pf-n-t">Theorems by repository: blueprint-quote-engine 44, aska-physical/works 35, Foundation-0/rigid-realizations 107, ahrazzle/soko 104; total 290, plus 4 compiled gate theorems, 294 in all.</title><text class="pf-repo" x="4" y="16">blueprint-quote-engine</text><text class="pf-label" x="4" y="32">Ambiguity and Kantorovich</text><rect class="pf-bar pf-b1" x="4" y="40" width="104" height="18" rx="2"/><text class="pf-value" x="114" y="54">44</text><text class="pf-repo" x="4" y="84">aska-physical/works</text><text class="pf-label" x="4" y="100">Equivariant Dekker CAD/CNC/truss</text><rect class="pf-bar pf-b2" x="4" y="108" width="82.7" height="18" rx="2"/><text class="pf-value" x="92.7" y="122">35</text><text class="pf-repo" x="4" y="152">Foundation-0/rigid-realizations</text><text class="pf-label" x="4" y="168">Bareiss rigidity, Connelly stress</text><rect class="pf-bar pf-b3" x="4" y="176" width="252.9" height="18" rx="2"/><text class="pf-value" x="262.9" y="190">107</text><text class="pf-repo" x="4" y="220">ahrazzle/soko</text><text class="pf-label" x="4" y="236">Discrete flow-cut conservation</text><rect class="pf-bar pf-b4" x="4" y="244" width="245.8" height="18" rx="2"/><text class="pf-value" x="255.8" y="258">104</text></svg>
+      </figure>
+      <div class="card stats-card">
+        <h3>Verification envelope</h3>
+        <dl class="stats">
+          <dt>Checker</dt><dd><code>leanchecker --fresh</code> RC=0 on every module</dd>
+          <dt>Forbidden in every proof</dt><dd>zero <code>sorry</code> · zero custom <code>axiom</code> · zero <code>native_decide</code></dd>
+          <dt>Axiom footprint</dt><dd><code>axioms ⊆ {propext}</code> for 44 + 35 + 90; 17 zero-axiom in rigid-realizations; 104 literal <code>[]</code> in soko</dd>
+          <dt>Core gate</dt><dd>4 compiled theorems in <code>formal/Check.lean</code>: <code>chain_sound</code>, <code>room_sound</code>, <code>building_sound</code>, <code>gate_sound</code></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div class="card table-card">
+      <h3>Formally checked modules</h3>
+      <table class="proofs">
+        <thead><tr><th scope="col">Repository · module</th><th scope="col">Theorems</th><th scope="col">Axioms</th><th scope="col">What is proved</th></tr></thead>
+        <tbody>
+          <tr><th scope="row" data-label="Repository · module"><span class="mono">blueprint-quote-engine</span><span class="path mono">engine/ambiguity_kantorovich/lean/BlueprintKantorovichCerts.lean</span></th><td data-label="Theorems" class="mono">44 / 44</td><td data-label="Axioms" class="mono">⊆ {propext}, zero omega</td><td data-label="What is proved">Kantorovich contraction (2<var>h</var> ≤ 1, 2<sup><var>n</var></sup>·<var>η<sub>n</sub></var> ≤ <var>η</var><sub>0</sub>, exact <code>isqrt</code>-floor radius clamp); fail-closed monotone interval pricing and half-up cent squeeze; exact Shoelace translation invariance (2·Area(<var>P</var> + <var>d</var>) = 2·Area(<var>P</var>)), reversal negation and shared interior wall cancellation.</td></tr>
+          <tr><th scope="row" data-label="Repository · module"><span class="mono">blueprint-quote-engine</span><span class="path mono">formal/Check.lean</span></th><td data-label="Theorems" class="mono">4</td><td data-label="Axioms" class="mono">compiled gate</td><td data-label="What is proved">Exact-integer gate: <code>chain_sound</code>, <code>room_sound</code>, <code>building_sound</code>, <code>gate_sound</code>.</td></tr>
+          <tr><th scope="row" data-label="Repository · module"><span class="mono">aska-physical/works</span><span class="path mono">certs/structures/cad-truss-equivariant-dekker</span></th><td data-label="Theorems" class="mono">35 / 35</td><td data-label="Axioms" class="mono">⊆ {propext}</td><td data-label="What is proved">Equivariant Dekker CAD, CNC and truss guards; 15 / 15 C11 mutations killed; 0 / 4,000 errors across <code>orient2d</code>, <code>orient3d</code> and <var>K<sub>T</sub></var> buckling.</td></tr>
+          <tr><th scope="row" data-label="Repository · module"><span class="mono">Foundation-0/rigid-realizations</span><span class="path mono">studies/wilkinson_tube_rigidity_guard</span></th><td data-label="Theorems" class="mono">107 / 107</td><td data-label="Axioms" class="mono">17 zero-axiom, 90 {propext}</td><td data-label="What is proved">Exact Bareiss structural rigidity and Connelly stress-matrix guard; 22 / 22 mutations killed; 4,000 / 4,000 exact parity across 222,012 integer entries; 0 / 4,000 errors; 0 / 1,000 control escalations.</td></tr>
+          <tr><th scope="row" data-label="Repository · module"><span class="mono">ahrazzle/soko</span><span class="path mono">formal/lean4/FlowCutConservation.lean</span></th><td data-label="Theorems" class="mono">104 / 104</td><td data-label="Axioms" class="mono">literal []</td><td data-label="What is proved">Discrete <var>s</var>–<var>t</var> flow-cut weak and strong duality, Picard–Queyranne sink-minimal cut inclusion, and two-sided corridor conservation invariants underpinning exact cut-map and routing verification.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <div class="grid-2">
+      <article class="card module">
+        <p class="module-path mono">aska-physical/works · 35 / 35 · 15 / 15 C11 mutations killed</p>
+        <h3>Equivariant Dekker CAD, CNC and truss guard</h3>
+        <ul class="bullets">
+          <li><strong>2D architectural <code>orient2d</code></strong> (1,200 cliffs + 300 controls): eliminates 204 sign flips, 217 (strict) / 332 (FMA, +53 %) permutation antisymmetry breaks, 106 self-intersections, 204 ear-clipping folds, and a median 33.3 % / max 66.7 % quoted polygon area error; +10.41 % FMA (+0.24 ns) semi-static bounding-box overhead on 100k C11 predicates.</li>
+          <li><strong>3D STL mitre and CNC gouge <code>orient3d</code></strong> (1,200 cliffs + 300 controls): eliminates 122 (strict) / 93 (FMA) flips and 8 / 300 (strict) / 5 / 300 (FMA) silent CNC gouge false negatives; +1.48 % FMA overhead on 100k predicates.</li>
+          <li><strong>Truss and shallow-arch <var>K<sub>T</sub></var> buckling</strong> (800 cliffs + 200 controls across 2D/3D von Mises, 4×4 Pratt and 6×6 Howe trusses): eliminates 18 (strict) / 28 (FMA) silent false-safe collapse verdicts.</li>
+        </ul>
+      </article>
+      <article class="card module">
+        <p class="module-path mono">Foundation-0/rigid-realizations · 107 / 107 · 22 / 22 mutations killed</p>
+        <h3>Exact Bareiss rigidity and Connelly stress-matrix guard</h3>
+        <ul class="bullets">
+          <li>Eliminates 161 strict / 167 FMA LU rank errors and 332 SVD errors on 2D <var>K</var><sub>3,3</sub> conic singularities.</li>
+          <li>Eliminates 396 strict / 422 FMA LU and 299 SVD errors on 3D 6-leg Stewart–Gough Plücker singularities.</li>
+          <li>Eliminates 667 <code>eigvalsh</code> three-valued inertia errors (334 false-PSD) and 180 Cholesky errors (149 false universal rigidity) on Connelly stress matrices.</li>
+          <li>Combined median throughput on 100,000 well-conditioned C11 instances: <strong>236.81 ns</strong>, 0.0000 % escalations, <strong>18.71×</strong> faster than SVD / <code>eigvalsh</code> at 4,431.65 ns.</li>
+        </ul>
+      </article>
+    </div>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>blueprint-quote-engine · quotes you can check</title>
+<meta name="description" content="Software that checks blueprint measurements exactly and holds a quote for review when a drawing is unclear, instead of pricing a mistake. Plain-English summary with an Engineering view for technical readers.">
+<meta name="color-scheme" content="light">
+<meta name="theme-color" content="#0f223d">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='3' fill='%230f223d'/%3E%3Cpath d='M7 25 V7 H18 V14 H25 V25 Z' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M7 7 L25 25' stroke='%23fff' stroke-opacity='.35' stroke-dasharray='2 2'/%3E%3Ccircle cx='18' cy='14' r='2.2' fill='%235eead4'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+<noscript><style>
+/* No script: show both views. Selectors match the stylesheet's hiding rules in specificity, and this block comes later, so it wins. */
+body[data-view] .view-tech, body[data-view] .view-plain { display: block !important; }
+body[data-view] .hero-grid.view-tech, body[data-view] .hero-grid.view-plain { display: grid !important; }
+body[data-view] .nav-links a.view-tech, body[data-view] .nav-links a.view-plain { display: inline !important; }
+body[data-view] .view-toggle { display: none !important; }
+</style></noscript>
+</head>
+<body data-view="plain">
+<script>try{var v=new URLSearchParams(location.search).get("view"),s=null;try{s=localStorage.getItem("bqe-view");}catch(e){}document.body.dataset.view=(v==="plain"||v==="engineering")?v:(s==="plain"||s==="engineering"?s:"plain");}catch(e){}</script>
+<a class="skip" href="#main">Skip to content</a>
+
+<header class="site-nav">
+  <div class="wrap nav-inner">
+    <a class="brand" href="#top" aria-label="blueprint-quote-engine, back to top">
+      <svg class="brand-mark" viewBox="0 0 32 32" width="28" height="28" aria-hidden="true" focusable="false"><rect x="1" y="1" width="30" height="30" rx="3" class="bm-bg"/><path d="M7 25 V7 H18 V14 H25 V25 Z" class="bm-slab"/><path d="M7 7 L25 25" class="bm-diag"/><circle cx="18" cy="14" r="2.2" class="bm-node"/></svg>
+      <span class="brand-text">blueprint-quote-engine</span>
+    </a>
+    <nav class="nav-links" aria-label="Sections">
+      <a class="view-plain" href="#plain-how">How it works</a>
+      <a class="view-plain" href="#plain-proof">Test results</a>
+      <a href="#demo">Demo</a>
+      <a class="view-plain" href="#plain-pilot">Pilot</a>
+      <a class="view-tech" href="#overview">Overview</a>
+      <a class="view-tech" href="#benchmarks">Benchmarks</a>
+      <a class="view-tech" href="#modules">Modules</a>
+      <a class="view-tech" href="#proofs">Formal Proofs</a>
+      <a class="view-tech" href="#scope">Scope</a>
+    </nav>
+    <div class="view-toggle" role="group" aria-label="Reading view">
+      <button type="button" data-view-btn="plain" aria-pressed="true">Plain English</button>
+      <button type="button" data-view-btn="engineering" aria-pressed="false">Engineering</button>
+    </div>
+    <a class="gh-link" href="https://github.com/aska-physical/blueprint-quote-engine" rel="noopener">
+      <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
+      <span>GitHub</span>
+    </a>
+  </div>
+</header>
+
+<main id="main">
+
+<!-- ============================== HERO ============================== -->
+<section class="hero" id="top" aria-label="Introduction">
+  <div class="wrap hero-grid view-plain">
+    <div class="hero-copy">
+      <p class="eyebrow">For construction executives and contractors</p>
+      <h1 id="hero-plain-h">A quote is only as good as the measurements behind it.</h1>
+      <p class="lead"><strong>blueprint-quote-engine</strong> checks the geometry in a drawing exactly, then prices the work. When a drawing is unclear, it holds the quote and shows an engineer exactly where the problem is. A wall loop that does not close, two areas that overlap, a scale that conflicts with a printed dimension: each one stops the number, with the location attached.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#demo">Try the demo</a>
+        <a class="btn btn-ghost" href="#plain-proof">See the test results</a>
+      </div>
+    </div>
+    <aside class="title-block" aria-label="Summary">
+      <div class="tb-row tb-head"><span class="tb-k">Sheet</span><span class="tb-v">S-001 · Plain English summary</span></div>
+      <div class="tb-row"><span class="tb-k">Rule</span><span class="tb-v">No silent wrong quotes</span></div>
+      <div class="tb-row"><span class="tb-k">Tested on</span><span class="tb-v">2,000 test drawings</span></div>
+      <div class="tb-row"><span class="tb-k">Next step</span><span class="tb-v">A pilot on live contractor drawings</span></div>
+    </aside>
+  </div>
+  <div class="wrap view-plain">
+    <ul class="kpis" aria-label="Headline results in plain English">
+      <li class="kpi kpi-ok"><span class="kpi-v">0 / 2,000</span><span class="kpi-k">wrong quotes from this engine</span></li>
+      <li class="kpi kpi-fault"><span class="kpi-v">1,248 / 2,000</span><span class="kpi-k">wrong quotes from the unguarded baseline in this test</span></li>
+      <li class="kpi"><span class="kpi-v">100 %</span><span class="kpi-k">of planted drawing problems caught</span></li>
+      <li class="kpi"><span class="kpi-v">0</span><span class="kpi-k">good drawings held back by mistake</span></li>
+      <li class="kpi"><span class="kpi-v">294</span><span class="kpi-k">machine-checked proofs behind the core rules</span></li>
+    </ul>
+  </div>
+  <div class="wrap hero-grid view-tech">
+    <div class="hero-copy">
+      <p class="eyebrow">Computational geometry · exact rational arithmetic · construction estimating</p>
+      <h1 id="hero-h">Exact takeoff geometry that quotes exactly, or holds for review.</h1>
+      <p class="lead">Vector takeoff parsers that evaluate Shoelace areas and orientation predicates in IEEE-754 <code>binary64</code> drop low-order bits at survey offsets, flip predicate signs on near-collinear walls, and still print a dollar figure. <strong>blueprint-quote-engine</strong> evaluates the same geometry in exact rationals, audits six ambiguity classes, certifies curved primitives with an exact Newton–Kantorovich gate, and releases either an integer-cent quote or an ambiguity certificate with exact coordinates. The results on this page come from seeded synthetic corpora. Live contractor PDF/DXF calibration is the partner pilot phase in section 06.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#demo">Run the six scenarios</a>
+        <a class="btn btn-ghost" href="https://github.com/aska-physical/blueprint-quote-engine" rel="noopener">Repository</a>
+      </div>
+    </div>
+    <aside class="title-block" aria-label="Sheet title block">
+      <div class="tb-row tb-head"><span class="tb-k">Sheet</span><span class="tb-v">S-001 · Engineering showcase</span></div>
+      <div class="tb-row"><span class="tb-k">Rule</span><span class="tb-v">Zero silent wrong quotes</span></div>
+      <div class="tb-row"><span class="tb-k">Arithmetic</span><span class="tb-v mono">ℚ · BigInt · Fraction · __int128</span></div>
+      <div class="tb-row"><span class="tb-k">Benchmark</span><span class="tb-v mono">N = 2,000 · seed = 20261214</span></div>
+      <div class="tb-row"><span class="tb-k">Proofs</span><span class="tb-v mono">Lean 4.36.0 · leanchecker --fresh RC=0</span></div>
+      <div class="tb-row"><span class="tb-k">Toolchain</span><span class="tb-v mono">C11 · Python 3.11+ · Lean 4</span></div>
+    </aside>
+  </div>
+  <div class="wrap view-tech">
+    <ul class="kpis" aria-label="Headline results">
+      <li class="kpi kpi-ok"><span class="kpi-v">0 / 2,000</span><span class="kpi-k">wrong releases, exact engine (0.00 %) · 0 false holds</span></li>
+      <li class="kpi kpi-fault"><span class="kpi-v">1,248 / 2,000</span><span class="kpi-k">wrong releases, <code>binary64</code> baseline (62.40 %) · 0 false holds</span></li>
+      <li class="kpi"><span class="kpi-v">100.00 %</span><span class="kpi-k">precision and recall over 1,000 planted hazards</span></li>
+      <li class="kpi"><span class="kpi-v">251,318.94</span><span class="kpi-k">synthetic fixture blueprints / s, checked C11 <code>__int128</code> (N = 20,000)</span></li>
+      <li class="kpi"><span class="kpi-v">290 + 4</span><span class="kpi-k">Lean 4.36.0 theorems; zero <code>sorry</code>, zero custom <code>axiom</code></span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- ============================== PLAIN ENGLISH ============================== -->
+<section class="section view-plain" id="plain-how" aria-labelledby="plain-how-h">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="kicker"><span class="kicker-n">01</span>The problem, in plain terms</p>
+      <h2 id="plain-how-h">How it works</h2>
+      <p class="section-lead">Most estimating software stores drawing coordinates the way a pocket calculator stores decimals, with a fixed number of digits. At survey coordinates, that rounding quietly changes areas. Walls that nearly touch can merge or split. The software still prints a price, and the error surfaces later as a change order, a short shipment or a dispute.</p>
+    </header>
+    <div class="grid-3">
+      <article class="card fail-card">
+        <h3><span class="step-n">1</span>Measure exactly</h3>
+        <p>Every coordinate and area is kept as an exact fraction, so nothing is rounded away. A slab measured at survey coordinates gives the same area as the same slab measured at the origin.</p>
+      </article>
+      <article class="card fail-card">
+        <h3><span class="step-n">2</span>Check the drawing</h3>
+        <p>Six kinds of problem stop a quote: a conflicting scale, an unclosed wall loop, overlapping areas, a label that could belong to two rooms, an item with no price, and mixed units or a half-cent tie with no rounding rule. Curved walls and arcs pass a separate geometry check before they are priced.</p>
+      </article>
+      <article class="card fail-card">
+        <h3><span class="step-n">3</span>Quote, or hold</h3>
+        <p>A clean drawing gets a price to the cent. A drawing with a problem gets a hold notice with the exact location and the question an estimator needs answered.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt view-plain" id="plain-proof" aria-labelledby="plain-proof-h">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="kicker"><span class="kicker-n">02</span>Evidence, stated plainly</p>
+      <h2 id="plain-proof-h">What we tested</h2>
+      <p class="section-lead">We built 2,000 test drawings: 1,000 clean floorplans and 1,000 with a planted problem. The unguarded baseline in this test, one deliberately incomplete comparator, released all 1,000 drawings it should have held and mispriced 248 clean ones, 1,248 wrong quotes in all. This engine released nothing wrongly, caught every planted problem, and held back no clean drawing.</p>
+    </header>
+    <div class="grid-3">
+      <article class="card metric">
+        <p class="metric-v mono">0 / 2,000</p>
+        <p class="metric-k">Wrong quotes, this engine</p>
+        <p class="metric-d">Every clean drawing priced correctly. Every planted problem held for review.</p>
+      </article>
+      <article class="card metric">
+        <p class="metric-v mono">1,248 / 2,000</p>
+        <p class="metric-k">Wrong quotes, unguarded baseline</p>
+        <p class="metric-d">0 incorrect releases in 2,000 synthetic tests. The unguarded baseline released 1,000 cases it should have held and mispriced 248 clean cases. It is one deliberately incomplete comparator, not a claim about production estimators.</p>
+      </article>
+      <article class="card metric">
+        <p class="metric-v mono">294</p>
+        <p class="metric-k">Machine-checked proofs</p>
+        <p class="metric-d">The core measurement and hold rules are proved in Lean, a proof checker, rather than only tested.</p>
+      </article>
+    </div>
+    <p class="section-lead">The test drawings are synthetic, built to include the hard cases. Live contractor drawings are the next step, and the page says so wherever a number appears. The Engineering view carries the full method, the statistics and the proof ledger.</p>
+  </div>
+</section>
+
+<!-- ============================== OVERVIEW ============================== -->
+<section class="section view-tech" id="overview" aria-labelledby="overview-h">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="kicker"><span class="kicker-n">01</span>Failure mode and architecture</p>
+      <h2 id="overview-h">Overview</h2>
+      <p class="section-lead">Standard parsers convert drawing coordinates into IEEE-754 <code>binary64</code>, a 53-bit significand in which consecutive integers are exact only up to 2<sup>53</sup> = 9,007,199,254,740,992, then evaluate Shoelace areas, orientation predicates, curve intersections and discrete bill-of-materials boundaries without interval or topological guards.</p>
+    </header>
+
+    <div class="grid-3">
+      <article class="card fail-card">
+        <h3><span class="fc-n mono">F1</span>Survey offsets</h3>
+        <p>At UTM / State-Plane offsets such as <span class="mono">(500,000,000, 400,000,000)</span>, pairwise Shoelace products <var>x<sub>i</sub></var>·<var>y<sub>i+1</sub></var> ≈ 2 × 10<sup>17</sup> exceed 2<sup>53</sup> by more than 22×. Low-order bits are discarded before the terms cancel, corrupting quoted slab areas even on clean orthogonal floorplans.</p>
+      </article>
+      <article class="card fail-card">
+        <h3><span class="fc-n mono">F2</span>Near-collinear walls</h3>
+        <p>On near-collinear wall polygons <code>binary64</code> orientation predicates flip sign and break permutation antisymmetry, skewing quoted polygon takeoff area by a median of <strong class="num">33.3 %</strong> and up to <strong class="num">66.7 %</strong> on a single sheet.</p>
+      </article>
+      <article class="card fail-card">
+        <h3><span class="fc-n mono">F3</span>Tolerance boundaries</h3>
+        <p>Geometry can close and still move cost. Two 144-inch guard runs close at 24 ft with six posts at 72-inch spacing; shifting a quarter inch between them preserves closure but adds a seventh post, moving a synthetic quote from <strong class="num">3,000</strong> to <strong class="num">3,100</strong> cents.</p>
+      </article>
+    </div>
+
+    <figure class="card viz-card">
+      <figcaption>
+        <h3>Where <code>binary64</code> runs out of integers</h3>
+        <p>Magnitude of the largest Shoelace product for the Scenario 1 slab, on a log<sub>2</sub> axis. Shaded: magnitudes where adjacent <code>binary64</code> values are at least 2 apart.</p>
+      </figcaption>
+      <svg class="viz viz-wide" viewBox="0 0 1080 196" role="img" aria-labelledby="nl-w-t"><title id="nl-w-t">Log-2 magnitude axis: local-frame products reach 180, UTM-frame products reach about 2 times 10 to the 17, which is 22.2 times 2 to the 53, where binary64 spacing is 32.</title><rect class="nl-zone" x="855" y="100" width="165" height="20"/><line class="nl-axis" x1="60" y1="120" x2="1020" y2="120"/><g class="nl-ticks"><line x1="60" y1="120" x2="60" y2="127"/><line x1="180" y1="120" x2="180" y2="127"/><line x1="300" y1="120" x2="300" y2="127"/><line x1="420" y1="120" x2="420" y2="127"/><line x1="540" y1="120" x2="540" y2="127"/><line x1="660" y1="120" x2="660" y2="127"/><line x1="780" y1="120" x2="780" y2="127"/><line x1="1020" y1="120" x2="1020" y2="127"/></g><g class="nl-tick-labels"><text x="60" y="144" text-anchor="middle">2⁰</text><text x="180" y="144" text-anchor="middle">2⁸</text><text x="300" y="144" text-anchor="middle">2¹⁶</text><text x="420" y="144" text-anchor="middle">2²⁴</text><text x="540" y="144" text-anchor="middle">2³²</text><text x="660" y="144" text-anchor="middle">2⁴⁰</text><text x="780" y="144" text-anchor="middle">2⁴⁸</text><text x="1020" y="144" text-anchor="middle">2⁶⁴</text></g><line class="nl-limit" x1="855" y1="96" x2="855" y2="130"/><text class="nl-limit-label" x="855" y="174" text-anchor="middle">2⁵³ = 9,007,199,254,740,992</text><line class="nl-leader" x1="172.4" y1="115" x2="172.4" y2="74"/><circle class="nl-dot-ok" cx="172.4" cy="120" r="5"/><text class="nl-label-strong" x="166" y="46">Local frame (0, 0)</text><text class="nl-label" x="166" y="64">max |x·y| = 180, exact in binary64</text><line class="nl-leader" x1="922.1" y1="115" x2="922.1" y2="74"/><circle class="nl-dot-fault" cx="922.1" cy="120" r="5"/><text class="nl-label-strong" x="1064" y="46" text-anchor="end">UTM frame (5 × 10⁸, 4 × 10⁸)</text><text class="nl-label" x="1064" y="64" text-anchor="end">max |x·y| ≈ 2.0 × 10¹⁷ = 22.2 × 2⁵³ · spacing 32</text></svg>
+      <svg class="viz viz-narrow" viewBox="0 0 340 206" role="img" aria-labelledby="nl-n-t"><title id="nl-n-t">Log-2 magnitude axis: local-frame products reach 180; UTM-frame products reach about 2 times 10 to the 17, 22.2 times 2 to the 53, where binary64 spacing is 32.</title><rect class="nl-zone" x="268.4" y="124" width="51.6" height="16"/><line class="nl-axis" x1="20" y1="140" x2="320" y2="140"/><g class="nl-ticks"><line x1="20" y1="140" x2="20" y2="146"/><line x1="95" y1="140" x2="95" y2="146"/><line x1="170" y1="140" x2="170" y2="146"/><line x1="245" y1="140" x2="245" y2="146"/><line x1="320" y1="140" x2="320" y2="146"/></g><g class="nl-tick-labels"><text x="20" y="162" text-anchor="middle">2⁰</text><text x="95" y="162" text-anchor="middle">2¹⁶</text><text x="170" y="162" text-anchor="middle">2³²</text><text x="245" y="162" text-anchor="middle">2⁴⁸</text><text x="320" y="162" text-anchor="middle">2⁶⁴</text></g><line class="nl-limit" x1="268.4" y1="120" x2="268.4" y2="150"/><text class="nl-limit-label" x="332" y="192" text-anchor="end">2⁵³ = 9,007,199,254,740,992</text><line class="nl-leader" x1="55.1" y1="135" x2="55.1" y2="112"/><circle class="nl-dot-ok" cx="55.1" cy="140" r="4.5"/><text class="nl-label-strong" x="14" y="88">Local frame (0, 0)</text><text class="nl-label" x="14" y="104">max |x·y| = 180</text><line class="nl-leader" x1="289.4" y1="135" x2="289.4" y2="64"/><circle class="nl-dot-fault" cx="289.4" cy="140" r="4.5"/><text class="nl-label-strong" x="332" y="22" text-anchor="end">UTM frame (5 × 10⁸, 4 × 10⁸)</text><text class="nl-label" x="332" y="38" text-anchor="end">max |x·y| ≈ 2.0 × 10¹⁷</text><text class="nl-label" x="332" y="54" text-anchor="end">= 22.2 × 2⁵³ · spacing 32</text></svg>
+    </figure>
+
+    <h3 class="sub-head">One rule across five layers: zero silent wrong quotes</h3>
+    <ol class="layers">
+      <li class="card layer">
+        <p class="layer-n mono">L1</p>
+        <h4>Compiled C11 PDFio extractor and exact-integer gate</h4>
+        <p>Cropbox-clipped vector extraction, orthogonal H/V scale verification and dimension-chain closure, gated by <strong>4</strong> compiled Lean 4 integer theorems (<code>chain_sound</code>, <code>room_sound</code>, <code>building_sound</code>, <code>gate_sound</code>). Two structurally distinct integer-cent quote checkers, <code>quote_checker_direct_q</code> and <code>quote_checker_lcm_int</code>, must agree bit-for-bit.</p>
+        <ul class="paths"><li>cad_takeoff/</li><li>native/</li><li>formal/Check.lean</li><li>blueprint_engine/vector_extract.py</li><li>blueprint_engine/verifier.py</li><li>blueprint_engine/rate_card.py</li></ul>
+      </li>
+      <li class="card layer">
+        <p class="layer-n mono">L2</p>
+        <h4>Six-class fail-closed ambiguity detector and exact Newton–Kantorovich certifier</h4>
+        <p>Independent, zero-shared-code Python <code>Fraction</code> and checked C11 <code>__int128</code> engines certify linear takeoffs, circular arc fillets, quadratic Bézier walls and 2D rigid scale-fit registrations, backed by <strong>44</strong> Pure-<code>Init</code> Lean 4.36.0 soundness theorems.</p>
+        <ul class="paths"><li>engine/ambiguity_kantorovich/</li></ul>
+      </li>
+      <li class="card layer">
+        <p class="layer-n mono">L3</p>
+        <h4>Tolerance-region purchasing, planar corridor routing and cutting-stock column generation</h4>
+        <p>Rational polytope boundary partitioning, fixed-point finite column-cut metric screening for riser-to-fixture routing, and Gilmore–Gomory delayed column generation inside a <strong>24 MiB</strong> C11 pricing arena.</p>
+        <ul class="paths"><li>blueprint_engine/purchase.py</li><li>planar_routing.py</li><li>cutting_stock.py</li><li>native/planar_l1.h</li><li>native/planar_l1_stock.c</li></ul>
+      </li>
+      <li class="card layer">
+        <p class="layer-n mono">L4</p>
+        <h4>Maxwell reciprocal statics</h4>
+        <p>Exact rank, self-stress basis, nodal balance and planar dual force integration, establishing that static equilibrium alone cannot certify structural stability.</p>
+        <ul class="paths"><li>blueprint_engine/maxwell.py</li></ul>
+      </li>
+      <li class="card layer">
+        <p class="layer-n mono">L5</p>
+        <h4>Companion physical-geometry verification stack</h4>
+        <p>Exact FMA-equivariant Dekker CAD/CNC/truss guards (<strong>35</strong> Lean certificates); stack-allocated multi-word Bareiss rigidity and Connelly stress-matrix guards (<strong>107</strong> certificates, <strong>236.81 ns</strong>); zero-axiom discrete <var>s</var>–<var>t</var> flow-cut conservation proofs (<strong>104</strong> certificates).</p>
+        <ul class="paths"><li>aska-physical/works</li><li>Foundation-0/rigid-realizations</li><li>ahrazzle/soko</li></ul>
+      </li>
+    </ol>
+  </div>
+</section>
+
+<!-- ============================== BENCHMARKS ============================== -->
+<section class="section section-alt view-tech" id="benchmarks" aria-labelledby="bench-h">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="kicker"><span class="kicker-n">02</span>Exact-rational ambiguity and Kantorovich benchmark</p>
+      <h2 id="bench-h">Benchmarks</h2>
+      <p class="section-lead"><span class="mono">N = 2,000</span>, <span class="mono">seed = 20261214</span>. The corpus pairs <strong>1,000</strong> clean multi-room floorplans (15°/30°/45° rotated wings, circular arc fillets, quadratic Bézier walls; 25 % shifted to UTM (5 × 10<sup>8</sup>, 4 × 10<sup>8</sup>); graded against an independent closed-form analytic ground-truth oracle) with <strong>1,000</strong> planted hazards across all seven failure buckets: 6 ambiguity classes × 143 sheets plus 142 Kantorovich geometry-review sheets.</p>
+    </header>
+
+    <div class="grid-7-5">
+      <figure class="card viz-card">
+        <figcaption>
+          <h3>Silent wrong quotes</h3>
+          <p>A silent wrong quote is a wrong release: a dollar figure that disagrees with the oracle or that should have been held. The <code>binary64</code> baseline made 1,248 wrong releases and 0 false holds, since it quoted every sheet. The exact engine made 0 wrong releases and 0 false holds.</p>
+        </figcaption>
+        <svg class="viz viz-wide" viewBox="0 0 592 206" role="img" aria-labelledby="sw-w-t"><title id="sw-w-t">Exact engine: 0 of 2,000 silent wrong quotes. binary64 baseline: 1,248 wrong releases of 2,000 and 0 false holds, made of 248 corrupted clean UTM sheets and 1,000 planted hazards.</title><text class="bar-label" x="16" y="24">Exact rational engine</text><text class="bar-value bar-value-ok" x="576" y="24" text-anchor="end">0 / 2,000 · 0.00 %</text><rect class="bar-track" x="16" y="34" width="520" height="26"/><rect class="bar-ok" x="16" y="34" width="3" height="26"/><text class="bar-label" x="16" y="96">Naive binary64 parser</text><text class="bar-value bar-value-fault" x="576" y="96" text-anchor="end">1,248 / 2,000 · 62.40 %</text><rect class="bar-track" x="16" y="106" width="520" height="26"/><rect class="bar-warn" x="16" y="106" width="64.5" height="26"/><rect class="bar-fault" x="80.5" y="106" width="260" height="26"/><text class="bar-inner" x="48.2" y="123.5" text-anchor="middle">248</text><text class="bar-inner" x="210.5" y="123.5" text-anchor="middle">1,000 planted hazards</text><line class="axis" x1="16" y1="160" x2="536" y2="160"/><g class="axis-ticks"><line x1="16" y1="160" x2="16" y2="166"/><line x1="146" y1="160" x2="146" y2="166"/><line x1="276" y1="160" x2="276" y2="166"/><line x1="406" y1="160" x2="406" y2="166"/><line x1="536" y1="160" x2="536" y2="166"/></g><g class="axis-labels"><text x="16" y="182" text-anchor="middle">0</text><text x="146" y="182" text-anchor="middle">500</text><text x="276" y="182" text-anchor="middle">1,000</text><text x="406" y="182" text-anchor="middle">1,500</text><text x="536" y="182" text-anchor="middle">2,000</text></g><text class="axis-unit" x="536" y="200" text-anchor="end">sheets</text></svg>
+        <svg class="viz viz-narrow" viewBox="0 0 340 196" role="img" aria-labelledby="sw-n-t"><title id="sw-n-t">Exact engine: 0 of 2,000 silent wrong quotes. binary64 baseline: 1,248 wrong releases of 2,000 and 0 false holds, made of 248 corrupted clean UTM sheets and 1,000 planted hazards.</title><text class="bar-label" x="10" y="22">Exact rational engine</text><text class="bar-value bar-value-ok" x="330" y="22" text-anchor="end">0 / 2,000 · 0.00 %</text><rect class="bar-track" x="10" y="30" width="320" height="24"/><rect class="bar-ok" x="10" y="30" width="3" height="24"/><text class="bar-label" x="10" y="86">binary64 parser</text><text class="bar-value bar-value-fault" x="330" y="86" text-anchor="end">1,248 / 2,000 · 62.40 %</text><rect class="bar-track" x="10" y="94" width="320" height="24"/><rect class="bar-warn" x="10" y="94" width="39.7" height="24"/><rect class="bar-fault" x="49.7" y="94" width="160" height="24"/><text class="bar-inner" x="29.9" y="110.5" text-anchor="middle">248</text><text class="bar-inner" x="129.7" y="110.5" text-anchor="middle">1,000 hazards</text><line class="axis" x1="10" y1="146" x2="330" y2="146"/><g class="axis-ticks"><line x1="10" y1="146" x2="10" y2="152"/><line x1="170" y1="146" x2="170" y2="152"/><line x1="330" y1="146" x2="330" y2="152"/></g><g class="axis-labels"><text x="10" y="166" text-anchor="start">0</text><text x="170" y="166" text-anchor="middle">1,000</text><text x="330" y="166" text-anchor="end">2,000</text></g><text class="axis-unit" x="330" y="188" text-anchor="end">sheets</text></svg>
+        <ul class="legend legend-static">
+          <li><span class="sw sw-bar-warn" aria-hidden="true"></span>248 / 1,000 clean UTM (5e8, 4e8) sheets corrupted</li>
+          <li><span class="sw sw-bar-fault" aria-hidden="true"></span>1,000 / 1,000 planted hazards quoted, 0 abstentions, 0 false holds</li>
+        </ul>
+      </figure>
+
+      <div class="card stats-card">
+        <h3>Significance and detection</h3>
+        <dl class="stats">
+          <dt>Exact McNemar (1,248 vs 0 discordant pairs)</dt>
+          <dd><span class="mono">p<sub>raw</sub> = 4.127e-376</span><br><strong class="mono">p<sub>holm</sub> = 3.302e-375</strong></dd>
+          <dt>Fisher exact</dt>
+          <dd><span class="mono">p<sub>raw</sub> = 8.869e-504</span></dd>
+          <dt>Ambiguity detection</dt>
+          <dd><strong class="mono">100.00 % precision / 100.00 % recall</strong><br>1,000 / 1,000 exact hazard-class matches; 0 / 1,000 false alarms on clean sheets; <span class="mono">p<sub>holm</sub> = 1.256e-42</span> on every bucket</dd>
+          <dt>Verdict stream SHA-256</dt>
+          <dd><span class="mono hash">93a24c13d9604e5a0ee936ea40dd3049de67fd7f7530f46ec175298eb0c1466f</span></dd>
+        </dl>
+      </div>
+    </div>
+
+    <figure class="card viz-card">
+      <figcaption>
+        <h3>Fail-closed pipeline</h3>
+        <p>Exact rational vector input passes the six-class audit, the exact rational Newton–Kantorovich certifier (<var>h</var> = <var>β</var>·<var>η</var>·<var>L</var> ≤ 1/2 with an <code>isqrt</code> floor clamp) and monotone interval pricing with a tolerance gate (|<var>Q</var><sub>max</sub> − <var>Q</var><sub>min</sub>| ≤ $0.01 and matching cent rounding). Any failure produces an ambiguity certificate instead of a figure.</p>
+      </figcaption>
+      <svg class="viz viz-wide" viewBox="0 0 1080 320" role="img" aria-labelledby="pl-w-t"><title id="pl-w-t">Pipeline: exact rational vector input, stage 1 six-class audit, stage 2 Newton–Kantorovich gate, stage 3 interval pricing gate. Passing all stages releases a certified integer-cent quote; any failure issues an ambiguity certificate held for an engineer.</title><defs><marker id="pl-w-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="pl-head"/></marker><marker id="pl-w-arrow-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="pl-head-fault"/></marker><marker id="pl-w-arrow-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="pl-head-ok"/></marker></defs><rect class="pl-box" x="2" y="16" width="236" height="132" rx="5"/><text class="pl-stage" x="16" y="40">INPUT</text><text class="pl-title" x="16" y="62">Exact rational vectors</text><text class="pl-line" x="16" y="88">PointQ / SegmentQ in ℚ²</text><text class="pl-line" x="16" y="108">Exact num/den, gcd-reduced</text><text class="pl-line" x="16" y="128">No float conversion</text><rect class="pl-box" x="282" y="16" width="236" height="132" rx="5"/><text class="pl-stage" x="296" y="40">STAGE 1</text><text class="pl-title" x="296" y="62">6-class ambiguity audit</text><text class="pl-line" x="296" y="88">Scale · gap · overlap · label</text><text class="pl-line" x="296" y="108">Unpriced SKU · unit / tie</text><text class="pl-line" x="296" y="128">Any witness fails closed</text><rect class="pl-box" x="562" y="16" width="236" height="132" rx="5"/><text class="pl-stage" x="576" y="40">STAGE 2</text><text class="pl-title" x="576" y="62">Newton–Kantorovich gate</text><text class="pl-line" x="576" y="88">h = β·η·L ≤ 1/2 in ℚ</text><text class="pl-line" x="576" y="108">isqrt floor radius clamp</text><text class="pl-line" x="576" y="128">Arcs · Béziers · rigid fits</text><rect class="pl-box" x="842" y="16" width="236" height="132" rx="5"/><text class="pl-stage" x="856" y="40">STAGE 3</text><text class="pl-title" x="856" y="62">Interval pricing gate</text><text class="pl-line" x="856" y="88">Monotone over [Q<tspan class="pl-sub" dy="3">min</tspan><tspan dy="-3">, Q</tspan><tspan class="pl-sub" dy="3">max</tspan><tspan dy="-3">]</tspan></text><text class="pl-line" x="856" y="108">|Q<tspan class="pl-sub" dy="3">max</tspan><tspan dy="-3"> − Q</tspan><tspan class="pl-sub" dy="3">min</tspan><tspan dy="-3">| ≤ $0.01</tspan></text><text class="pl-line" x="856" y="128">Both ends round to one cent</text><path class="pl-flow" d="M238 82 H280" marker-end="url(#pl-w-arrow)"/><path class="pl-flow" d="M518 82 H560" marker-end="url(#pl-w-arrow)"/><path class="pl-flow" d="M798 82 H840" marker-end="url(#pl-w-arrow)"/><path class="pl-fail" d="M400 148 V208" marker-end="url(#pl-w-arrow-f)"/><text class="pl-edge" x="408" y="184">any witness</text><path class="pl-fail" d="M680 148 V208" marker-end="url(#pl-w-arrow-f)"/><text class="pl-edge" x="688" y="184">h &gt; 1/2</text><path class="pl-fail" d="M862 148 V262 H800" marker-end="url(#pl-w-arrow-f)"/><text class="pl-edge" x="854" y="184" text-anchor="end">spread &gt; 1¢</text><path class="pl-pass" d="M980 148 V208" marker-end="url(#pl-w-arrow-ok)"/><text class="pl-edge pl-edge-ok" x="988" y="184">pass</text><rect class="pl-box pl-hold" x="282" y="210" width="516" height="104" rx="5"/><text class="pl-stage pl-stage-fault" x="296" y="232">OUTPUT · HOLD</text><text class="pl-title pl-title-fault" x="296" y="254">Ambiguity certificate: hold for engineer</text><text class="pl-line" x="296" y="278">Hazard class, exact witness fractions and coordinates in ℚ²</text><text class="pl-line" x="296" y="298">Estimator question attached · no dollar figure released</text><rect class="pl-box pl-cert" x="882" y="210" width="196" height="104" rx="5"/><text class="pl-stage pl-stage-ok" x="896" y="232">OUTPUT · RELEASE</text><text class="pl-title pl-title-ok" x="896" y="254">Certified quote</text><text class="pl-line" x="896" y="278">Integer cents, half-up</text><text class="pl-line" x="896" y="298">Dual checkers agree</text></svg>
+      <svg class="viz viz-narrow" viewBox="0 0 340 804" role="img" aria-labelledby="pl-n-t"><title id="pl-n-t">Pipeline: exact rational vector input, stage 1 six-class audit, stage 2 Newton–Kantorovich gate, stage 3 interval pricing gate. Passing all stages releases a certified integer-cent quote; any failure issues an ambiguity certificate held for an engineer.</title><defs><marker id="pl-n-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="pl-head"/></marker><marker id="pl-n-arrow-f" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="pl-head-fault"/></marker><marker id="pl-n-arrow-ok" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0 0 L10 5 L0 10 Z" class="pl-head-ok"/></marker></defs><rect class="pl-box" x="4" y="4" width="284" height="112" rx="5"/><text class="pl-stage" x="16" y="26">INPUT</text><text class="pl-title" x="16" y="48">Exact rational vectors</text><text class="pl-line" x="16" y="70">PointQ / SegmentQ in ℚ²</text><text class="pl-line" x="16" y="88">Exact num/den, gcd-reduced</text><text class="pl-line" x="16" y="106">No float conversion</text><path class="pl-flow" d="M146 116 V144" marker-end="url(#pl-n-arrow)"/><rect class="pl-box" x="4" y="146" width="284" height="112" rx="5"/><text class="pl-stage" x="16" y="168">STAGE 1</text><text class="pl-title" x="16" y="190">6-class ambiguity audit</text><text class="pl-line" x="16" y="212">Scale · gap · overlap · label</text><text class="pl-line" x="16" y="230">Unpriced SKU · unit / tie</text><text class="pl-line" x="16" y="248">Any witness fails closed</text><path class="pl-flow" d="M146 258 V286" marker-end="url(#pl-n-arrow)"/><rect class="pl-box" x="4" y="288" width="284" height="112" rx="5"/><text class="pl-stage" x="16" y="310">STAGE 2</text><text class="pl-title" x="16" y="332">Newton–Kantorovich gate</text><text class="pl-line" x="16" y="354">h = β·η·L ≤ 1/2 in ℚ</text><text class="pl-line" x="16" y="372">isqrt floor radius clamp</text><text class="pl-line" x="16" y="390">Arcs · Béziers · rigid fits</text><path class="pl-flow" d="M146 400 V428" marker-end="url(#pl-n-arrow)"/><rect class="pl-box" x="4" y="430" width="284" height="112" rx="5"/><text class="pl-stage" x="16" y="452">STAGE 3</text><text class="pl-title" x="16" y="474">Interval pricing gate</text><text class="pl-line" x="16" y="496">Monotone over [Q<tspan class="pl-sub" dy="3">min</tspan><tspan dy="-3">, Q</tspan><tspan class="pl-sub" dy="3">max</tspan><tspan dy="-3">]</tspan></text><text class="pl-line" x="16" y="514">|Q<tspan class="pl-sub" dy="3">max</tspan><tspan dy="-3"> − Q</tspan><tspan class="pl-sub" dy="3">min</tspan><tspan dy="-3">| ≤ $0.01</tspan></text><text class="pl-line" x="16" y="532">Both ends round to one cent</text><path class="pl-pass" d="M146 542 V570" marker-end="url(#pl-n-arrow-ok)"/><text class="pl-edge pl-edge-ok" x="154" y="560">pass</text><rect class="pl-box pl-cert" x="4" y="572" width="284" height="84" rx="5"/><text class="pl-stage pl-stage-ok" x="16" y="594">OUTPUT · RELEASE</text><text class="pl-title pl-title-ok" x="16" y="616">Certified quote</text><text class="pl-line" x="16" y="638">Integer cents · dual checkers agree</text><rect class="pl-box pl-hold" x="4" y="686" width="284" height="114" rx="5"/><text class="pl-stage pl-stage-fault" x="16" y="708">OUTPUT · HOLD</text><text class="pl-title pl-title-fault" x="16" y="730">Ambiguity certificate:</text><text class="pl-title pl-title-fault" x="16" y="748">hold for engineer</text><text class="pl-line" x="16" y="770">Exact witnesses and coordinates in ℚ²</text><text class="pl-line" x="16" y="788">Estimator question · no figure</text><path class="pl-fail" d="M288 202 H322 V743 H290" marker-end="url(#pl-n-arrow-f)"/><path class="pl-fail" d="M288 344 H322"/><path class="pl-fail" d="M288 486 H322"/><text class="pl-edge pl-edge-small" x="317" y="196" text-anchor="end">fail</text><text class="pl-edge pl-edge-small" x="317" y="338" text-anchor="end">fail</text><text class="pl-edge pl-edge-small" x="317" y="480" text-anchor="end">fail</text></svg>
+    </figure>
+
+    <div class="card table-card">
+      <h3>Six ambiguity classes plus the Kantorovich review gate</h3>
+      <p class="table-sub">1,000 / 1,000 planted hazards caught, 0 silent wrong, <span class="mono">p<sub>holm</sub> = 1.256e-42</span> on each bucket.</p>
+      <table class="hazards">
+        <thead><tr><th scope="col">#</th><th scope="col">Class</th><th scope="col">Caught</th><th scope="col">Trigger</th></tr></thead>
+        <tbody>
+          <tr><td data-label="#" class="mono">1</td><th scope="row" data-label="Class" class="mono">SCALE_DIM_CONFLICT</th><td data-label="Caught" class="mono caught">143 / 143</td><td data-label="Trigger">Missing or conflicting scale bars, or printed dimension callouts contradicting vector length × scale beyond exact tolerance.</td></tr>
+          <tr><td data-label="#" class="mono">2</td><th scope="row" data-label="Class" class="mono">WILKINSON_UNCLOSED_GAP</th><td data-label="Caught" class="mono caught">143 / 143</td><td data-label="Trigger">Unclosed boundary chains, near-collinear vertex pinches, or microscopic sub-tolerance gaps where float snapping silently merges or splits slabs.</td></tr>
+          <tr><td data-label="#" class="mono">3</td><th scope="row" data-label="Class" class="mono">OVERLAPPING_TAKEOFF_REGION</th><td data-label="Caught" class="mono caught">143 / 143</td><td data-label="Trigger">Self-intersecting polygons (including asymmetric bowties with non-zero signed area), zero-area loops, and positive-area room or slab overlaps that double-bill material.</td></tr>
+          <tr><td data-label="#" class="mono">4</td><th scope="row" data-label="Class" class="mono">AMBIGUOUS_LABEL_ATTACHMENT</th><td data-label="Caught" class="mono caught">143 / 143</td><td data-label="Trigger">Callout text equidistant between two regions within margin <code>delta_attach</code>, or orphaned beyond the maximum attachment radius.</td></tr>
+          <tr><td data-label="#" class="mono">5</td><th scope="row" data-label="Class" class="mono">UNPRICED_ELEMENT</th><td data-label="Caught" class="mono caught">143 / 143</td><td data-label="Trigger">Takeoff SKU missing from the active rate card; never silently priced at $0.00.</td></tr>
+          <tr><td data-label="#" class="mono">6</td><th scope="row" data-label="Class" class="mono">UNIT_OR_ROUNDING_BOUNDARY</th><td data-label="Caught" class="mono caught">143 / 143</td><td data-label="Trigger">Mixed imperial and metric units across sheet, element and rate card, or an exact half-cent tie under an <code>UNSPECIFIED</code> rounding policy.</td></tr>
+          <tr class="row-k"><td data-label="#" class="mono">7</td><th scope="row" data-label="Class" class="mono">AMBIGUOUS_GEOMETRY_REQUIRES_REVIEW</th><td data-label="Caught" class="mono caught">142 / 142</td><td data-label="Trigger">Newton–Kantorovich contraction failure (<var>h</var> &gt; 1/2) or curved-primitive interval spread (|<var>Q</var><sub>max</sub> − <var>Q</var><sub>min</sub>| &gt; $0.01, or endpoints rounding to different cents) on arc fillets, quadratic Bézier walls or 2D rigid scale-fit registrations.</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <h3 class="sub-head">Dual-engine parity, mutations and throughput</h3>
+    <div class="grid-4">
+      <div class="card metric">
+        <p class="metric-v mono">251,318.94</p>
+        <p class="metric-k">synthetic fixture blueprints / s, C11 <code>__int128</code></p>
+        <p class="metric-d">N = 20,000 (10,000 clean + 10,000 hazards) in 0.07958 s; 0 silent wrong, 0 false alarms.</p>
+      </div>
+      <div class="card metric">
+        <p class="metric-v mono">724.16</p>
+        <p class="metric-k">synthetic fixture blueprints / s, Python <code>Fraction</code></p>
+        <p class="metric-d">N = 2,000 in 2.7618 s, exact rational reference engine.</p>
+      </div>
+      <div class="card metric">
+        <p class="metric-v mono">496 / 496</p>
+        <p class="metric-k">zero-shared-code Python ↔ C11 parity</p>
+        <p class="metric-d">0 mismatches across 5 execution modes: Python <code>-I -B</code>, <code>-I -O -B</code>, <code>-I -B -W error</code>; C11 <code>-O2</code> and ASan/UBSan.</p>
+      </div>
+      <div class="card metric">
+        <p class="metric-v mono">20 / 20</p>
+        <p class="metric-k">source mutants killed (100.0 %)</p>
+        <p class="metric-d">Across all 3 isolated Python modes, with zero bare <code>assert</code> statements in the checked paths.</p>
+      </div>
+    </div>
+    <p class="hash-line"><span class="hash-k">Parity stream SHA-256</span> <span class="mono hash">c134ef057c28caa0078ee1bcd18007d875afc3a9e29b5a7b24790d2f50ce47e0</span></p>
+  </div>
+</section>
+
+<!-- ============================== DEMO ============================== -->
+<section class="section" id="demo" aria-label="Interactive demo">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="kicker view-plain"><span class="kicker-n">03</span>See the checks run</p>
+      <h2 class="view-plain" id="demo-plain-h">Try it: six drawings</h2>
+      <p class="section-lead view-plain">Each scenario runs in this page. One drawing is clean and gets a price. Five have a problem and get held, by four different checks. Switch the coordinate frame to survey coordinates and watch the ordinary calculation drift while the exact one holds. These are synthetic test drawings, built to show the checks. The demo checks straight-line geometry only. It is not a live PDF-to-bid run.</p>
+      <p class="kicker view-tech"><span class="kicker-n">03</span>Exact BigInt rationals against IEEE-754 binary64, live</p>
+      <h2 class="view-tech" id="demo-h">Interactive Demo</h2>
+      <p class="section-lead view-tech">This interaction is a synthetic straight-line demo, not a bid or a PDF-to-quote run: every primitive is a straight segment, so Stage 2 runs with zero curved primitives and <var>h</var> = 0, and Stage 3 prices a single-point interval from the exact area. The nonlinear Kantorovich certifier and a nontrivial price interval are exercised in the section 02 benchmark corpus. Each scenario runs in this page through two evaluators on identical vertices: an exact rational engine on native <code>BigInt</code>, and a naive parser that converts every coordinate with <code>Number(num) / Number(den)</code> and evaluates the same Shoelace, <code>orient2d</code> and quote formulas unguarded. Changing the scenario, the coordinate frame or the unit rate recomputes every figure.</p>
+    </header>
+
+    <div id="demo-app" class="demo">
+      <div class="demo-tabs" role="tablist" aria-label="Blueprint scenarios">
+        <button type="button" role="tab" id="tab-s1" data-scenario="s1" aria-selected="true" aria-controls="demo-stage"><span class="tab-n mono">1</span><span class="tab-t">Clean UTM footprint</span><span class="tab-v mono" data-verdict="s1">CERTIFIED</span></button>
+        <button type="button" role="tab" id="tab-s2" data-scenario="s2" aria-selected="false" aria-controls="demo-stage" tabindex="-1"><span class="tab-n mono">2</span><span class="tab-t">Near-collinear sliver</span><span class="tab-v mono" data-verdict="s2">HOLD · 1 class</span></button>
+        <button type="button" role="tab" id="tab-s3" data-scenario="s3" aria-selected="false" aria-controls="demo-stage" tabindex="-1"><span class="tab-n mono">3</span><span class="tab-t">Self-intersecting bowtie</span><span class="tab-v mono" data-verdict="s3">HOLD · 1 class</span></button>
+        <button type="button" role="tab" id="tab-s4" data-scenario="s4" aria-selected="false" aria-controls="demo-stage" tabindex="-1"><span class="tab-n mono">4</span><span class="tab-t">Unclosed wall loop</span><span class="tab-v mono" data-verdict="s4">HOLD · 1 class</span></button>
+        <button type="button" role="tab" id="tab-s5" data-scenario="s5" aria-selected="false" aria-controls="demo-stage" tabindex="-1"><span class="tab-n mono">5</span><span class="tab-t">Overlapping zones</span><span class="tab-v mono" data-verdict="s5">HOLD · 1 class</span></button>
+        <button type="button" role="tab" id="tab-s6" data-scenario="s6" aria-selected="false" aria-controls="demo-stage" tabindex="-1"><span class="tab-n mono">6</span><span class="tab-t">Unit / scale mismatch</span><span class="tab-v mono" data-verdict="s6">HOLD · 2 classes</span></button>
+      </div>
+
+      <div class="demo-controls">
+        <div class="seg" role="group" aria-labelledby="frame-label">
+          <span id="frame-label" class="ctl-label">Coordinate frame</span>
+          <div class="seg-buttons">
+            <button type="button" data-frame="local" aria-pressed="false">Local Origin <span class="mono">(0, 0)</span></button>
+            <button type="button" data-frame="utm" aria-pressed="true">UTM Survey <span class="mono">(500,000,000, 400,000,000)</span></button>
+          </div>
+        </div>
+        <div class="rate">
+          <label class="ctl-label" for="rate-input">Concrete / flooring unit rate</label>
+          <div class="rate-field"><span class="rate-affix" aria-hidden="true">$</span><input id="rate-input" class="mono" type="text" inputmode="decimal" value="185.00" autocomplete="off" spellcheck="false" aria-describedby="rate-note rate-msg"><span class="rate-affix" aria-hidden="true">/ m²</span></div>
+          <p id="rate-note" class="ctl-note">SKU CONC-SLAB-M2 · $185.00 / m²</p>
+          <p id="rate-msg" class="ctl-error" role="alert"></p>
+        </div>
+      </div>
+
+      <div id="demo-stage" role="tabpanel" aria-labelledby="demo-title" tabindex="0">
+        <div class="demo-grid">
+          <figure class="card demo-figure">
+            <figcaption>
+              <h3 id="demo-title">Scenario 1 · Clean UTM survey footprint</h3>
+              <p id="demo-brief">Orthogonal L-shaped concrete slab, 18 × 10 + 11 × 6 = 246.00 m² (exact 2A = 492).</p>
+              <p id="demo-expect" class="muted small"></p>
+            </figcaption>
+            <div id="demo-svg" class="demo-svg"></div>
+            <ul id="demo-legend" class="legend"></ul>
+          </figure>
+          <div class="card trace-card">
+            <h3>Pipeline trace</h3>
+            <div id="demo-trace"><p class="muted">The trace appears once the exact engine has run.</p></div>
+          </div>
+        </div>
+
+        <div class="compare">
+          <section class="card panel panel-exact" aria-labelledby="pe-h">
+            <h3 id="pe-h">Exact BigInt Rational Engine</h3>
+            <div id="panel-exact-body"></div>
+          </section>
+          <section class="card panel panel-float" aria-labelledby="pf-h">
+            <h3 id="pf-h">Naive IEEE-754 binary64 Parser</h3>
+            <div id="panel-float-body"></div>
+          </section>
+        </div>
+
+        <section class="card readout-card" aria-labelledby="ro-h">
+          <h3 id="ro-h">Raw exact rational readout</h3>
+          <div id="demo-readout"></div>
+        </section>
+        <p id="demo-status" class="sr-only" aria-live="polite"></p>
+      </div>
+      <noscript><p class="card noscript">The demo computes in JavaScript. With scripts enabled, both evaluators run locally in this page; nothing is fetched from a server.</p></noscript>
+    </div>
+  </div>
+</section>
+
+<!-- ============================== PLAIN PILOT ============================== -->
+<section class="section section-alt view-plain" id="plain-pilot" aria-labelledby="plain-pilot-h">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="kicker"><span class="kicker-n">04</span>Honest status</p>
+      <h2 id="plain-pilot-h">Where this stands</h2>
+    </header>
+    <div class="grid-2">
+      <article class="card">
+        <h3>Verified today</h3>
+        <p>The measurement and checking core, tested on synthetic drawings and backed by machine-checked proofs. The demo above runs the same checks in your browser.</p>
+      </article>
+      <article class="card">
+        <h3>Next: a pilot on live drawings</h3>
+        <p>Live contractor PDF and DXF drawings, calibrating the checks against real drafting habits while keeping the rule fixed. A drawing that cannot be read exactly gets held, never guessed.</p>
+      </article>
+    </div>
+    <p class="section-lead">Bring a set of drawings and we will run the checks against them. The code and the full technical record are in the <a href="https://github.com/aska-physical/blueprint-quote-engine" rel="noopener">repository</a>, and the Engineering view at the top of this page carries the details your technical team will want.</p>
+  </div>
+</section>
+
+<!-- ============================== MODULES ============================== -->
+<section class="section section-alt view-tech" id="modules" aria-labelledby="modules-h">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="kicker"><span class="kicker-n">04</span>Purchasing, routing, cutting stock and statics</p>
+      <h2 id="modules-h">Modules</h2>
+      <p class="section-lead">Exact subsystems in <code>blueprint_engine/</code> and <code>native/</code>: <strong>99 / 99</strong> tests passing across 3 isolated Python modes and <strong>29 / 29</strong> C11 ASan/UBSan tests; full build, benchmarks and sanitiser run in <strong>36.81 s</strong> at <strong>471.2 MiB</strong> peak RSS.</p>
+    </header>
+
+    <div class="grid-2">
+      <article class="card module">
+        <p class="module-path mono">blueprint_engine/purchase.py</p>
+        <h3>Tolerance-region purchasing</h3>
+        <p>Partitions the rational feasibility polytope across post spacing, stock lengths, SKU tiers, cutting optima and cent rounding, keeping strict inequalities separate from equalities so isolated interior optima count.</p>
+        <ul class="facts">
+          <li><span class="fact-v mono">0 / 1,000</span><span class="fact-k">false releases</span></li>
+          <li><span class="fact-v mono">450</span><span class="fact-k">invariant releases</span></li>
+          <li><span class="fact-v mono">450</span><span class="fact-k">minimal-perturbation ambiguity witnesses</span></li>
+          <li><span class="fact-v mono">100</span><span class="fact-k">missing-scope holds</span></li>
+        </ul>
+      </article>
+      <article class="card module">
+        <p class="module-path mono">blueprint_engine/planar_routing.py · native/planar_l1.h</p>
+        <h3>Exact planar corridor and riser routing</h3>
+        <p>Fixed-point finite column-cut metric screening, exact shortest-path assignment potentials and tolerance boundary checks for riser-to-fixture routes.</p>
+        <ul class="facts">
+          <li><span class="fact-v mono">0 / 4,004</span><span class="fact-k">distance errors over ordered pairs</span></li>
+          <li><span class="fact-v mono">300 / 300</span><span class="fact-k">routing sheets matching independent enumeration (187 releases, 113 witnessed holds)</span></li>
+          <li><span class="fact-v mono">2.29–4.95</span><span class="fact-k">empirical cut-map distortion</span></li>
+          <li><span class="fact-v mono">26.46 ms</span><span class="fact-k">vs 36.87 ms Euclidean random-subset baseline, 512-vertex corridor</span></li>
+        </ul>
+      </article>
+      <article class="card module">
+        <p class="module-path mono">blueprint_engine/cutting_stock.py · native/planar_l1_stock.c</p>
+        <h3>Exact cutting stock and delayed column generation</h3>
+        <p>Kantorovich two-stock regression (161 kits at zero kerf, 160 across (0, 50 mm]); Gilmore–Gomory delayed generation above 4,096 columns with disjoint-block Pareto compression and sorted pair-sum streams in a 24 MiB C11 arena.</p>
+        <ul class="facts">
+          <li><span class="fact-v mono">200 / 200</span><span class="fact-k">orders (16–36 part types; 102,431 to 5,930,477,872 maximal patterns) matching bounds</span></li>
+          <li><span class="fact-v mono">50 / 50</span><span class="fact-k">mixed inventories matching bounds</span></li>
+          <li><span class="fact-v mono">34.65×</span><span class="fact-k">native C11 pricing speed-up over Python</span></li>
+          <li><span class="fact-v mono">3</span><span class="fact-k">non-IRUP orders verified to need 3 bars despite LP round-up to 2</span></li>
+        </ul>
+      </article>
+      <article class="card module">
+        <p class="module-path mono">blueprint_engine/maxwell.py</p>
+        <h3>Maxwell reciprocal statics</h3>
+        <p>Exact rank, self-stress basis, nodal balance and planar dual force integration across 1,000 loaded 6–10 panel Warren trusses. Equilibrium alone cannot certify stability: the two-cell displacement regression yields energy <span class="mono">−1784/15</span> at stiffness <span class="mono">39/4</span> despite positive stress across the mechanism space.</p>
+        <ul class="facts">
+          <li><span class="fact-v mono">1,000</span><span class="fact-k">loaded Warren trusses, 6–10 panels</span></li>
+          <li><span class="fact-v mono">0.709 ms</span><span class="fact-k">median per truss</span></li>
+          <li><span class="fact-v mono">0.895 ms</span><span class="fact-k">p95 per truss</span></li>
+          <li><span class="fact-v mono">−1784/15</span><span class="fact-k">mechanism energy at stiffness 39/4</span></li>
+        </ul>
+      </article>
+    </div>
+
+    <figure class="card viz-card">
+      <figcaption>
+        <h3>Quarter-inch guard-run shift</h3>
+        <p>Both layouts close exactly at 24 ft (288 in) with bays of at most 72 in. Moving 1/4 in from one run to the other keeps closure and flips the post count from 6 to 7, so the synthetic quote moves from 3,000 to 3,100 cents. <code>purchase.py</code> reports this boundary as a minimal-perturbation witness rather than releasing either figure.</p>
+      </figcaption>
+      <svg class="viz viz-wide" viewBox="0 0 1080 200" role="img" aria-labelledby="gr-w-t"><title id="gr-w-t">Nominal layout: two 144-inch runs, 6 posts, 3,000 cents. Shifted layout: 143 and three-quarter plus 144 and a quarter inches, 7 posts, 3,100 cents.</title><text class="gr-head" x="16" y="22">Closure 24 ft = 288 in in both layouts · post spacing ≤ 72 in · runs drawn with a schematic joint</text><text class="gr-case" x="16" y="84">A · nominal</text><text class="gr-sub" x="16" y="102">144 + 144 in</text><text class="gr-dim" x="340.3" y="66" text-anchor="middle">144 in</text><text class="gr-dim" x="690.9" y="66" text-anchor="middle">144 in</text><line class="gr-run" x1="170" y1="88" x2="510.6" y2="88"/><line class="gr-run" x1="520.6" y1="88" x2="861.2" y2="88"/><g class="gr-posts"><rect x="167.5" y="77" width="5" height="22"/><rect x="337.8" y="77" width="5" height="22"/><rect x="508.1" y="77" width="5" height="22"/><rect x="518.1" y="77" width="5" height="22"/><rect x="688.4" y="77" width="5" height="22"/><rect x="858.7" y="77" width="5" height="22"/></g><text class="gr-res" x="900" y="84">6 posts</text><text class="gr-sub" x="900" y="102">3,000 ¢</text><text class="gr-case" x="16" y="164">B · shifted 1/4 in</text><text class="gr-sub" x="16" y="182">143¾ + 144¼ in</text><text class="gr-dim" x="340" y="146" text-anchor="middle">143¾ in</text><text class="gr-dim" x="690.6" y="146" text-anchor="middle">144¼ in</text><line class="gr-run" x1="170" y1="168" x2="510" y2="168"/><line class="gr-run" x1="520" y1="168" x2="861.2" y2="168"/><g class="gr-posts"><rect x="167.5" y="157" width="5" height="22"/><rect x="337.5" y="157" width="5" height="22"/><rect x="507.5" y="157" width="5" height="22"/></g><g class="gr-posts gr-posts-shift"><rect x="517.5" y="157" width="5" height="22"/><rect x="631.2" y="157" width="5" height="22"/><rect x="745" y="157" width="5" height="22"/><rect x="858.7" y="157" width="5" height="22"/></g><text class="gr-res gr-res-fault" x="900" y="164">7 posts (+1)</text><text class="gr-sub" x="900" y="182">3,100 ¢</text></svg>
+      <svg class="viz viz-narrow" viewBox="0 0 340 268" role="img" aria-labelledby="gr-n-t"><title id="gr-n-t">Nominal layout: two 144-inch runs, 6 posts, 3,000 cents. Shifted layout: 143 and three-quarter plus 144 and a quarter inches, 7 posts, 3,100 cents.</title><text class="gr-head" x="14" y="18">Closure 288 in (24 ft) · bays ≤ 72 in</text><text class="gr-case" x="14" y="48">A · nominal, 144 + 144 in</text><text class="gr-dim" x="90" y="74" text-anchor="middle">144 in</text><text class="gr-dim" x="250" y="74" text-anchor="middle">144 in</text><line class="gr-run" x1="14" y1="94" x2="166" y2="94"/><line class="gr-run" x1="174" y1="94" x2="326" y2="94"/><g class="gr-posts"><rect x="12" y="85" width="4" height="18"/><rect x="88" y="85" width="4" height="18"/><rect x="164" y="85" width="4" height="18"/><rect x="172" y="85" width="4" height="18"/><rect x="248" y="85" width="4" height="18"/><rect x="324" y="85" width="4" height="18"/></g><text class="gr-res" x="14" y="128">6 posts · 3,000 ¢</text><text class="gr-case" x="14" y="172">B · shifted, 143¾ + 144¼ in</text><text class="gr-dim" x="89.9" y="198" text-anchor="middle">143¾ in</text><text class="gr-dim" x="249.9" y="198" text-anchor="middle">144¼ in</text><line class="gr-run" x1="14" y1="218" x2="165.7" y2="218"/><line class="gr-run" x1="173.7" y1="218" x2="326" y2="218"/><g class="gr-posts"><rect x="12" y="209" width="4" height="18"/><rect x="87.8" y="209" width="4" height="18"/><rect x="163.7" y="209" width="4" height="18"/></g><g class="gr-posts gr-posts-shift"><rect x="171.7" y="209" width="4" height="18"/><rect x="222.4" y="209" width="4" height="18"/><rect x="273.2" y="209" width="4" height="18"/><rect x="324" y="209" width="4" height="18"/></g><text class="gr-res gr-res-fault" x="14" y="252">7 posts (+1) · 3,100 ¢</text></svg>
+    </figure>
+  </div>
+</section>
+
+<!-- ============================== FORMAL PROOFS ============================== -->
+<section class="section view-tech" id="proofs" aria-labelledby="proofs-h">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="kicker"><span class="kicker-n">05</span>Lean 4.36.0 across the exact-geometry stack</p>
+      <h2 id="proofs-h">Formal Proofs</h2>
+      <p class="section-lead"><strong>290</strong> Pure-<code>Init</code> Lean 4.36.0 theorems (44 + 35 + 107 + 104) plus <strong>4</strong> compiled exact-integer gate theorems in <code>formal/Check.lean</code>. Every module checks with <code>leanchecker --fresh</code> RC=0, zero <code>sorry</code>, zero custom <code>axiom</code>, zero <code>native_decide</code>.</p>
+    </header>
+
+    <div class="grid-7-5">
+      <figure class="card viz-card">
+        <figcaption>
+          <h3>Theorem count by repository</h3>
+          <p>Pure-<code>Init</code> theorems; total 290, plus 4 compiled exact-integer gate theorems: 294 machine-checked in all.</p>
+        </figcaption>
+        <svg class="viz viz-wide" viewBox="0 0 592 246" role="img" aria-labelledby="pf-w-t"><title id="pf-w-t">Theorems by repository: blueprint-quote-engine 44, aska-physical/works 35, Foundation-0/rigid-realizations 107, ahrazzle/soko 104; total 290, plus 4 compiled gate theorems, 294 in all.</title><text class="pf-label" x="4" y="22">blueprint-quote-engine · ambiguity and Kantorovich</text><rect class="pf-bar pf-b1" x="4" y="32" width="200" height="22" rx="2"/><text class="pf-value" x="212" y="48">44 / 44</text><text class="pf-label" x="4" y="78">aska-physical/works · equivariant Dekker CAD/CNC/truss</text><rect class="pf-bar pf-b2" x="4" y="88" width="159.1" height="22" rx="2"/><text class="pf-value" x="171.1" y="104">35 / 35</text><text class="pf-label" x="4" y="134">Foundation-0/rigid-realizations · Bareiss and Connelly</text><rect class="pf-bar pf-b3" x="4" y="144" width="486.4" height="22" rx="2"/><text class="pf-value" x="498.4" y="160">107 / 107</text><text class="pf-label" x="4" y="190">ahrazzle/soko · discrete flow-cut conservation</text><rect class="pf-bar pf-b4" x="4" y="200" width="472.7" height="22" rx="2"/><text class="pf-value" x="484.7" y="216">104 / 104</text></svg>
+        <svg class="viz viz-narrow" viewBox="0 0 340 276" role="img" aria-labelledby="pf-n-t"><title id="pf-n-t">Theorems by repository: blueprint-quote-engine 44, aska-physical/works 35, Foundation-0/rigid-realizations 107, ahrazzle/soko 104; total 290, plus 4 compiled gate theorems, 294 in all.</title><text class="pf-repo" x="4" y="16">blueprint-quote-engine</text><text class="pf-label" x="4" y="32">Ambiguity and Kantorovich</text><rect class="pf-bar pf-b1" x="4" y="40" width="104" height="18" rx="2"/><text class="pf-value" x="114" y="54">44</text><text class="pf-repo" x="4" y="84">aska-physical/works</text><text class="pf-label" x="4" y="100">Equivariant Dekker CAD/CNC/truss</text><rect class="pf-bar pf-b2" x="4" y="108" width="82.7" height="18" rx="2"/><text class="pf-value" x="92.7" y="122">35</text><text class="pf-repo" x="4" y="152">Foundation-0/rigid-realizations</text><text class="pf-label" x="4" y="168">Bareiss rigidity, Connelly stress</text><rect class="pf-bar pf-b3" x="4" y="176" width="252.9" height="18" rx="2"/><text class="pf-value" x="262.9" y="190">107</text><text class="pf-repo" x="4" y="220">ahrazzle/soko</text><text class="pf-label" x="4" y="236">Discrete flow-cut conservation</text><rect class="pf-bar pf-b4" x="4" y="244" width="245.8" height="18" rx="2"/><text class="pf-value" x="255.8" y="258">104</text></svg>
       </figure>
       <div class="card stats-card">
         <h3>Verification envelope</h3>
@@ -599,4 +1153,4 @@ body[data-view] .nav-links a.view-tech, body[data-view] .nav-links a.view-plain 
 
 <script src="app.js"></script>
 </body>
-</html>
+                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     </html>
