@@ -1,0 +1,211 @@
+name: Showcase site
+
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate-showcase:
+    name: validate-showcase
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '22'
+
+      - name: Syntax check
+        run: node --check docs/app.js
+
+      - name: Required static assets
+        run: |
+          set -euo pipefail
+          for f in docs/index.html docs/styles.css docs/app.js docs/.nojekyll; do
+            test -f "$f" || { echo "::error::missing $f"; exit 1; }
+          done
+          grep -q 'href="styles.css"' docs/index.html
+          grep -q 'src="app.js"' docs/index.html
+          node - <<'EOF'
+          const fs = require('fs');
+          const html = fs.readFileSync('docs/index.html', 'utf8');
+          const tags = html.match(/<svg\b[^>]*>/g) || [];
+          if (tags.length === 0) throw new Error('no inline SVG found');
+          const missing = tags.filter((t) => !/\sviewBox="[^"]+"/.test(t));
+          if (missing.length) throw new Error('SVG without viewBox: ' + missing.join('\n'));
+          const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map((m) => m[1]);
+          const dup = ids.filter((id, i) => ids.indexOf(id) !== i);
+          if (dup.length) throw new Error('duplicate ids: ' + [...new Set(dup)].join(', '));
+          const ext = html.match(/<(script|link)\b[^>]*\s(src|href)="(https?:)?\/\/[^"]*"/gi);
+          if (ext) throw new Error('external asset reference: ' + ext.join('\n'));
+          for (const s of ['max |x·y| = 180',
+                           'synthetic straight-line demo, not a bid or a PDF-to-quote run',
+                           'synthetic fixture blueprints / s',
+                           '1,248 wrong releases and 0 false holds']) {
+            if (!html.includes(s)) throw new Error('missing review label: ' + s);
+          }
+          if (/max \|x·y\| = 288|products reach 288/.test(html)) {
+            throw new Error('local-frame product still labelled 288');
+          }
+          console.log(`ok: ${tags.length} inline SVGs with viewBox, ${ids.length} unique ids, no external assets`);
+          EOF
+
+      - name: Zero forbidden patterns
+        run: |
+          set -euo pipefail
+          targets="docs .github/workflows/pages.yml"
+          fail=0
+          check() {
+            if grep -rEn -i -- "$1" $targets; then
+              echo "::error::forbidden pattern matched ($2)"; fail=1
+            fi
+          }
+          check 'un[p]kg|jsd[e]livr|cdnj[s]|fonts\.goog[l]eapis|fonts\.gst[a]tic|googletag[m]anager|google-analyt[i]cs|gtag\(' 'external CDN or tracking'
+          check '/h[o]me/|/Us[e]rs/|/var/t[m]p|[A-Z]:\\\\Us[e]rs|file:/[/]' 'host filesystem path'
+          check 'dr[o]pbox|google dr[i]ve|onedr[i]ve|s3\.amazona[w]s|blob\.core\.wind[o]ws' 'cloud-storage reference'
+          check 'gh[p]_[A-Za-z0-9]|github_p[a]t_|AK[I]A[0-9A-Z]{16}|PRIVATE K[E]Y|xox[b]-' 'secret material'
+          check '[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+\.[A-Za-z]{2,}' 'e-mail address'
+          check 'open P[R]\b|this P[R]\b|pending m[e]rge|once m[e]rged|after m[e]rging|pull requ[e]st' 'pre-merge phrasing'
+          check 'revolutio[n]ary|game-chan[g]ing|seam[l]ess|unlock the po[w]er|next-gene[r]ation|emp[o]wer|cutting-e[d]ge|transform your wo[r]kflow' 'marketing cliche'
+          check '(^|[^-a-z])behavi[o]r\b|minimi[z]|formali[z]|normali[z]|mobili[z]|millimet[e]r|\bmet[e]rs\b|\blab[o]r\b' 'American spelling'
+          exit $fail
+
+      - name: Exact BigInt vs binary64 harness
+        run: |
+          node - <<'EOF'
+          const path = require('path');
+          const assert = require('assert/strict');
+          const E = require(path.resolve('docs/app.js'));
+          const q = (r) => `${r.num}/${r.den}`;
+          let n = 0;
+          const ok = (cond, msg) => { assert.ok(cond, msg); n += 1; };
+          const eq = (a, b, msg) => { assert.equal(a, b, msg); n += 1; };
+          const near = (a, b, tol, msg) => { assert.ok(Math.abs(a - b) <= tol, `${msg}: ${a} vs ${b}`); n += 1; };
+          const run = (id, frame) => E.runScenario(id, { frame });
+          const classes = (r) => [...new Set(r.exact.hazards.map((h) => h.cls || h))].sort().join(',');
+
+          // Exact rational core.
+          eq(E.parseRateCents('185.00'), 18500n, 'rate parsing is string-exact');
+          eq(E.parseRateCents('185.005'), null, 'sub-cent rate rejected');
+          eq(q(E.qAdd(E.Q(1n, 10n), E.Q(2n, 10n))), '3/10', '1/10 + 2/10 is exactly 3/10');
+          eq(E.isqrtB(1n << 1200n), 1n << 600n, 'isqrtB handles BigInts beyond binary64 MAX_VALUE');
+          eq(E.isqrtB((1n << 1200n) - 1n), (1n << 600n) - 1n, 'isqrtB floor boundary above 2^1024');
+
+          // Translation invariance of the exact Shoelace across local and survey frames.
+          const twoA = { s1: '492/1', s2: '48/1', s3: '48/1', s4: '320/1', s5: '520/1', s6: '160/1' };
+          for (const [id, want] of Object.entries(twoA)) {
+            for (const frame of ['local', 'utm']) eq(q(run(id, frame).exact.twiceArea), want, `${id} ${frame} exact 2A`);
+          }
+
+          // Scenario 1: certified slab, binary64 drift at survey offsets.
+          const s1 = run('s1', 'utm');
+          eq(s1.exact.verdict, 'CERTIFIED', 's1 verdict');
+          eq(q(s1.exact.areaM2), '246/1', 's1 exact area');
+          eq(s1.exact.quote.totalCents, 6099302n, 's1 exact quote cents');
+          eq(s1.float.qty, 288, 's1 binary64 area at survey offsets');
+          eq(s1.float.quote.total, 71363.78, 's1 binary64 quote');
+          near(s1.drift.pct, 17.0731707, 1e-6, 's1 drift %');
+          eq(run('s1', 'local').float.qty, 246, 's1 binary64 area near origin');
+          eq(E.runScenario('s1', { frame: 'utm', rateCents: 20000n }).exact.quote.totalCents, 6591813n, 's1 re-priced at $200.00');
+
+          // Scenario 2: Wilkinson triad, exact orient 9/50,000,000 vs binary64 zero.
+          const s2 = run('s2', 'utm');
+          eq(s2.exact.verdict, 'HOLD', 's2 verdict');
+          eq(classes(s2), 'WILKINSON_UNCLOSED_GAP', 's2 class');
+          const triad = s2.orient[0];
+          eq(q(triad.exact), '9/50000000', 's2 exact orient');
+          eq(triad.float, 0, 's2 binary64 orient collapses to zero');
+          ok(triad.flip && triad.pinch, 's2 sign flip flagged');
+          eq(s2.float.qty, 32, 's2 binary64 area');
+          near(s2.drift.pct, 33.3333333, 1e-6, 's2 drift %');
+
+          // Scenario 3: asymmetric bowtie, exact rational crossing.
+          const s3 = run('s3', 'local');
+          eq(classes(s3), 'OVERLAPPING_TAKEOFF_REGION', 's3 class');
+          const x = s3.exact.regions[0].crossings[0];
+          eq(x.kind, 'proper', 's3 crossing kind');
+          eq(`${q(x.point.x)},${q(x.point.y)}`, '100/9,20/3', 's3 crossing point');
+          eq(s3.exact.lobes.map(q).join(' '), '200/3 128/3', 's3 lobe areas');
+          eq(s3.exact.quote, null, 's3 quote withheld');
+
+          // Scenario 4: 2 mm unclosed corner.
+          const s4 = run('s4', 'local');
+          eq(classes(s4), 'WILKINSON_UNCLOSED_GAP', 's4 class');
+          eq(q(s4.exact.regions[0].closure.breaks[0].gap2), '1/250000', 's4 squared gap');
+          eq(s4.float.qty, 160, 's4 binary64 closes the loop implicitly');
+
+          // Scenario 5: overlapping slabs and duplicate edges.
+          const s5 = run('s5', 'local');
+          eq(classes(s5), 'OVERLAPPING_TAKEOFF_REGION', 's5 class');
+          eq(q(s5.exact.overlaps[0].area), '40/1', 's5 exact overlap');
+          eq(s5.exact.duplicates.length, 2, 's5 duplicate edges');
+          eq(s5.float.qty, 260, 's5 binary64 double-bills');
+          near(s5.drift.pct, 18.1818182, 1e-6, 's5 drift %');
+
+          // Scenario 6: scale conflict and imperial unit family.
+          const s6 = run('s6', 'local');
+          eq(classes(s6), 'SCALE_DIM_CONFLICT,UNIT_OR_ROUNDING_BOUNDARY', 's6 classes');
+          eq(q(s6.exact.scaleChecks[0].rel), '167/2500', 's6 relative scale error');
+          eq(s6.float.qty, 80, 's6 binary64 quantity');
+          near(s6.drift.factor, 10.7639104, 1e-6, 's6 unit factor');
+
+          // Every scenario fails closed except the certified one; every SVG renders cleanly.
+          for (const id of ['s1', 's2', 's3', 's4', 's5', 's6']) {
+            for (const frame of ['local', 'utm']) {
+              const r = run(id, frame);
+              eq(r.exact.verdict, id === 's1' ? 'CERTIFIED' : 'HOLD', `${id} ${frame} verdict`);
+              eq(r.float.verdict, 'QUOTED', `${id} ${frame} binary64 always quotes`);
+              for (const width of [340, 880]) {
+                const svg = E.renderBlueprintSVG(r, { width });
+                ok(/^<svg\b[^>]*\sviewBox="0 0 [\d.]+ [\d.]+"/.test(svg), `${id} ${frame} ${width} viewBox`);
+                ok(!/NaN|undefined|Infinity/.test(svg), `${id} ${frame} ${width} finite SVG`);
+              }
+            }
+          }
+
+          // Scenario 6: the conflicting printed dimension is always labelled on desktop and mobile.
+          for (const frame of ['local', 'utm']) {
+            for (const width of [340, 880]) {
+              const svg = E.renderBlueprintSVG(run('s6', frame), { width });
+              ok(/<text\b[^>]*>[^<]*35 ft[^<]*<\/text>/.test(svg), `s6 ${frame} ${width} dimension callout label rendered`);
+            }
+          }
+          console.log(`ok: ${n} exact BigInt vs binary64 assertions passed`);
+          EOF
+
+  deploy-pages:
+    name: deploy-pages
+    needs: validate-showcase
+    if: github.event_name == 'workflow_dispatch' || (github.event_name == 'push' && github.ref == 'refs/heads/main')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    concurrency:
+      group: github-pages
+      cancel-in-progress: false
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+
+      - name: Configure Pages
+        uses: actions/configure-pages@983d7736d9b0ae728b81ab479565c72886d7745b # v5
+
+      - name: Upload site artifact
+        uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa # v3
+        with:
+          path: docs
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
