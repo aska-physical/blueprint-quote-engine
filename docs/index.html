@@ -3,14 +3,15 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>blueprint-quote-engine · exact-rational takeoff and quoting</title>
-<meta name="description" content="Exact BigInt rational takeoff geometry, a six-class fail-closed ambiguity audit, an exact Newton–Kantorovich gate and integer-cent quoting, with 290 Pure-Init Lean 4.36.0 theorems across the exact-geometry stack.">
+<title>blueprint-quote-engine · quotes you can check</title>
+<meta name="description" content="Software that checks blueprint measurements exactly and holds a quote for review when a drawing is unclear, instead of pricing a mistake. Plain-English summary with an Engineering view for technical readers.">
 <meta name="color-scheme" content="light">
 <meta name="theme-color" content="#0f223d">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='3' fill='%230f223d'/%3E%3Cpath d='M7 25 V7 H18 V14 H25 V25 Z' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M7 7 L25 25' stroke='%23fff' stroke-opacity='.35' stroke-dasharray='2 2'/%3E%3Ccircle cx='18' cy='14' r='2.2' fill='%235eead4'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
+<noscript><style>.view-tech, .view-plain { display: block !important; }</style></noscript>
 </head>
-<body>
+<body data-view="plain">
 <a class="skip" href="#main">Skip to content</a>
 
 <header class="site-nav">
@@ -20,13 +21,20 @@
       <span class="brand-text">blueprint-quote-engine</span>
     </a>
     <nav class="nav-links" aria-label="Sections">
-      <a href="#overview">Overview</a>
-      <a href="#benchmarks">Benchmarks</a>
-      <a href="#demo">Interactive Demo</a>
-      <a href="#modules">Modules</a>
-      <a href="#proofs">Formal Proofs</a>
-      <a href="#scope">Scope</a>
+      <a class="view-plain" href="#plain-how">How it works</a>
+      <a class="view-plain" href="#plain-proof">Test results</a>
+      <a href="#demo">Demo</a>
+      <a class="view-plain" href="#plain-pilot">Pilot</a>
+      <a class="view-tech" href="#overview">Overview</a>
+      <a class="view-tech" href="#benchmarks">Benchmarks</a>
+      <a class="view-tech" href="#modules">Modules</a>
+      <a class="view-tech" href="#proofs">Formal Proofs</a>
+      <a class="view-tech" href="#scope">Scope</a>
     </nav>
+    <div class="view-toggle" role="group" aria-label="Reading view">
+      <button type="button" data-view-btn="plain" aria-pressed="true">Plain English</button>
+      <button type="button" data-view-btn="engineering" aria-pressed="false">Engineering</button>
+    </div>
     <a class="gh-link" href="https://github.com/aska-physical/blueprint-quote-engine" rel="noopener">
       <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false"><path fill="currentColor" d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg>
       <span>GitHub</span>
@@ -37,8 +45,34 @@
 <main id="main">
 
 <!-- ============================== HERO ============================== -->
-<section class="hero" id="top" aria-labelledby="hero-h">
-  <div class="wrap hero-grid">
+<section class="hero" id="top" aria-label="Introduction">
+  <div class="wrap hero-grid view-plain">
+    <div class="hero-copy">
+      <p class="eyebrow">For construction executives and contractors</p>
+      <h1 id="hero-plain-h">A quote is only as good as the measurements behind it.</h1>
+      <p class="lead"><strong>blueprint-quote-engine</strong> checks the geometry in a drawing exactly, then prices the work. When a drawing is unclear, it holds the quote and shows an engineer exactly where the problem is. A wall loop that does not close, two areas that overlap, a scale that conflicts with a printed dimension: each one stops the number, with the location attached.</p>
+      <div class="hero-actions">
+        <a class="btn btn-primary" href="#demo">Try the demo</a>
+        <a class="btn btn-ghost" href="#plain-proof">See the test results</a>
+      </div>
+    </div>
+    <aside class="title-block" aria-label="Summary">
+      <div class="tb-row tb-head"><span class="tb-k">Sheet</span><span class="tb-v">S-001 · Plain English summary</span></div>
+      <div class="tb-row"><span class="tb-k">Rule</span><span class="tb-v">No silent wrong quotes</span></div>
+      <div class="tb-row"><span class="tb-k">Tested on</span><span class="tb-v">2,000 test drawings</span></div>
+      <div class="tb-row"><span class="tb-k">Next step</span><span class="tb-v">A pilot on live contractor drawings</span></div>
+    </aside>
+  </div>
+  <div class="wrap view-plain">
+    <ul class="kpis" aria-label="Headline results in plain English">
+      <li class="kpi kpi-ok"><span class="kpi-v">0 / 2,000</span><span class="kpi-k">wrong quotes from this engine</span></li>
+      <li class="kpi kpi-fault"><span class="kpi-v">1,248 / 2,000</span><span class="kpi-k">wrong quotes from ordinary floating-point software</span></li>
+      <li class="kpi"><span class="kpi-v">100 %</span><span class="kpi-k">of planted drawing problems caught</span></li>
+      <li class="kpi"><span class="kpi-v">0</span><span class="kpi-k">good drawings held back by mistake</span></li>
+      <li class="kpi"><span class="kpi-v">294</span><span class="kpi-k">machine-checked proofs behind the core rules</span></li>
+    </ul>
+  </div>
+  <div class="wrap hero-grid view-tech">
     <div class="hero-copy">
       <p class="eyebrow">Computational geometry · exact rational arithmetic · construction estimating</p>
       <h1 id="hero-h">Exact takeoff geometry that quotes exactly, or holds for review.</h1>
@@ -57,7 +91,7 @@
       <div class="tb-row"><span class="tb-k">Toolchain</span><span class="tb-v mono">C11 · Python 3.11+ · Lean 4</span></div>
     </aside>
   </div>
-  <div class="wrap">
+  <div class="wrap view-tech">
     <ul class="kpis" aria-label="Headline results">
       <li class="kpi kpi-ok"><span class="kpi-v">0 / 2,000</span><span class="kpi-k">wrong releases, exact engine (0.00 %) · 0 false holds</span></li>
       <li class="kpi kpi-fault"><span class="kpi-v">1,248 / 2,000</span><span class="kpi-k">wrong releases, <code>binary64</code> baseline (62.40 %) · 0 false holds</span></li>
@@ -68,8 +102,61 @@
   </div>
 </section>
 
+<!-- ============================== PLAIN ENGLISH ============================== -->
+<section class="section view-plain" id="plain-how" aria-labelledby="plain-how-h">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="kicker"><span class="kicker-n">01</span>The problem, in plain terms</p>
+      <h2 id="plain-how-h">How it works</h2>
+      <p class="section-lead">Most estimating software stores drawing coordinates the way a pocket calculator stores decimals, with a fixed number of digits. At survey coordinates, that rounding quietly changes areas. Walls that nearly touch can merge or split. The software still prints a price, and the error surfaces later as a change order, a short shipment or a dispute.</p>
+    </header>
+    <div class="grid-3">
+      <article class="card fail-card">
+        <h3><span class="step-n">1</span>Measure exactly</h3>
+        <p>Every coordinate and area is kept as an exact fraction, so nothing is rounded away. A slab measured at survey coordinates gives the same area as the same slab measured at the origin.</p>
+      </article>
+      <article class="card fail-card">
+        <h3><span class="step-n">2</span>Check the drawing</h3>
+        <p>Six kinds of problem stop a quote: a conflicting scale, an unclosed wall loop, overlapping areas, a label that could belong to two rooms, an item with no price, and mixed units or a half-cent tie with no rounding rule. Curved walls and arcs pass a separate geometry check before they are priced.</p>
+      </article>
+      <article class="card fail-card">
+        <h3><span class="step-n">3</span>Quote, or hold</h3>
+        <p>A clean drawing gets a price to the cent. A drawing with a problem gets a hold notice with the exact location and the question an estimator needs answered.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section class="section section-alt view-plain" id="plain-proof" aria-labelledby="plain-proof-h">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="kicker"><span class="kicker-n">02</span>Evidence, stated plainly</p>
+      <h2 id="plain-proof-h">What we tested</h2>
+      <p class="section-lead">We built 2,000 test drawings: 1,000 clean floorplans and 1,000 with a planted problem. Ordinary floating-point software quoted 1,248 of them wrongly. This engine quoted none wrongly, caught every planted problem, and held back no clean drawing.</p>
+    </header>
+    <div class="grid-3">
+      <article class="card metric">
+        <p class="metric-v mono">0 / 2,000</p>
+        <p class="metric-k">Wrong quotes, this engine</p>
+        <p class="metric-d">Every clean drawing priced correctly. Every planted problem held for review.</p>
+      </article>
+      <article class="card metric">
+        <p class="metric-v mono">1,248 / 2,000</p>
+        <p class="metric-k">Wrong quotes, ordinary software</p>
+        <p class="metric-d">248 clean drawings corrupted by rounding at survey coordinates, plus all 1,000 planted problems quoted anyway.</p>
+      </article>
+      <article class="card metric">
+        <p class="metric-v mono">294</p>
+        <p class="metric-k">Machine-checked proofs</p>
+        <p class="metric-d">The core measurement and hold rules are proved in Lean, a proof checker, rather than only tested.</p>
+      </article>
+    </div>
+    <p class="section-lead">The test drawings are synthetic, built to include the hard cases. Live contractor drawings are the next step, and the page says so wherever a number appears. The Engineering view carries the full method, the statistics and the proof ledger.</p>
+  </div>
+</section>
+
 <!-- ============================== OVERVIEW ============================== -->
-<section class="section" id="overview" aria-labelledby="overview-h">
+<section class="section view-tech" id="overview" aria-labelledby="overview-h">
   <div class="wrap">
     <header class="section-head">
       <p class="kicker"><span class="kicker-n">01</span>Failure mode and architecture</p>
@@ -138,7 +225,7 @@
 </section>
 
 <!-- ============================== BENCHMARKS ============================== -->
-<section class="section section-alt" id="benchmarks" aria-labelledby="bench-h">
+<section class="section section-alt view-tech" id="benchmarks" aria-labelledby="bench-h">
   <div class="wrap">
     <header class="section-head">
       <p class="kicker"><span class="kicker-n">02</span>Exact-rational ambiguity and Kantorovich benchmark</p>
@@ -229,12 +316,15 @@
 </section>
 
 <!-- ============================== DEMO ============================== -->
-<section class="section" id="demo" aria-labelledby="demo-h">
+<section class="section" id="demo" aria-label="Interactive demo">
   <div class="wrap">
     <header class="section-head">
-      <p class="kicker"><span class="kicker-n">03</span>Exact BigInt rationals against IEEE-754 binary64, live</p>
-      <h2 id="demo-h">Interactive Demo</h2>
-      <p class="section-lead">This interaction is a synthetic straight-line demo, not a bid or a PDF-to-quote run: every primitive is a straight segment, so Stage 2 runs with zero curved primitives and <var>h</var> = 0, and Stage 3 prices a single-point interval from the exact area. The nonlinear Kantorovich certifier and a nontrivial price interval are exercised in the section 02 benchmark corpus. Each scenario runs in this page through two evaluators on identical vertices: an exact rational engine on native <code>BigInt</code>, and a naive parser that converts every coordinate with <code>Number(num) / Number(den)</code> and evaluates the same Shoelace, <code>orient2d</code> and quote formulas unguarded. Changing the scenario, the coordinate frame or the unit rate recomputes every figure.</p>
+      <p class="kicker view-plain"><span class="kicker-n">03</span>See the checks run</p>
+      <h2 class="view-plain" id="demo-plain-h">Try it: six drawings</h2>
+      <p class="section-lead view-plain">Each scenario runs in this page. One drawing is clean and gets a price. Five have a problem and get held, each for a different reason. Switch the coordinate frame to survey coordinates and watch the ordinary calculation drift while the exact one holds. These are synthetic test drawings, built to show the checks.</p>
+      <p class="kicker view-tech"><span class="kicker-n">03</span>Exact BigInt rationals against IEEE-754 binary64, live</p>
+      <h2 class="view-tech" id="demo-h">Interactive Demo</h2>
+      <p class="section-lead view-tech">This interaction is a synthetic straight-line demo, not a bid or a PDF-to-quote run: every primitive is a straight segment, so Stage 2 runs with zero curved primitives and <var>h</var> = 0, and Stage 3 prices a single-point interval from the exact area. The nonlinear Kantorovich certifier and a nontrivial price interval are exercised in the section 02 benchmark corpus. Each scenario runs in this page through two evaluators on identical vertices: an exact rational engine on native <code>BigInt</code>, and a naive parser that converts every coordinate with <code>Number(num) / Number(den)</code> and evaluates the same Shoelace, <code>orient2d</code> and quote formulas unguarded. Changing the scenario, the coordinate frame or the unit rate recomputes every figure.</p>
     </header>
 
     <div id="demo-app" class="demo">
@@ -302,8 +392,29 @@
   </div>
 </section>
 
+<!-- ============================== PLAIN PILOT ============================== -->
+<section class="section section-alt view-plain" id="plain-pilot" aria-labelledby="plain-pilot-h">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="kicker"><span class="kicker-n">04</span>Honest status</p>
+      <h2 id="plain-pilot-h">Where this stands</h2>
+    </header>
+    <div class="grid-2">
+      <article class="card">
+        <h3>Verified today</h3>
+        <p>The measurement and checking core, tested on synthetic drawings and backed by machine-checked proofs. The demo above runs the same checks in your browser.</p>
+      </article>
+      <article class="card">
+        <h3>Next: a pilot on live drawings</h3>
+        <p>Live contractor PDF and DXF drawings, calibrating the checks against real drafting habits while keeping the rule fixed. A drawing that cannot be read exactly gets held, never guessed.</p>
+      </article>
+    </div>
+    <p class="section-lead">Bring a set of drawings and we will run the checks against them. The code and the full technical record are in the <a href="https://github.com/aska-physical/blueprint-quote-engine" rel="noopener">repository</a>, and the Engineering view at the top of this page carries the details your technical team will want.</p>
+  </div>
+</section>
+
 <!-- ============================== MODULES ============================== -->
-<section class="section section-alt" id="modules" aria-labelledby="modules-h">
+<section class="section section-alt view-tech" id="modules" aria-labelledby="modules-h">
   <div class="wrap">
     <header class="section-head">
       <p class="kicker"><span class="kicker-n">04</span>Purchasing, routing, cutting stock and statics</p>
@@ -370,7 +481,7 @@
 </section>
 
 <!-- ============================== FORMAL PROOFS ============================== -->
-<section class="section" id="proofs" aria-labelledby="proofs-h">
+<section class="section view-tech" id="proofs" aria-labelledby="proofs-h">
   <div class="wrap">
     <header class="section-head">
       <p class="kicker"><span class="kicker-n">05</span>Lean 4.36.0 across the exact-geometry stack</p>
@@ -437,7 +548,7 @@
 </section>
 
 <!-- ============================== SCOPE ============================== -->
-<section class="section section-alt" id="scope" aria-labelledby="scope-h">
+<section class="section section-alt view-tech" id="scope" aria-labelledby="scope-h">
   <div class="wrap">
     <header class="section-head">
       <p class="kicker"><span class="kicker-n">06</span>Verified results and the calibration still ahead</p>
@@ -476,7 +587,8 @@
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <p><a href="https://github.com/aska-physical/blueprint-quote-engine" rel="noopener">aska-physical/blueprint-quote-engine</a></p>
-    <p class="muted">Static page with no external requests. Demo arithmetic runs locally in this page; results in sections 02, 04 and 05 are from the repository's seeded synthetic benchmarks and Lean builds.</p>
+    <p class="muted view-plain">Results on this page come from synthetic test drawings. Live contractor drawings are the pilot phase. Switch to Engineering at the top for the full technical record.</p>
+    <p class="muted view-tech">Static page with no external requests. Demo arithmetic runs locally in this page; results in sections 02, 04 and 05 are from the repository's seeded synthetic benchmarks and Lean builds.</p>
   </div>
 </footer>
 

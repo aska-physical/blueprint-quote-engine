@@ -535,3 +535,18 @@ tbody th { font-weight: 600; color: var(--navy); }
   .tb-row { grid-template-columns: 84px minmax(0, 1fr); }
   .sub-head { margin-top: 36px; }
 }
+
+/* ---------- reading view: Plain English default, Engineering toggle ---------- */
+body[data-view="plain"] .view-tech { display: none !important; }
+body[data-view="engineering"] .view-plain { display: none !important; }
+.view-toggle { display: inline-flex; flex: none; border: 1px solid var(--line-strong); border-radius: 999px; padding: 3px; background: var(--card); }
+.view-toggle button { border: 0; background: transparent; color: var(--muted); font: inherit; font-size: 0.86rem; font-weight: 600; padding: 6px 14px; border-radius: 999px; cursor: pointer; white-space: nowrap; }
+.view-toggle button:hover { color: var(--navy); }
+.view-toggle button[aria-pressed="true"] { background: var(--navy); color: #fff; }
+.view-toggle button:focus-visible { outline: 2px solid var(--cobalt); outline-offset: 2px; }
+.step-n { font-size: 0.72rem; color: var(--teal); border: 1px solid currentColor; border-radius: 3px; padding: 1px 6px; font-weight: 700; }
+@media (max-width: 760px) {
+  .view-toggle { order: 2; margin-left: auto; }
+  .view-toggle button { padding: 5px 10px; font-size: 0.8rem; }
+  .gh-link { margin-left: 0; }
+}

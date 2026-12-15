@@ -47,7 +47,10 @@ jobs:
           for (const s of ['max |x·y| = 180',
                            'synthetic straight-line demo, not a bid or a PDF-to-quote run',
                            'synthetic fixture blueprints / s',
-                           '1,248 wrong releases and 0 false holds']) {
+                           '1,248 wrong releases and 0 false holds',
+                           '<body data-view="plain">',
+                           'Plain English', 'Engineering',
+                           'A quote is only as good as the measurements behind it']) {
             if (!html.includes(s)) throw new Error('missing review label: ' + s);
           }
           if (/max \|x·y\| = 288|products reach 288/.test(html)) {
@@ -91,6 +94,10 @@ jobs:
           const classes = (r) => [...new Set(r.exact.hazards.map((h) => h.cls || h))].sort().join(',');
 
           // Exact rational core.
+          eq(E.resolveView(null, null), 'plain', 'plain English is the default view');
+          eq(E.resolveView('engineering', 'plain'), 'engineering', 'view link wins over stored choice');
+          eq(E.resolveView(null, 'engineering'), 'engineering', 'stored engineering choice honoured');
+          eq(E.resolveView('bogus', 'bogus'), 'plain', 'unknown view falls back to plain');
           eq(E.parseRateCents('185.00'), 18500n, 'rate parsing is string-exact');
           eq(E.parseRateCents('185.005'), null, 'sub-cent rate rejected');
           eq(q(E.qAdd(E.Q(1n, 10n), E.Q(2n, 10n))), '3/10', '1/10 + 2/10 is exactly 3/10');
