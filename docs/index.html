@@ -5,9 +5,11 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>blueprint-quote-engine · quotes you can check</title>
 <meta name="description" content="Software that checks blueprint measurements exactly and holds a quote for review when a drawing is unclear, instead of pricing a mistake. Plain-English summary with an Engineering view for technical readers.">
-<meta name="color-scheme" content="light">
-<meta name="theme-color" content="#0f223d">
-<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='3' fill='%230f223d'/%3E%3Cpath d='M7 25 V7 H18 V14 H25 V25 Z' fill='none' stroke='%23fff' stroke-width='1.8' stroke-linejoin='round'/%3E%3Cpath d='M7 7 L25 25' stroke='%23fff' stroke-opacity='.35' stroke-dasharray='2 2'/%3E%3Ccircle cx='18' cy='14' r='2.2' fill='%235eead4'/%3E%3C/svg%3E">
+<meta name="color-scheme" content="dark">
+<meta name="theme-color" content="#07090d">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='3' fill='%23ffc21a'/%3E%3Cpath d='M7 25 V7 H18 V14 H25 V25 Z' fill='none' stroke='%230a0c10' stroke-width='2.2'/%3E%3Cpath d='M7 7 L25 25' stroke='%230a0c10' stroke-opacity='.45' stroke-dasharray='2 2'/%3E%3Ccircle cx='18' cy='14' r='2.4' fill='%230a0c10'/%3E%3C/svg%3E">
+<link rel="preload" href="fonts/chakra-petch-latin-700-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/barlow-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="stylesheet" href="styles.css">
 <noscript><style>
 /* No script: show both views. Selectors match the stylesheet's hiding rules in specificity, and this block comes later, so it wins. */
@@ -53,8 +55,9 @@ body[data-view] .view-toggle { display: none !important; }
 
 <!-- ============================== HERO ============================== -->
 <section class="hero" id="top" aria-label="Introduction">
-  <div class="wrap hero-grid view-plain">
-    <div class="hero-copy">
+  <div class="hero-bg" aria-hidden="true"></div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy view-plain">
       <p class="eyebrow">For construction executives and contractors</p>
       <h1 id="hero-plain-h">A quote is only as good as the measurements behind it.</h1>
       <p class="lead"><strong>blueprint-quote-engine</strong> checks the geometry in a drawing exactly, then prices the work. When a drawing is unclear, it holds the quote and shows an engineer exactly where the problem is. A wall loop that does not close, two areas that overlap, a scale that conflicts with a printed dimension: each one stops the number, with the location attached.</p>
@@ -63,24 +66,7 @@ body[data-view] .view-toggle { display: none !important; }
         <a class="btn btn-ghost" href="#plain-proof">See the test results</a>
       </div>
     </div>
-    <aside class="title-block" aria-label="Summary">
-      <div class="tb-row tb-head"><span class="tb-k">Sheet</span><span class="tb-v">S-001 · Plain English summary</span></div>
-      <div class="tb-row"><span class="tb-k">Rule</span><span class="tb-v">No silent wrong quotes</span></div>
-      <div class="tb-row"><span class="tb-k">Tested on</span><span class="tb-v">2,000 test drawings</span></div>
-      <div class="tb-row"><span class="tb-k">Next step</span><span class="tb-v">A pilot on live contractor drawings</span></div>
-    </aside>
-  </div>
-  <div class="wrap view-plain">
-    <ul class="kpis" aria-label="Headline results in plain English">
-      <li class="kpi kpi-ok"><span class="kpi-v">0 / 2,000</span><span class="kpi-k">wrong quotes from this engine</span></li>
-      <li class="kpi kpi-fault"><span class="kpi-v">1,248 / 2,000</span><span class="kpi-k">wrong quotes from the unguarded baseline in this test</span></li>
-      <li class="kpi"><span class="kpi-v">100 %</span><span class="kpi-k">of planted drawing problems caught</span></li>
-      <li class="kpi"><span class="kpi-v">0</span><span class="kpi-k">good drawings held back by mistake</span></li>
-      <li class="kpi"><span class="kpi-v">294</span><span class="kpi-k">machine-checked proofs behind the core rules</span></li>
-    </ul>
-  </div>
-  <div class="wrap hero-grid view-tech">
-    <div class="hero-copy">
+    <div class="hero-copy view-tech">
       <p class="eyebrow">Computational geometry · exact rational arithmetic · construction estimating</p>
       <h1 id="hero-h">Exact takeoff geometry that quotes exactly, or holds for review.</h1>
       <p class="lead">Vector takeoff parsers that evaluate Shoelace areas and orientation predicates in IEEE-754 <code>binary64</code> drop low-order bits at survey offsets, flip predicate signs on near-collinear walls, and still print a dollar figure. <strong>blueprint-quote-engine</strong> evaluates the same geometry in exact rationals, audits six ambiguity classes, certifies curved primitives with an exact Newton–Kantorovich gate, and releases either an integer-cent quote or an ambiguity certificate with exact coordinates. The results on this page come from seeded synthetic corpora. Live contractor PDF/DXF calibration is the partner pilot phase in section 06.</p>
@@ -89,24 +75,52 @@ body[data-view] .view-toggle { display: none !important; }
         <a class="btn btn-ghost" href="https://github.com/aska-physical/blueprint-quote-engine" rel="noopener">Repository</a>
       </div>
     </div>
-    <aside class="title-block" aria-label="Sheet title block">
-      <div class="tb-row tb-head"><span class="tb-k">Sheet</span><span class="tb-v">S-001 · Engineering showcase</span></div>
-      <div class="tb-row"><span class="tb-k">Rule</span><span class="tb-v">Zero silent wrong quotes</span></div>
-      <div class="tb-row"><span class="tb-k">Arithmetic</span><span class="tb-v mono">ℚ · BigInt · Fraction · __int128</span></div>
-      <div class="tb-row"><span class="tb-k">Benchmark</span><span class="tb-v mono">N = 2,000 · seed = 20261214</span></div>
-      <div class="tb-row"><span class="tb-k">Proofs</span><span class="tb-v mono">Lean 4.36.0 · leanchecker --fresh RC=0</span></div>
-      <div class="tb-row"><span class="tb-k">Toolchain</span><span class="tb-v mono">C11 · Python 3.11+ · Lean 4</span></div>
-    </aside>
+    <div class="hero-side">
+      <figure class="hud" aria-labelledby="hud-cap">
+        <div class="hud-bar" aria-hidden="true"><span><b>View 01</b> · iso · S-1 L-slab</span><span class="leds"><i></i><i></i><i></i></span></div>
+        <div class="hud-view"><svg class="iso" viewBox="52 20 446 356" aria-hidden="true" focusable="false"><defs><radialGradient id="iso-fade" cx="50%" cy="55%" r="55%"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="iso-mask" maskUnits="userSpaceOnUse" x="52" y="20" width="446" height="356"><rect x="52" y="20" width="446" height="356" fill="url(#iso-fade)"/></mask></defs><g class="iso-ground" mask="url(#iso-mask)"><line class="iso-gl" x1="262" y1="76" x2="-56.7" y2="260"/><line class="iso-gl" x1="281.9" y1="87.5" x2="-36.8" y2="271.5"/><line class="iso-gl" x1="301.8" y1="99" x2="-16.9" y2="283"/><line class="iso-gl" x1="321.8" y1="110.5" x2="3.1" y2="294.5"/><line class="iso-gl iso-gl-major" x1="341.7" y1="122" x2="23" y2="306"/><line class="iso-gl" x1="361.6" y1="133.5" x2="42.9" y2="317.5"/><line class="iso-gl" x1="381.5" y1="145" x2="62.8" y2="329"/><line class="iso-gl" x1="401.4" y1="156.5" x2="82.7" y2="340.5"/><line class="iso-gl" x1="421.3" y1="168" x2="102.7" y2="352"/><line class="iso-gl iso-gl-major" x1="441.3" y1="179.5" x2="122.6" y2="363.5"/><line class="iso-gl" x1="461.2" y1="191" x2="142.5" y2="375"/><line class="iso-gl" x1="481.1" y1="202.5" x2="162.4" y2="386.5"/><line class="iso-gl" x1="501" y1="214" x2="182.3" y2="398"/><line class="iso-gl" x1="520.9" y1="225.5" x2="202.2" y2="409.5"/><line class="iso-gl iso-gl-major" x1="540.9" y1="237" x2="222.2" y2="421"/><line class="iso-gl" x1="560.8" y1="248.5" x2="242.1" y2="432.5"/><line class="iso-gl" x1="580.7" y1="260" x2="262" y2="444"/><line class="iso-gl" x1="600.6" y1="271.5" x2="281.9" y2="455.5"/><line class="iso-gl" x1="262" y1="76" x2="600.6" y2="271.5"/><line class="iso-gl" x1="242.1" y1="87.5" x2="580.7" y2="283"/><line class="iso-gl" x1="222.2" y1="99" x2="560.8" y2="294.5"/><line class="iso-gl" x1="202.2" y1="110.5" x2="540.9" y2="306"/><line class="iso-gl iso-gl-major" x1="182.3" y1="122" x2="520.9" y2="317.5"/><line class="iso-gl" x1="162.4" y1="133.5" x2="501" y2="329"/><line class="iso-gl" x1="142.5" y1="145" x2="481.1" y2="340.5"/><line class="iso-gl" x1="122.6" y1="156.5" x2="461.2" y2="352"/><line class="iso-gl" x1="102.7" y1="168" x2="441.3" y2="363.5"/><line class="iso-gl iso-gl-major" x1="82.7" y1="179.5" x2="421.3" y2="375"/><line class="iso-gl" x1="62.8" y1="191" x2="401.4" y2="386.5"/><line class="iso-gl" x1="42.9" y1="202.5" x2="381.5" y2="398"/><line class="iso-gl" x1="23" y1="214" x2="361.6" y2="409.5"/><line class="iso-gl" x1="3.1" y1="225.5" x2="341.7" y2="421"/><line class="iso-gl iso-gl-major" x1="-16.9" y1="237" x2="321.8" y2="432.5"/><line class="iso-gl" x1="-36.8" y1="248.5" x2="301.8" y2="444"/><line class="iso-gl" x1="-56.7" y1="260" x2="281.9" y2="455.5"/></g><polygon class="iso-foot" points="262,168 441.3,271.5 341.7,329 272,288.8 212.2,323.2 102.7,260"/><g class="iso-cols"><line class="iso-col" x1="262" y1="168" x2="262" y2="43.8"/><line class="iso-col" x1="212.2" y1="196.8" x2="212.2" y2="72.5"/><line class="iso-col" x1="162.4" y1="225.5" x2="162.4" y2="101.3"/><line class="iso-col" x1="102.7" y1="260" x2="102.7" y2="135.8"/><line class="iso-col" x1="321.8" y1="202.5" x2="321.8" y2="78.3"/><line class="iso-col" x1="272" y1="231.2" x2="272" y2="107"/><line class="iso-col" x1="222.2" y1="260" x2="222.2" y2="135.8"/><line class="iso-col" x1="162.4" y1="294.5" x2="162.4" y2="170.3"/><line class="iso-col" x1="371.6" y1="231.2" x2="371.6" y2="107"/><line class="iso-col" x1="321.8" y1="260" x2="321.8" y2="135.8"/><line class="iso-col" x1="272" y1="288.8" x2="272" y2="164.6"/><line class="iso-col" x1="212.2" y1="323.2" x2="212.2" y2="199.1"/><line class="iso-col" x1="441.3" y1="271.5" x2="441.3" y2="147.3"/><line class="iso-col" x1="391.5" y1="300.2" x2="391.5" y2="176.1"/><line class="iso-col" x1="341.7" y1="329" x2="341.7" y2="204.8"/></g><polygon class="iso-plate iso-plate-base" points="262,168 441.3,271.5 341.7,329 272,288.8 212.2,323.2 102.7,260"/><g><line class="iso-beam" x1="321.8" y1="202.5" x2="162.4" y2="294.5"/><line class="iso-beam" x1="371.6" y1="231.2" x2="212.2" y2="323.2"/><line class="iso-beam" x1="212.2" y1="196.8" x2="391.5" y2="300.2"/><line class="iso-beam" x1="162.4" y1="225.5" x2="341.7" y2="329"/></g><polygon class="iso-plate" points="262,126.6 441.3,230.1 341.7,287.6 272,247.3 212.2,281.9 102.7,218.6"/><g><line class="iso-beam" x1="321.8" y1="161.1" x2="162.4" y2="253.1"/><line class="iso-beam" x1="371.6" y1="189.8" x2="212.2" y2="281.9"/><line class="iso-beam" x1="212.2" y1="155.3" x2="391.5" y2="258.9"/><line class="iso-beam" x1="162.4" y1="184.1" x2="341.7" y2="287.6"/></g><polygon class="iso-plate" points="262,85.2 441.3,188.7 341.7,246.2 272,205.9 212.2,240.4 102.7,177.2"/><g><line class="iso-beam" x1="321.8" y1="119.7" x2="162.4" y2="211.7"/><line class="iso-beam" x1="371.6" y1="148.4" x2="212.2" y2="240.4"/><line class="iso-beam" x1="212.2" y1="114" x2="391.5" y2="217.4"/><line class="iso-beam" x1="162.4" y1="142.7" x2="341.7" y2="246.2"/></g><polygon class="iso-plate iso-plate-roof" points="262,43.8 441.3,147.3 341.7,204.8 272,164.6 212.2,199.1 102.7,135.8"/><g><line class="iso-beam" x1="321.8" y1="78.3" x2="162.4" y2="170.3"/><line class="iso-beam" x1="371.6" y1="107" x2="212.2" y2="199.1"/><line class="iso-beam" x1="212.2" y1="72.5" x2="391.5" y2="176.1"/><line class="iso-beam" x1="162.4" y1="101.3" x2="341.7" y2="204.8"/></g><g class="iso-edges"><line class="iso-edge" x1="262" y1="168" x2="262" y2="43.8"/><line class="iso-edge" x1="441.3" y1="271.5" x2="441.3" y2="147.3"/><line class="iso-edge" x1="341.7" y1="329" x2="341.7" y2="204.8"/><line class="iso-edge" x1="272" y1="288.8" x2="272" y2="164.6"/><line class="iso-edge" x1="212.2" y1="323.2" x2="212.2" y2="199.1"/><line class="iso-edge" x1="102.7" y1="260" x2="102.7" y2="135.8"/></g><g class="iso-scan"><polygon class="iso-scan-plane" points="262,168 441.3,271.5 341.7,329 272,288.8 212.2,323.2 102.7,260"/></g><g class="iso-dims"><line class="iso-ext" x1="269.5" y1="163.7" x2="299.3" y2="146.4"/><line class="iso-ext" x1="448.7" y1="267.2" x2="478.6" y2="249.9"/><line class="iso-dim" x1="291.9" y1="150.8" x2="471.1" y2="254.2"/><circle class="iso-dim-dot" cx="291.9" cy="150.8" r="2"/><circle class="iso-dim-dot" cx="471.1" cy="254.2" r="2"/><text class="iso-dim-t" x="385" y="196.4" text-anchor="middle" transform="rotate(30 385 196.4)">18.000 m</text><line class="iso-ext" x1="254.5" y1="163.7" x2="224.7" y2="146.4"/><line class="iso-ext" x1="95.2" y1="255.7" x2="65.3" y2="238.4"/><line class="iso-dim" x1="232.1" y1="150.8" x2="72.8" y2="242.8"/><circle class="iso-dim-dot" cx="232.1" cy="150.8" r="2"/><circle class="iso-dim-dot" cx="72.8" cy="242.8" r="2"/><text class="iso-dim-t" x="148.9" y="190.7" text-anchor="middle" transform="rotate(-30 148.9 190.7)">16.000 m</text><line class="iso-ext" x1="448.7" y1="275.8" x2="478.6" y2="293.1"/><line class="iso-ext" x1="349.1" y1="333.3" x2="379" y2="350.6"/><line class="iso-dim" x1="471.1" y1="288.8" x2="371.6" y2="346.2"/><circle class="iso-dim-dot" cx="471.1" cy="288.8" r="2"/><circle class="iso-dim-dot" cx="371.6" cy="346.2" r="2"/><text class="iso-dim-t" x="417.8" y="311.4" text-anchor="middle" transform="rotate(-30 417.8 311.4)">10.000 m</text></g><g class="iso-reticle" transform="translate(262 168)"><circle r="9"/><circle r="3" class="iso-ret-core"/><path d="M-16 0 H-11 M11 0 H16 M0 -16 V-11 M0 11 V16"/></g><text class="iso-tag" x="275" y="157">v0</text><path class="iso-leader" d="M262 260 L302 356 H474"/><circle class="iso-leader-dot" cx="262" cy="260" r="3.2"/><text class="iso-callout" x="308" y="349">246.00 m² EXACT</text></svg></div>
+        <div class="hud-read">
+          <div class="hud-frame"><span class="hud-k">Frame</span><span class="hud-v">UTM survey (500,000,000, 400,000,000)</span></div>
+          <div class="hud-ok"><span class="hud-k">Exact</span><span class="hud-v">246.00 m²</span><span class="hud-s">✓ Certified</span></div>
+          <div class="hud-bad"><span class="hud-k">Rounded · binary64</span><span class="hud-v">288.00 m²</span><span class="hud-s">✗ +17.07 % off</span></div>
+        </div>
+        <figcaption id="hud-cap" class="hud-cap">Scenario 1 from the demo below: the same L-shaped slab at survey coordinates, measured two ways. The storeys are illustration; the figures are for the slab.</figcaption>
+      </figure>
+      <aside class="title-block view-plain" aria-label="Summary">
+        <div class="tb-row tb-head"><span class="tb-k">Sheet</span><span class="tb-v">S-001 · Plain English summary</span></div>
+        <div class="tb-row"><span class="tb-k">Rule</span><span class="tb-v">No silent wrong quotes</span></div>
+        <div class="tb-row"><span class="tb-k">Tested on</span><span class="tb-v">2,000 test drawings</span></div>
+        <div class="tb-row"><span class="tb-k">Next step</span><span class="tb-v">A pilot on live contractor drawings</span></div>
+      </aside>
+      <aside class="title-block view-tech" aria-label="Sheet title block">
+        <div class="tb-row tb-head"><span class="tb-k">Sheet</span><span class="tb-v">S-001 · Engineering showcase</span></div>
+        <div class="tb-row"><span class="tb-k">Rule</span><span class="tb-v">Zero silent wrong quotes</span></div>
+        <div class="tb-row"><span class="tb-k">Arithmetic</span><span class="tb-v mono">ℚ · BigInt · Fraction · __int128</span></div>
+        <div class="tb-row"><span class="tb-k">Benchmark</span><span class="tb-v mono">N = 2,000 · seed = 20261214</span></div>
+        <div class="tb-row"><span class="tb-k">Proofs</span><span class="tb-v mono">Lean 4.36.0 · leanchecker --fresh RC=0</span></div>
+        <div class="tb-row"><span class="tb-k">Toolchain</span><span class="tb-v mono">C11 · Python 3.11+ · Lean 4</span></div>
+      </aside>
+    </div>
+  </div>
+  <div class="wrap view-plain">
+    <ul class="kpis" aria-label="Headline results in plain English">
+      <li class="kpi kpi-ok"><span class="kpi-v">0 / 2,000</span><span class="gauge gauge-ok" style="--v:0;" aria-hidden="true"></span><span class="kpi-k">wrong quotes from this engine</span></li>
+      <li class="kpi kpi-fault"><span class="kpi-v">1,248 / 2,000</span><span class="gauge gauge-fault" style="--v:62.4;" aria-hidden="true"></span><span class="kpi-k">wrong quotes from the unguarded baseline in this test</span></li>
+      <li class="kpi kpi-ok"><span class="kpi-v">100 %</span><span class="gauge gauge-ok" style="--v:100;" aria-hidden="true"></span><span class="kpi-k">of planted drawing problems caught</span></li>
+      <li class="kpi kpi-ok"><span class="kpi-v">0</span><span class="gauge gauge-ok" style="--v:0;" aria-hidden="true"></span><span class="kpi-k">good drawings held back by mistake</span></li>
+      <li class="kpi kpi-info"><span class="kpi-v">294</span><span class="gauge gauge-info" style="--v:100;" aria-hidden="true"></span><span class="kpi-k">machine-checked proofs behind the core rules</span></li>
+    </ul>
   </div>
   <div class="wrap view-tech">
     <ul class="kpis" aria-label="Headline results">
-      <li class="kpi kpi-ok"><span class="kpi-v">0 / 2,000</span><span class="kpi-k">wrong releases, exact engine (0.00 %) · 0 false holds</span></li>
-      <li class="kpi kpi-fault"><span class="kpi-v">1,248 / 2,000</span><span class="kpi-k">wrong releases, <code>binary64</code> baseline (62.40 %) · 0 false holds</span></li>
-      <li class="kpi"><span class="kpi-v">100.00 %</span><span class="kpi-k">precision and recall over 1,000 planted hazards</span></li>
-      <li class="kpi"><span class="kpi-v">251,318.94</span><span class="kpi-k">synthetic fixture blueprints / s, checked C11 <code>__int128</code> (N = 20,000)</span></li>
-      <li class="kpi"><span class="kpi-v">290 + 4</span><span class="kpi-k">Lean 4.36.0 theorems; zero <code>sorry</code>, zero custom <code>axiom</code></span></li>
+      <li class="kpi kpi-ok"><span class="kpi-v">0 / 2,000</span><span class="gauge gauge-ok" style="--v:0;" aria-hidden="true"></span><span class="kpi-k">wrong releases, exact engine (0.00 %) · 0 false holds</span></li>
+      <li class="kpi kpi-fault"><span class="kpi-v">1,248 / 2,000</span><span class="gauge gauge-fault" style="--v:62.4;" aria-hidden="true"></span><span class="kpi-k">wrong releases, <code>binary64</code> baseline (62.40 %) · 0 false holds</span></li>
+      <li class="kpi kpi-ok"><span class="kpi-v">100.00 %</span><span class="gauge gauge-ok" style="--v:100;" aria-hidden="true"></span><span class="kpi-k">precision and recall over 1,000 planted hazards</span></li>
+      <li class="kpi kpi-warn"><span class="kpi-v">251,318.94</span><span class="kpi-k">synthetic fixture blueprints / s, checked C11 <code>__int128</code> (N = 20,000)</span></li>
+      <li class="kpi kpi-info"><span class="kpi-v">290 + 4</span><span class="gauge gauge-info" style="--v:100;" aria-hidden="true"></span><span class="kpi-k">Lean 4.36.0 theorems; zero <code>sorry</code>, zero custom <code>axiom</code></span></li>
     </ul>
   </div>
+  <div class="tape-zone" aria-hidden="true"><div class="tape"><div class="tape-track view-plain"><span>No silent wrong quotes</span><span>0 / 2,000 wrong quotes from this engine</span><span>1,248 / 2,000 from the unguarded baseline</span><span>100 % of planted problems caught</span><span>0 good drawings held back</span><span>294 machine-checked proofs</span><span>Synthetic test drawings · live pilot next</span><span>No silent wrong quotes</span><span>0 / 2,000 wrong quotes from this engine</span><span>1,248 / 2,000 from the unguarded baseline</span><span>100 % of planted problems caught</span><span>0 good drawings held back</span><span>294 machine-checked proofs</span><span>Synthetic test drawings · live pilot next</span></div><div class="tape-track view-tech"><span>Zero silent wrong quotes</span><span>ℚ · BigInt · Fraction · __int128</span><span>0 / 2,000 wrong releases</span><span>binary64 baseline: 1,248 / 2,000</span><span>Lean 4.36.0 · 290 + 4 theorems</span><span>496 / 496 Python ↔ C11 parity</span><span>Seeded synthetic corpora · partner pilot next</span><span>Zero silent wrong quotes</span><span>ℚ · BigInt · Fraction · __int128</span><span>0 / 2,000 wrong releases</span><span>binary64 baseline: 1,248 / 2,000</span><span>Lean 4.36.0 · 290 + 4 theorems</span><span>496 / 496 Python ↔ C11 parity</span><span>Seeded synthetic corpora · partner pilot next</span></div></div></div>
 </section>
 
 <!-- ============================== PLAIN ENGLISH ============================== -->
@@ -117,16 +131,19 @@ body[data-view] .view-toggle { display: none !important; }
       <h2 id="plain-how-h">How it works</h2>
       <p class="section-lead">Most estimating software stores drawing coordinates the way a pocket calculator stores decimals, with a fixed number of digits. At survey coordinates, that rounding quietly changes areas. Walls that nearly touch can merge or split. The software still prints a price, and the error surfaces later as a change order, a short shipment or a dispute.</p>
     </header>
-    <div class="grid-3">
+    <div class="grid-3 steps">
       <article class="card fail-card">
+        <div class="step-ico"><svg viewBox="0 0 52 52" aria-hidden="true" focusable="false"><rect class="ico-a" x="6" y="22" width="40" height="22"/><path class="ico-a" d="M6 44 L46 22" stroke-dasharray="2 3"/><path class="ico-b" d="M6 12 H46 M6 7 V17 M46 7 V17 M16 12 V9 M26 12 V8 M36 12 V9"/><circle class="ico-f" cx="6" cy="22" r="2.4"/><circle class="ico-f" cx="46" cy="44" r="2.4"/></svg><span class="step-big" aria-hidden="true">01</span></div>
         <h3><span class="step-n">1</span>Measure exactly</h3>
         <p>Every coordinate and area is kept as an exact fraction, so nothing is rounded away. A slab measured at survey coordinates gives the same area as the same slab measured at the origin.</p>
       </article>
       <article class="card fail-card">
+        <div class="step-ico"><svg viewBox="0 0 52 52" aria-hidden="true" focusable="false"><path class="ico-a" d="M36 12 H8 V42 H44 V20"/><circle class="ico-b" cx="40" cy="16" r="8"/><path class="ico-b" d="M40 2 V7 M40 25 V30 M26 16 H31 M49 16 H54"/><circle cx="40" cy="16" r="2.2" fill="#ff4b3e"/></svg><span class="step-big" aria-hidden="true">02</span></div>
         <h3><span class="step-n">2</span>Check the drawing</h3>
         <p>Six kinds of problem stop a quote: a conflicting scale, an unclosed wall loop, overlapping areas, a label that could belong to two rooms, an item with no price, and mixed units or a half-cent tie with no rounding rule. Curved walls and arcs pass a separate geometry check before they are priced.</p>
       </article>
       <article class="card fail-card">
+        <div class="step-ico"><svg viewBox="0 0 52 52" aria-hidden="true" focusable="false"><path class="ico-a" d="M2 26 H12 M12 26 L18 14 H22 M12 26 L18 38 H22"/><rect class="ico-g" x="22" y="6" width="16" height="16"/><path class="ico-g" d="M26 14 l3 3 l6 -6"/><path class="ico-r" d="M27 30 H33 L37 34 V40 L33 44 H27 L23 40 V34 Z"/><path class="ico-r" d="M28.5 34 V40 M31.5 34 V40"/></svg><span class="step-big" aria-hidden="true">03</span></div>
         <h3><span class="step-n">3</span>Quote, or hold</h3>
         <p>A clean drawing gets a price to the cent. A drawing with a problem gets a hold notice with the exact location and the question an estimator needs answered.</p>
       </article>
@@ -141,18 +158,36 @@ body[data-view] .view-toggle { display: none !important; }
       <h2 id="plain-proof-h">What we tested</h2>
       <p class="section-lead">We built 2,000 test drawings: 1,000 clean floorplans and 1,000 with a planted problem. The unguarded baseline in this test, one deliberately incomplete comparator, released all 1,000 drawings it should have held and mispriced 248 clean ones, 1,248 wrong quotes in all. This engine released nothing wrongly, caught every planted problem, and held back no clean drawing.</p>
     </header>
+    <div class="card duel" role="group" aria-labelledby="duel-h">
+      <h3 id="duel-h" class="sr-only">Wrong quotes out of 2,000 test drawings</h3>
+      <div class="duel-row">
+        <div class="duel-k">This engine<small>exact measurement + six checks</small></div>
+        <div class="duel-bar" role="img" aria-label="0 wrong quotes out of 2,000"><i class="seg-zero"></i></div>
+        <div class="duel-v ok">0 / 2,000</div>
+      </div>
+      <div class="duel-row">
+        <div class="duel-k">Unguarded baseline<small>calculator-style rounding, no checks</small></div>
+        <div class="duel-bar" role="img" aria-label="1,248 wrong quotes out of 2,000: 248 clean drawings mispriced and 1,000 problem drawings released"><i class="seg-warn" style="width:12.4%"></i><i class="seg-fault" style="width:50%"></i></div>
+        <div class="duel-v fault">1,248 / 2,000</div>
+      </div>
+      <div class="duel-scale" aria-hidden="true"><div><span>0</span><span>500</span><span>1,000</span><span>1,500</span><span>2,000</span></div></div>
+      <ul class="legend legend-static">
+        <li><span class="sw sw-bar-warn" aria-hidden="true"></span>248 clean drawings mispriced</li>
+        <li><span class="sw sw-bar-fault" aria-hidden="true"></span>1,000 problem drawings released instead of held</li>
+      </ul>
+    </div>
     <div class="grid-3">
-      <article class="card metric">
+      <article class="card metric metric-ok metric-big">
         <p class="metric-v mono">0 / 2,000</p>
         <p class="metric-k">Wrong quotes, this engine</p>
         <p class="metric-d">Every clean drawing priced correctly. Every planted problem held for review.</p>
       </article>
-      <article class="card metric">
+      <article class="card metric metric-fault metric-big">
         <p class="metric-v mono">1,248 / 2,000</p>
         <p class="metric-k">Wrong quotes, unguarded baseline</p>
         <p class="metric-d">0 incorrect releases in 2,000 synthetic tests. The unguarded baseline released 1,000 cases it should have held and mispriced 248 clean cases. It is one deliberately incomplete comparator, not a claim about production estimators.</p>
       </article>
-      <article class="card metric">
+      <article class="card metric metric-big">
         <p class="metric-v mono">294</p>
         <p class="metric-k">Machine-checked proofs</p>
         <p class="metric-d">The core measurement and hold rules are proved in Lean, a proof checker, rather than only tested.</p>
@@ -407,16 +442,21 @@ body[data-view] .view-toggle { display: none !important; }
       <h2 id="plain-pilot-h">Where this stands</h2>
     </header>
     <div class="grid-2">
-      <article class="card">
+      <article class="card status-card is-ok">
+        <span class="status-tag status-ok">Verified</span>
         <h3>Verified today</h3>
         <p>The measurement and checking core, tested on synthetic drawings and backed by machine-checked proofs. The demo above runs the same checks in your browser.</p>
       </article>
-      <article class="card">
+      <article class="card status-card is-next">
+        <span class="status-tag status-next">Next phase</span>
         <h3>Next: a pilot on live drawings</h3>
         <p>Live contractor PDF and DXF drawings, calibrating the checks against real drafting habits while keeping the rule fixed. A drawing that cannot be read exactly gets held, never guessed.</p>
       </article>
     </div>
+    <div class="cta">
     <p class="section-lead">Bring a set of drawings and we will run the checks against them. The code and the full technical record are in the <a href="https://github.com/aska-physical/blueprint-quote-engine" rel="noopener">repository</a>, and the Engineering view at the top of this page carries the details your technical team will want.</p>
+    <a class="btn btn-primary" href="https://github.com/aska-physical/blueprint-quote-engine" rel="noopener">Open the repository</a>
+    </div>
   </div>
 </section>
 
@@ -593,6 +633,7 @@ body[data-view] .view-toggle { display: none !important; }
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
+    <p class="footer-mark" aria-hidden="true">No silent wrong quotes.</p>
     <p><a href="https://github.com/aska-physical/blueprint-quote-engine" rel="noopener">aska-physical/blueprint-quote-engine</a></p>
     <p class="muted view-plain">Results on this page come from synthetic test drawings. Live contractor drawings are the pilot phase. Switch to Engineering at the top for the full technical record.</p>
     <p class="muted view-tech">Static page with no external requests. Demo arithmetic runs locally in this page; results in sections 02, 04 and 05 are from the repository's seeded synthetic benchmarks and Lean builds.</p>
