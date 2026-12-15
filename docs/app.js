@@ -1304,6 +1304,31 @@
     }));
   }
 
+  // Panels power on as they scroll into view. Purely presentational: nothing
+  // is hidden unless this runs, and reduced-motion readers skip it entirely.
+  function mountReveal(doc, win) {
+    if (!win.IntersectionObserver) return;
+    if (win.matchMedia && win.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    const els = Array.from(doc.querySelectorAll('.section-head, .card, .kpi, .cta'));
+    const io = new win.IntersectionObserver((entries) => {
+      entries.forEach((e) => {
+        if (!e.isIntersecting) return;
+        e.target.classList.add('in');
+        io.unobserve(e.target);
+      });
+    }, { rootMargin: '0px 0px -6% 0px', threshold: 0.06 });
+    els.forEach((el) => {
+      const peers = el.parentElement ? Array.from(el.parentElement.children).filter((c) => c.classList.contains('card') || c.classList.contains('kpi')) : [];
+      const i = peers.indexOf(el);
+      if (i > 0) {
+        el.style.transitionDelay = Math.min(i, 5) * 70 + 'ms';
+        el.addEventListener('transitionend', () => { el.style.transitionDelay = ''; }, { once: true });
+      }
+      el.classList.add('rv');
+      io.observe(el);
+    });
+  }
+
   function mount(doc, win) {
     const root = doc.getElementById('demo-app');
     if (!root) return;
@@ -1413,7 +1438,7 @@
   }
   if (typeof window !== 'undefined' && typeof document !== 'undefined') {
     window.BlueprintShowcase = api;
-    const boot = () => { mountViewToggle(document, window); mount(document, window); };
+    const boot = () => { mountViewToggle(document, window); mount(document, window); mountReveal(document, window); };
     if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', boot);
     else boot();
   }
