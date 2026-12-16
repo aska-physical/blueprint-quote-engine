@@ -32,9 +32,9 @@ body[data-view] .view-toggle { display: none !important; }
     <nav class="nav-links" aria-label="Sections">
       <a class="view-plain" href="#plain-how">How it works</a>
       <a class="view-plain" href="#plain-proof">Test results</a>
-      <a href="#demo">Demo</a>
-      <a class="view-plain" href="#house">Walls and railing</a>
       <a class="view-plain" href="#plain-sources">Sources</a>
+      <a href="#demo">Demo</a>
+      <a href="#house">Walls and railing</a>
       <a class="view-plain" href="#plain-pilot">Next steps</a>
       <a class="view-tech" href="#overview">Overview</a>
       <a class="view-tech" href="#benchmarks">Benchmarks</a>
@@ -71,7 +71,7 @@ body[data-view] .view-toggle { display: none !important; }
     <div class="hero-copy view-tech">
       <p class="eyebrow">Computational geometry · exact rational arithmetic · construction estimating</p>
       <h1 id="hero-h">Exact takeoff geometry that quotes exactly, or holds for review.</h1>
-      <p class="lead">Ordinary estimating software rounds drawing coordinates and can print a wrong price without warning. This engine measures in exact fractions and either prices to the cent or holds the quote with the exact location of the problem. Vector takeoff parsers that evaluate Shoelace areas and orientation predicates in IEEE-754 <code>binary64</code> drop low-order bits at survey offsets, flip predicate signs on near-collinear walls, and still print a dollar figure. <strong>blueprint-quote-engine</strong> evaluates the same geometry in exact rationals, audits six ambiguity classes, certifies curved primitives with an exact Newton–Kantorovich gate, and releases either an integer-cent quote or an ambiguity certificate with exact coordinates. The results on this page come from seeded synthetic corpora. Live contractor PDF/DXF calibration is the partner pilot phase in section 06.</p>
+      <p class="lead">Ordinary estimating software rounds drawing coordinates and can print a wrong price without warning. This engine measures in exact fractions and either prices to the cent or holds the quote with the exact location of the problem. Vector takeoff parsers that evaluate Shoelace areas and orientation predicates in IEEE-754 <code>binary64</code> drop low-order bits at survey offsets, flip predicate signs on near-collinear walls, and still print a dollar figure. <strong>blueprint-quote-engine</strong> evaluates the same geometry in exact rationals, audits six ambiguity classes, certifies curved primitives with an exact Newton–Kantorovich gate, and releases either an integer-cent quote or an ambiguity certificate with exact coordinates. The results on this page come from seeded synthetic corpora. Live contractor PDF/DXF calibration is the partner pilot phase in section 07.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#demo">Run the six scenarios</a>
         <a class="btn btn-ghost" href="https://github.com/aska-physical/blueprint-quote-engine" rel="noopener">Repository</a>
@@ -142,7 +142,7 @@ body[data-view] .view-toggle { display: none !important; }
       <article class="card fail-card">
         <div class="step-ico"><svg viewBox="0 0 52 52" aria-hidden="true" focusable="false"><path class="ico-a" d="M36 12 H8 V42 H44 V20"/><circle class="ico-b" cx="40" cy="16" r="8"/><path class="ico-b" d="M40 2 V7 M40 25 V30 M26 16 H31 M49 16 H54"/><circle cx="40" cy="16" r="2.2" fill="#ff4b3e"/></svg><span class="step-big" aria-hidden="true">02</span></div>
         <h3><span class="step-n">2</span>Check the drawing</h3>
-        <p>Six checks run before any price. Does the scale bar agree with the printed sizes? Does every outline close? Does any outline cross itself or overlap another? Does each label belong to one area? Is every item on the price list? Do the units match? Curved walls get one more check.</p>
+        <p>Six drawing checks run before any price. Does the scale bar agree with the printed sizes? Does every outline close? Does any outline cross itself or overlap another? Does each label belong to one area? Is every item on the price list? Do the units match? Curved walls get a seventh check.</p>
       </article>
       <article class="card fail-card">
         <div class="step-ico"><svg viewBox="0 0 52 52" aria-hidden="true" focusable="false"><path class="ico-a" d="M2 26 H12 M12 26 L18 14 H22 M12 26 L18 38 H22"/><rect class="ico-g" x="22" y="6" width="16" height="16"/><path class="ico-g" d="M26 14 l3 3 l6 -6"/><path class="ico-r" d="M27 30 H33 L37 34 V40 L33 44 H27 L23 40 V34 Z"/><path class="ico-r" d="M28.5 34 V40 M31.5 34 V40"/></svg><span class="step-big" aria-hidden="true">03</span></div>
@@ -194,7 +194,7 @@ body[data-view] .view-toggle { display: none !important; }
       <article class="card metric metric-big">
         <p class="metric-v mono">294</p>
         <p class="metric-k">Maths proofs checked by computer</p>
-        <p class="metric-d">The core measuring and holding rules are checked by computer, step by step. A test covers the cases we tried. A proof covers every case. The Engineering view lists the proof files.</p>
+        <p class="metric-d">The core measuring and holding rules are checked by computer, step by step. A test covers the cases we tried. A proof covers every case. The Engineering view lists them one by one.</p>
       </article>
     </div>
 
@@ -215,7 +215,7 @@ body[data-view] .view-toggle { display: none !important; }
         </div>
         <div class="src-item">
           <dt>The 294 proofs</dt>
-          <dd>48 in this project and 246 in three related projects. The Engineering view lists every file.</dd>
+          <dd>48 in this project and 246 in three related projects. The Engineering view lists them one by one.</dd>
         </div>
         <div class="src-item">
           <dt>What the tests do not cover yet</dt>
@@ -272,6 +272,7 @@ body[data-view] .view-toggle { display: none !important; }
         <h4>Six-class fail-closed ambiguity detector and exact Newton–Kantorovich certifier</h4>
         <p>Independent, zero-shared-code Python <code>Fraction</code> and checked C11 <code>__int128</code> engines certify linear takeoffs, circular arc fillets, quadratic Bézier walls and 2D rigid scale-fit registrations, backed by <strong>44</strong> Pure-<code>Init</code> Lean 4.36.0 soundness theorems.</p>
         <ul class="paths"><li>engine/ambiguity_kantorovich/</li></ul>
+        <p>Benchmark rerun: <code>bash engine/ambiguity_kantorovich/check.sh --with-bench</code>, run from the repository root. That folder is part of separate work still under review, so the command applies once that work is in. Until then, check out the fixed commit <code>e650a2338eb9bc4021124f58788b159f901e94ab</code> and run it there. The <a href="https://github.com/aska-physical/blueprint-quote-engine/blob/e650a2338eb9bc4021124f58788b159f901e94ab/engine/ambiguity_kantorovich/results/benchmark_summary.json" rel="noopener">results file</a> at that commit is the one the plain view links to. Seed <code>20261214</code>, <span class="mono">N = 2,000</span>.</p>
       </li>
       <li class="card layer">
         <p class="layer-n mono">L3</p>
@@ -392,7 +393,7 @@ body[data-view] .view-toggle { display: none !important; }
     <header class="section-head">
       <p class="kicker view-plain"><span class="kicker-n">03</span>See it work</p>
       <h2 class="view-plain" id="demo-plain-h">Try it: six drawings</h2>
-      <p class="section-lead view-plain">Pick a drawing. Drawing 1 is clean and gets a price you can send. Each of the other five has a problem, so the customer quote is held, but you still see a provisional price and the question that has to be answered first. Type your own price per m² and your own markups, and every figure updates, including the wall and railing examples below the demo. The drawings are made-up examples with straight walls, not a real job.</p>
+      <p class="section-lead view-plain">Pick a drawing. Drawing 1 is clean and gets a price you can send. Each of the other five has a problem, so the customer quote is held, but you still see a provisional price and the question that has to be answered first. Type your own price per m² for drawings 1 to 5. Change your markups and every figure updates, including the wall and railing examples below the demo. The drawings are made-up examples with straight walls, not a real job.</p>
       <p class="kicker view-tech"><span class="kicker-n">03</span>Exact BigInt rationals against IEEE-754 binary64, live</p>
       <h2 class="view-tech" id="demo-h">Interactive Demo</h2>
       <p class="section-lead view-tech">This interaction is a synthetic straight-line demo, not a bid or a PDF-to-quote run: every primitive is a straight segment, so Stage 2 runs with zero curved primitives and <var>h</var> = 0, and Stage 3 prices a single-point interval from the exact area. The nonlinear Kantorovich certifier and a nontrivial price interval are exercised in the section 02 benchmark corpus. Each scenario runs in this page through two evaluators on identical vertices: an exact rational engine on native <code>BigInt</code>, and a naive parser that converts every coordinate with <code>Number(num) / Number(den)</code> and evaluates the same Shoelace, <code>orient2d</code> and quote formulas unguarded. Changing the scenario, the coordinate frame, the unit rate or any contractor markup recomputes every figure. The contractor calculation prints the exact quote line by line; on a hold it prints a provisional total for each reading of the drawing and the customer quote stays withheld.</p>
@@ -438,7 +439,7 @@ body[data-view] .view-toggle { display: none !important; }
             <ul id="demo-legend" class="legend"></ul>
           </figure>
           <div class="card trace-card">
-            <h3 class="view-plain">The six checks</h3>
+            <h3 class="view-plain">The six drawing checks</h3>
             <div id="demo-checks" class="view-plain"><p class="muted">The checks appear once the engine has run.</p></div>
             <h3 class="view-tech">Pipeline trace</h3>
             <div id="demo-trace" class="view-tech"><p class="muted">The trace appears once the exact engine has run.</p></div>
@@ -464,7 +465,7 @@ body[data-view] .view-toggle { display: none !important; }
           </section>
           <section class="card panel panel-customer" aria-labelledby="pq-h">
             <h3 id="pq-h">Customer quote</h3>
-            <p class="panel-lead">What the customer sees: the final price, without your markups.</p>
+            <p class="panel-lead">What the customer sees: one final price. Your markups are inside it, not itemised.</p>
             <div id="customer-body"></div>
           </section>
         </div>
@@ -494,14 +495,14 @@ body[data-view] .view-toggle { display: none !important; }
     <header class="section-head">
       <p class="kicker"><span class="kicker-n">04</span>More of the house</p>
       <h2 id="house-h">Walls and railing, priced the same way</h2>
-      <p class="section-lead">A floor area is only one line of a house quote. These two examples show the next steps: a wall with door and window openings taken out, and a railing run with its posts counted by rule. Both use the same build-up as the demo above, quantity times rate, then waste, overhead, profit, tax and mobilisation. Change your markups in the demo and these totals update too. The rates here are examples, not a price list.</p>
+      <p class="section-lead">A floor area is only one line of a house quote. These two examples show the next steps: a wall with door and window openings taken out, and a railing run with its posts counted by rule. Both use the same build-up as the demo above, quantity times rate, then waste, overhead, profit, tax and mobilisation. Change your markups in the demo and these totals update too. The rates here are examples, not a price list. Each example stands alone, so each carries its own mobilisation. On one combined job, mobilisation is charged once. Percentages use the exact running subtotal. Shown lines are rounded to the cent and add up to the total.</p>
     </header>
     <div class="grid-2">
       <article class="card panel panel-contractor" aria-labelledby="house-walls-h">
         <h3 id="house-walls-h">Wall with openings <small>contractor calculation</small></h3>
         <p class="panel-lead">One straight wall, 12 m long and 3 m high, with one door and two windows. Openings come out before pricing, so the customer is not charged for wall that is not there.</p>
         <div id="house-walls-body">
-          <table class="buildup"><caption class="sr-only">Wall quantity and price build-up</caption><tbody>
+          <div class="bu-wrap"><table class="buildup"><caption class="sr-only">Wall quantity and price build-up</caption><tbody>
             <tr><th scope="row">Wall before openings<span class="bu-sub">12 m × 3 m</span></th><td>36.00 m²</td></tr>
             <tr><th scope="row">Less one door<span class="bu-sub">1.0 m × 2.1 m</span></th><td>−2.10 m²</td></tr>
             <tr><th scope="row">Less two windows<span class="bu-sub">2 × (1.5 m × 1.2 m)</span></th><td>−3.60 m²</td></tr>
@@ -514,7 +515,7 @@ body[data-view] .view-toggle { display: none !important; }
             <tr><th scope="row">+ Tax 7%</th><td>+$224.89<span class="bu-sub">running total $3,437.57</span></td></tr>
             <tr><th scope="row">+ Mobilisation<span class="bu-sub">flat fee to bring crew and equipment to site</span></th><td>+$250.00</td></tr>
             <tr class="bu-total"><th scope="row">Total</th><td>$3,687.57</td></tr>
-          </tbody></table>
+          </tbody></table></div>
           <p class="panel-note">Customer sees one line: wall finish, 30.30 m², <strong class="mono">$3,687.57</strong> including tax. Your markups stay in your calculation.</p>
         </div>
       </article>
@@ -522,13 +523,13 @@ body[data-view] .view-toggle { display: none !important; }
         <h3 id="house-railing-h">Railing run <small>contractor calculation</small></h3>
         <p class="panel-lead">One straight porch railing run, 14 ft long, with a drop of 4 ft to the ground. Posts are counted by rule, not guessed, because one missing post is a safety problem and a failed inspection.</p>
         <div id="house-railing-body">
-          <table class="buildup"><caption class="sr-only">Railing post count and price build-up</caption><tbody>
+          <div class="bu-wrap"><table class="buildup"><caption class="sr-only">Railing post count and price build-up</caption><tbody>
             <tr><th scope="row">Run length</th><td>14 ft 0 in</td></tr>
             <tr><th scope="row">Posts<span class="bu-sub">one at each end, plus posts between so no gap is over 6 ft</span></th><td>4 posts</td></tr>
-            <tr><th scope="row">Spaces between posts<span class="bu-sub">14 ft ÷ 3 spaces</span></th><td>3 spaces of 4 ft 8 in</td></tr>
-            <tr><th scope="row">Railing height<span class="bu-sub">drop of 4 ft, so 36 in railing on 37 in posts</span></th><td>36 in</td></tr>
+            <tr><th scope="row">Spaces between posts<span class="bu-sub">14 ft ÷ 3 spaces, nearest half inch</span></th><td>3 spaces of 4 ft 8 in</td></tr>
+            <tr><th scope="row">Heights<span class="bu-sub">drop of 4 ft, up to 6 ft band</span></th><td>36 in railing / 37 in posts</td></tr>
             <tr><th scope="row">Quantity to price</th><td>14.00 ft</td></tr>
-            <tr><th scope="row">Unit rate<span class="bu-sub">example railing rate, before markups and tax</span></th><td>$180.00 per ft</td></tr>
+            <tr><th scope="row">Unit rate<span class="bu-sub">example railing rate including posts, before markups and tax</span></th><td>$180.00 per ft</td></tr>
             <tr class="bu-base"><th scope="row">Base amount<span class="bu-sub">quantity × rate: 14 × $180.00</span></th><td>$2,520.00</td></tr>
             <tr><th scope="row">+ Waste allowance 5%</th><td>+$126.00<span class="bu-sub">running total $2,646.00</span></td></tr>
             <tr><th scope="row">+ Overhead 10%</th><td>+$264.60<span class="bu-sub">running total $2,910.60</span></td></tr>
@@ -536,23 +537,26 @@ body[data-view] .view-toggle { display: none !important; }
             <tr><th scope="row">+ Tax 7%</th><td>+$220.04<span class="bu-sub">running total $3,363.49</span></td></tr>
             <tr><th scope="row">+ Mobilisation<span class="bu-sub">flat fee to bring crew and equipment to site</span></th><td>+$250.00</td></tr>
             <tr class="bu-total"><th scope="row">Total</th><td>$3,613.49</td></tr>
-          </tbody></table>
+          </tbody></table></div>
           <p class="panel-note">Customer sees one line: porch railing, 14 ft with 4 posts, <strong class="mono">$3,613.49</strong> including tax. Anchors are not in this price. The installer supplies them.</p>
         </div>
       </article>
     </div>
-    <div class="card house-rules">
-      <h3>The railing rules used here</h3>
+    <p id="house-status" class="sr-only" aria-live="polite"></p>
+    <section class="card house-rules" aria-labelledby="house-rules-h">
+      <h3 id="house-rules-h">The railing rules</h3>
+      <p class="panel-note">This example is one straight run, so it uses the straight-run rules and spaces the posts evenly. Stairs, corners and extra posts shown on a drawing come next. The full rule set is:</p>
       <ul>
+        <li>Railing is required where the drop is over 24 in.</li>
         <li>A post at the start and at the end of every run, and a post at the top and at the bottom of stairs.</li>
         <li>No gap between posts over 6 ft. Even 1 in over 6 ft means another post.</li>
         <li>Drop up to 6 ft: 36 in railing, 37 in posts. Drop over 6 ft: 42 in railing, 43 in posts.</li>
-        <li>Measurements between posts are rounded to the nearest half inch. Nothing else is rounded.</li>
+        <li>Measurements between posts are rounded to the nearest half inch. No other railing measurement is rounded. Money is shown to the cent.</li>
         <li>Anchors are not in the quotation. The installer buys them.</li>
         <li>If the drawing shows an extra post, the drawing wins. If the drawing is unclear, the quote is held and the question is stated, the same as in the demo above.</li>
       </ul>
       <p class="panel-note">Walls and railing are the first two trades after floor area. Ceilings, roof, counted items such as doors and windows, then materials and services come next, each checked against real drawings and a finished quote before it is trusted.</p>
-    </div>
+    </section>
   </div>
 </section>
 
@@ -560,8 +564,9 @@ body[data-view] .view-toggle { display: none !important; }
 <section class="section section-alt view-plain" id="plain-pilot" aria-labelledby="plain-pilot-h">
   <div class="wrap">
     <header class="section-head">
-      <p class="kicker"><span class="kicker-n">04</span>Status</p>
+      <p class="kicker"><span class="kicker-n">05</span>Status</p>
       <h2 id="plain-pilot-h">Where this stands</h2>
+      <p class="section-lead">The next step is a trial on real contractor drawings, before any price from this tool is trusted on a live job.</p>
     </header>
     <div class="grid-2">
       <article class="card status-card is-ok">
@@ -586,7 +591,7 @@ body[data-view] .view-toggle { display: none !important; }
 <section class="section section-alt view-tech" id="modules" aria-labelledby="modules-h">
   <div class="wrap">
     <header class="section-head">
-      <p class="kicker"><span class="kicker-n">04</span>Purchasing, routing, cutting stock and statics</p>
+      <p class="kicker"><span class="kicker-n">05</span>Purchasing, routing, cutting stock and statics</p>
       <h2 id="modules-h">Modules</h2>
       <p class="section-lead">The same exact arithmetic also prices fence and guard runs, pipe routes, cutting lists and truss forces. Exact subsystems in <code>blueprint_engine/</code> and <code>native/</code>: <strong>99 / 99</strong> tests passing across 3 isolated Python modes and <strong>29 / 29</strong> C11 ASan/UBSan tests; full build, benchmarks and sanitiser run in <strong>36.81 s</strong> at <strong>471.2 MiB</strong> peak RSS.</p>
     </header>
@@ -653,7 +658,7 @@ body[data-view] .view-toggle { display: none !important; }
 <section class="section view-tech" id="proofs" aria-labelledby="proofs-h">
   <div class="wrap">
     <header class="section-head">
-      <p class="kicker"><span class="kicker-n">05</span>Lean 4.36.0 across the exact-geometry stack</p>
+      <p class="kicker"><span class="kicker-n">06</span>Lean 4.36.0 across the exact-geometry stack</p>
       <h2 id="proofs-h">Formal Proofs</h2>
       <p class="section-lead">The rules that decide whether a price goes out are proved in Lean, a program that checks maths proofs step by step. <strong>290</strong> Pure-<code>Init</code> Lean 4.36.0 theorems (44 + 35 + 107 + 104) plus <strong>4</strong> compiled exact-integer gate theorems in <code>formal/Check.lean</code>. Every module checks with <code>leanchecker --fresh</code> RC=0, zero <code>sorry</code>, zero custom <code>axiom</code>, zero <code>native_decide</code>.</p>
     </header>
@@ -720,7 +725,7 @@ body[data-view] .view-toggle { display: none !important; }
 <section class="section section-alt view-tech" id="scope" aria-labelledby="scope-h">
   <div class="wrap">
     <header class="section-head">
-      <p class="kicker"><span class="kicker-n">06</span>Verified results and the calibration still ahead</p>
+      <p class="kicker"><span class="kicker-n">07</span>Verified results and the calibration still ahead</p>
       <h2 id="scope-h">Scope</h2>
       <p class="section-lead">Results below come from deterministic code, seeded synthetic corpora and machine-checked proofs. Live contractor drawings are the next calibration step; the fail-closed quarantine invariant is fixed before that phase begins, not tuned during it.</p>
     </header>
@@ -756,14 +761,12 @@ body[data-view] .view-toggle { display: none !important; }
 <footer class="site-footer">
   <div class="wrap footer-inner">
     <p class="footer-mark" aria-hidden="true">Never send a price it cannot check.</p>
-    <p><a href="https://github.com/aska-physical/blueprint-quote-engine" rel="noopener">aska-physical/blueprint-quote-engine</a></p>
+    <p><a href="https://github.com/aska-physical/blueprint-quote-engine" rel="noopener">blueprint-quote-engine on GitHub</a></p>
     <p class="muted view-plain">The test results on this page come from made-up test drawings. Real contractor drawings are the next step. Switch to Engineering at the top for the full technical record.</p>
-    <p class="muted view-tech">Static page with no external requests. Demo arithmetic runs locally in this page; results in sections 02, 04 and 05 are from the repository's seeded synthetic benchmarks and Lean builds.</p>
+    <p class="muted view-tech">Static page with no external requests. Demo arithmetic runs locally in this page; results in sections 02, 05 and 06 are from the repository's seeded synthetic benchmarks and Lean builds.</p>
   </div>
 </footer>
 
 <script src="app.js"></script>
 </body>
 </html>
-
-
