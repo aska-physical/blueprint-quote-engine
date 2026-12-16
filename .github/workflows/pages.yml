@@ -55,7 +55,10 @@ jobs:
                            'Unchecked ordinary calculation (wrong example)', 'IEEE-754 binary64',
                            'Contractor calculation', 'Customer quote', 'id="mk-waste"', 'id="mk-overhead"',
                            'id="mk-profit"', 'id="mk-tax"', 'id="mk-mobilisationCents"',
-                           'before markups and tax', '2,000 / 2,000', 'Where these numbers come from']) {
+                           'before markups and tax', '2,000 / 2,000', 'Where these numbers come from',
+                           'Walls and railing, priced the same way', '$3,687.57', '$3,613.49',
+                           'Anchors are not in this price',
+                           'bash engine/ambiguity_kantorovich/check.sh --with-bench']) {
             if (!html.includes(s)) throw new Error('missing review label: ' + s);
           }
           const js = fs.readFileSync('docs/app.js', 'utf8');
@@ -124,9 +127,9 @@ jobs:
           const s1 = run('s1', 'utm');
           eq(s1.exact.verdict, 'CERTIFIED', 's1 verdict');
           eq(q(s1.exact.areaM2), '246/1', 's1 exact area');
-          eq(s1.exact.quote.totalCents, 6099302n, 's1 exact quote cents');
+          eq(s1.exact.quote.totalCents, 6427642n, 's1 exact quote cents at the page default $195.00');
           eq(s1.float.qty, 288, 's1 binary64 area at survey offsets');
-          eq(s1.float.quote.total, 71363.78, 's1 binary64 quote');
+          eq(s1.float.quote.total, 75207.76, 's1 binary64 quote at the page default $195.00');
           near(s1.drift.pct, 17.0731707, 1e-6, 's1 drift %');
           eq(run('s1', 'local').float.qty, 246, 's1 binary64 area near origin');
           eq(E.runScenario('s1', { frame: 'utm', rateCents: 20000n }).exact.quote.totalCents, 6591813n, 's1 re-priced at $200.00');
@@ -246,6 +249,43 @@ jobs:
           eq(q(E.qMul(s6r[0].qty, E.SQFT_M2)), '80/1', 's6 scale-bar reading converts back to 80 m²');
           eq(s6r[0].buildUp.rateCents, 1725n, 's6 uses the $17.25/ft² rate');
 
+          // Whole-house phase 1: walls and railing examples, post rules and repricing.
+          const wNet = E.wallNetAreaM2(E.HOUSE_EXAMPLES.walls);
+          eq(q(wNet), '303/10', 'wall net area 30.30 m² after openings');
+          const wBuild = E.priceBuildUp(wNet, E.HOUSE_EXAMPLES.walls.rateCents, null);
+          eq(wBuild.baseCents, 257550n, 'wall base 30.30 × $85.00');
+          eq(wBuild.totalCents, 368757n, 'wall total $3,687.57 at default markups');
+          reconciles(wBuild, 'wall default');
+          const rBuild = E.priceBuildUp(E.HOUSE_EXAMPLES.railing.runFt, E.HOUSE_EXAMPLES.railing.rateCents, null);
+          eq(rBuild.baseCents, 252000n, 'railing base 14 × $180.00');
+          eq(rBuild.totalCents, 361349n, 'railing total $3,613.49 at default markups');
+          reconciles(rBuild, 'railing default');
+          const postsAt = (num, den) => E.railingPosts(E.Q(num, den)).posts;
+          eq(postsAt(6n, 1n), 2n, '6 ft run: end posts only');
+          eq(postsAt(73n, 12n), 3n, '6 ft 1 in run: one post between');
+          eq(postsAt(12n, 1n), 3n, '12 ft run: two 6 ft spaces');
+          eq(postsAt(145n, 12n), 4n, '12 ft 1 in run: three spaces');
+          eq(postsAt(14n, 1n), 4n, '14 ft run: 4 posts, 3 spaces');
+          eq(q(E.railingPosts(E.Q(14n)).spacingIn), '56/1', '14 ft spacing is 4 ft 8 in');
+          eq(E.railingHeights(E.Q(6n)).railingIn, 36, 'drop up to 6 ft: 36 in railing');
+          eq(E.railingHeights(E.Q(6n)).postIn, 37, 'drop up to 6 ft: 37 in posts');
+          eq(E.railingHeights(E.Q(73n, 12n)).railingIn, 42, 'drop over 6 ft: 42 in railing');
+          eq(E.railingHeights(E.Q(73n, 12n)).postIn, 43, 'drop over 6 ft: 43 in posts');
+          const wEdited = E.priceBuildUp(wNet, E.HOUSE_EXAMPLES.walls.rateCents, edited);
+          const rEdited = E.priceBuildUp(E.HOUSE_EXAMPLES.railing.runFt, E.HOUSE_EXAMPLES.railing.rateCents, edited);
+          reconciles(wEdited, 'wall edited');
+          reconciles(rEdited, 'railing edited');
+          ok(wEdited.totalCents !== wBuild.totalCents, 'wall example follows edited markups');
+          ok(rEdited.totalCents !== rBuild.totalCents, 'railing example follows edited markups');
+          const fs2 = require('fs');
+          const html2 = fs2.readFileSync('docs/index.html', 'utf8');
+          ok(html2.includes(E.fmtCents(wBuild.totalCents)), 'static wall total matches the script total');
+          ok(html2.includes(E.fmtCents(rBuild.totalCents)), 'static railing total matches the script total');
+          ok(E.renderHouseWalls(null).includes(E.fmtCents(wBuild.totalCents)), 'rendered wall total matches');
+          ok(E.renderHouseRailing(null).includes(E.fmtCents(rBuild.totalCents)), 'rendered railing total matches');
+          assert.throws(() => E.railingPosts(E.Q(0n)), RangeError); n += 1;
+          assert.throws(() => E.railingHeights(E.Q(-1n)), RangeError); n += 1;
+
           console.log(`ok: ${n} exact BigInt vs binary64 assertions passed`);
           EOF
 
@@ -279,3 +319,4 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+
