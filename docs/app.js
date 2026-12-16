@@ -1637,7 +1637,7 @@
       Object.freeze({ label: 'Internal doors, supplied', detail: '6 doors from the floor plan example: hall, bedrooms, bathroom', count: 6n, rateCents: 45000n, rateWord: 'each' }),
       Object.freeze({ label: 'Windows, supplied', detail: '8 windows from the elevations example, all one size', count: 8n, rateCents: 65000n, rateWord: 'each' }),
       Object.freeze({ label: 'Stair flight, supplied', detail: '1 straight flight from the stair section example', count: 1n, rateCents: 280000n, rateWord: 'per flight' }),
-      Object.freeze({ label: 'Light fittings, supplied', detail: '4 fittings from the electrical sheet example; wiring points are in services', count: 4n, rateCents: 18000n, rateWord: 'each' }),
+      Object.freeze({ label: 'Light fittings, supplied', detail: '4 feature fittings from the electrical sheet example; the other 8 light points take plain fittings that are not priced here, and all wiring is in the electrical panel', count: 4n, rateCents: 18000n, rateWord: 'each' }),
     ]),
     materials: Object.freeze([
       Object.freeze({ label: 'Concrete', detail: 'slab 12 m × 10 m × 0.15 m thick = 18.00 m³', qty: Q(18n), qtyText: '18.00 m³', rateCents: 22000n, rateWord: 'per m³' }),
@@ -1647,9 +1647,40 @@
       Object.freeze({ label: 'Roofing bundles', detail: 'sloped roof 130 m²; one bundle covers 3 m²; 130 ÷ 3 = 43.33 bundles, rounded up', qty: Q(44n), qtyText: '44 bundles', rateCents: 4500n, rateWord: 'per bundle' }),
       Object.freeze({ label: 'Paint', detail: '300 m² of wall and ceiling, 2 coats = 600 m² to cover; 1 litre covers 10 m²; 600 ÷ 10 = 60 litres', qty: Q(60n), qtyText: '60 litres', rateCents: 1800n, rateWord: 'per litre' }),
     ]),
-    services: Object.freeze([
-      Object.freeze({ label: 'Plumbing points', detail: '8 points from the plumbing sheet example: kitchen sink, dishwasher, 2 toilets, 2 basins, shower, bath', count: 8n, rateCents: 65000n, rateWord: 'per point' }),
-      Object.freeze({ label: 'Electrical points', detail: '40 points from the electrical sheet example: sockets, switches and light points; fittings supplied above', count: 40n, rateCents: 14500n, rateWord: 'per point' }),
+    // Services in detail, at Shahid's request: the old 40 electrical points
+    // and 8 plumbing points are now counted out line by line, so Shahid and
+    // Ahraz can check the counts room by room. Cable and pipe are priced on
+    // their own lines, not hidden inside the point rates, so each dollar is
+    // counted once. Lengths come from stated example layout assumptions.
+    electrical: Object.freeze([
+      Object.freeze({ label: 'Light points', detail: '12 lights counted by room: kitchen 3, living 3, dining 1, bedrooms 2, bathroom 1, hall 1, porch 1', count: 12n, rateCents: 9500n, rateWord: 'per point' }),
+      Object.freeze({ label: 'Switches', detail: '10 switches counted by room: kitchen 2, living 2, dining 1, bedrooms 2, bathroom 1, hall 1, porch 1; switch plates included', count: 10n, rateCents: 6500n, rateWord: 'per switch' }),
+      Object.freeze({ label: 'Sockets', detail: '18 sockets counted by room: kitchen 6, living 6, dining 2, bedrooms 4; socket plates included', count: 18n, rateCents: 8500n, rateWord: 'per socket' }),
+      Object.freeze({ label: 'Lighting cable', detail: 'lights and switches are 12 + 10 = 22 points; example layout allows an average run of 6 m per point: 22 × 6 m = 132 m', qty: Q(132n), qtyText: '132 m', rateCents: 400n, rateWord: 'per metre' }),
+      Object.freeze({ label: 'Socket cable', detail: '18 sockets; example layout allows an average run of 8 m per socket: 18 × 8 m = 144 m; total cable in this panel 132 + 144 = 276 m', qty: Q(144n), qtyText: '144 m', rateCents: 500n, rateWord: 'per metre' }),
+      Object.freeze({ label: 'Consumer board', detail: '1 board at the hall cupboard in the example layout, supplied and installed', count: 1n, rateCents: 65000n, rateWord: 'each' }),
+      Object.freeze({ label: 'Breakers', detail: '8 breakers in the board: 2 lighting, 3 socket, 1 kitchen, 1 bathroom, 1 spare', count: 8n, rateCents: 3500n, rateWord: 'each' }),
+    ]),
+    plumbing: Object.freeze([
+      Object.freeze({ label: 'Kitchen sink with tap', detail: '1 sink and 1 tap in the kitchen, supplied and installed', count: 1n, rateCents: 45000n, rateWord: 'each' }),
+      Object.freeze({ label: 'Dishwasher connection', detail: '1 connection point in the kitchen; the dishwasher itself is not in this price', count: 1n, rateCents: 25000n, rateWord: 'each' }),
+      Object.freeze({ label: 'Toilets', detail: '2 toilets: 1 bathroom, 1 separate toilet room, supplied and installed', count: 2n, rateCents: 55000n, rateWord: 'each' }),
+      Object.freeze({ label: 'Basins with taps', detail: '2 basins and 2 taps: 1 bathroom, 1 separate toilet room', count: 2n, rateCents: 40000n, rateWord: 'each' }),
+      Object.freeze({ label: 'Shower with mixer tap', detail: '1 shower and 1 mixer tap in the bathroom; screen and tray included', count: 1n, rateCents: 70000n, rateWord: 'each' }),
+      Object.freeze({ label: 'Bath with tap', detail: '1 bath and 1 tap in the bathroom, supplied and installed', count: 1n, rateCents: 80000n, rateWord: 'each' }),
+      Object.freeze({ label: 'Cold supply pipe', detail: 'example layout runs: kitchen 10 m, bathroom 12 m, toilet room 6 m, laundry point 8 m; 10 + 12 + 6 + 8 = 36 m', qty: Q(36n), qtyText: '36 m', rateCents: 1800n, rateWord: 'per metre' }),
+      Object.freeze({ label: 'Hot supply pipe', detail: 'example layout runs: kitchen 8 m, bathroom 12 m, toilet room 4 m, laundry point 4 m; 8 + 12 + 4 + 4 = 28 m; total supply pipe 36 + 28 = 64 m', qty: Q(28n), qtyText: '28 m', rateCents: 1800n, rateWord: 'per metre' }),
+      Object.freeze({ label: 'Valves and fittings', detail: '16 in the example layout: 8 fixture valves, 4 branch tees, 4 elbows and joiners', count: 16n, rateCents: 2500n, rateWord: 'each' }),
+    ]),
+    drainage: Object.freeze([
+      Object.freeze({ label: 'Waste pipe from fixtures', detail: 'example layout runs: kitchen sink and dishwasher 6 m, basins 6 m, shower 4 m, bath 4 m, laundry point 4 m; 6 + 6 + 4 + 4 + 4 = 24 m', qty: Q(24n), qtyText: '24 m', rateCents: 2200n, rateWord: 'per metre' }),
+      Object.freeze({ label: 'Soil pipe from toilets', detail: '2 toilets, example layout allows 4 m each to the stack: 2 × 4 m = 8 m', qty: Q(8n), qtyText: '8 m', rateCents: 3500n, rateWord: 'per metre' }),
+      Object.freeze({ label: 'Soil stack', detail: '1 vertical stack, 6 m in the example layout, from the bathroom down to the main drain', qty: Q(6n), qtyText: '6 m', rateCents: 4500n, rateWord: 'per metre' }),
+      Object.freeze({ label: 'Vent pipe', detail: '1 vent, 6 m in the example layout, from the stack up through the roof', qty: Q(6n), qtyText: '6 m', rateCents: 2800n, rateWord: 'per metre' }),
+      Object.freeze({ label: 'Main drain to outside point', detail: '12 m in the example layout, laid at a fall of 1 in 60, so it drops 12 ÷ 60 = 0.20 m over the run; trench digging and backfill are not in this price', qty: Q(12n), qtyText: '12 m', rateCents: 5500n, rateWord: 'per metre' }),
+      Object.freeze({ label: 'Inspection and cleanout points', detail: '3 points: at the stack base, at the main drain bend, and at the outside point', count: 3n, rateCents: 9000n, rateWord: 'each' }),
+    ]),
+    heating: Object.freeze([
       Object.freeze({ label: 'Heating and cooling outlets', detail: '6 supply outlets with duct runs from the mechanical sheet example', count: 6n, rateCents: 42000n, rateWord: 'per outlet' }),
     ]),
     heldServices: Object.freeze({
@@ -1749,15 +1780,55 @@
     const base = lineBaseCents(lines);
     const priced = baseBuildUpRows(base, pricing, 'Base amount', 'the six material lines above added together, before markups and tax');
     return houseTable('Material quantities and cost build-up', itemRows(lines).concat(priced.rows),
-      `<p class="panel-note">This panel is a quantity and cost check, so the contractor can see what to order and what it should cost: <strong class="mono">${esc(fmtCents(priced.buildUp.totalCents))}</strong> including tax, standing alone. It is <strong>not</strong> added into the summary below. Some of these materials sit inside the supply-and-install rates above, and the rest need their own install lines on a real job. Adding this panel as well would count dollars twice. Sheets and bundles are rounded up to whole units. The waste percentage in the build-up is the only waste allowance; no extra waste quantity is hidden in the counts.</p>`);
+      `<p class="panel-note">This panel is a quantity and cost check, so the contractor can see what to order and what it should cost: <strong class="mono">${esc(fmtCents(priced.buildUp.totalCents))}</strong> including tax, standing alone. It is <strong>not</strong> added into the summary below. Some of these materials sit inside the supply-and-install rates above, and the rest need their own install lines on a real job. Adding this panel as well would count dollars twice. Cable and pipe are not in this panel either: they are priced on their own lines in the electrical, plumbing and drainage panels below. Sheets and bundles are rounded up to whole units. The waste percentage in the build-up is the only waste allowance; no extra waste quantity is hidden in the counts.</p>`);
   }
 
-  function renderHouseServices(pricing) {
-    const lines = HOUSE_TRADES.services;
+  /** Base for all services in detail: electrical + plumbing + drainage + heating. */
+  function servicesBaseCents() {
+    return lineBaseCents(HOUSE_TRADES.electrical) + lineBaseCents(HOUSE_TRADES.plumbing) +
+      lineBaseCents(HOUSE_TRADES.drainage) + lineBaseCents(HOUSE_TRADES.heating);
+  }
+
+  function renderHouseElectrical(pricing) {
+    const lines = HOUSE_TRADES.electrical;
     const base = lineBaseCents(lines);
-    const priced = baseBuildUpRows(base, pricing, 'Base amount', 'the three services lines above added together, before markups and tax');
-    return houseTable('Services points and price build-up', itemRows(lines).concat(priced.rows),
-      `<p class="panel-note">Customer sees one line: plumbing, electrical and heating and cooling points as counted, <strong class="mono">${esc(fmtCents(priced.buildUp.totalCents))}</strong> including tax. Every point here was counted from a stated example sheet. If a sheet is missing or a run is unclear, that part is held instead, as the next panel shows.</p>`);
+    const priced = baseBuildUpRows(base, pricing, 'Base amount', 'the seven electrical lines above added together, before markups and tax');
+    const head = [
+      `<tr><th scope="row">Points counted<span class="bu-sub">12 lights + 10 switches + 18 sockets, counted by room below</span></th><td>40 points</td></tr>`,
+    ];
+    return houseTable('Electrical wiring count and price build-up', head.concat(itemRows(lines), priced.rows),
+      `<p class="panel-note">Customer sees one line: electrical wiring, 40 points and 276 m of cable, <strong class="mono">${esc(fmtCents(priced.buildUp.totalCents))}</strong> including tax. Point rates cover the point and its plate. Cable, board and breakers are priced on their own lines, so nothing is hidden and nothing is counted twice. Light fittings are not in this panel: 4 feature fittings are in counted items, and plain fittings for the other 8 light points are not priced in this example. This is a worked example from a stated layout, not a takeoff. A real house needs its electrical sheet, local code checks, and a finished quote before this pattern is trusted.</p>`);
+  }
+
+  function renderHousePlumbing(pricing) {
+    const lines = HOUSE_TRADES.plumbing;
+    const base = lineBaseCents(lines);
+    const priced = baseBuildUpRows(base, pricing, 'Base amount', 'the nine plumbing lines above added together, before markups and tax');
+    const head = [
+      `<tr><th scope="row">Fixtures counted<span class="bu-sub">kitchen sink, dishwasher point, 2 toilets, 2 basins, shower, bath</span></th><td>8 fixtures</td></tr>`,
+      `<tr><th scope="row">Taps counted<span class="bu-sub">kitchen 1, basins 2, shower mixer 1, bath 1; each tap is inside its fixture line</span></th><td>5 taps</td></tr>`,
+    ];
+    return houseTable('Plumbing fixtures, taps, pipe and price build-up', head.concat(itemRows(lines), priced.rows),
+      `<p class="panel-note">Customer sees one line: plumbing, 8 fixtures, 5 taps and 64 m of supply pipe, <strong class="mono">${esc(fmtCents(priced.buildUp.totalCents))}</strong> including tax. Fixture lines include their taps. Pipe, valves and fittings are priced on their own lines. The dishwasher itself and any water heater are not in this price. This is a worked example from a stated layout, not a takeoff. A real house needs its plumbing sheet, local code checks, and a finished quote before this pattern is trusted.</p>`);
+  }
+
+  function renderHouseDrainage(pricing) {
+    const lines = HOUSE_TRADES.drainage;
+    const base = lineBaseCents(lines);
+    const priced = baseBuildUpRows(base, pricing, 'Base amount', 'the six drainage lines above added together, before markups and tax');
+    const head = [
+      `<tr><th scope="row">Drainage route<span class="bu-sub">every fixture to the stack, then one main drain to the outside point, as drawn in the example layout</span></th><td>route shown</td></tr>`,
+    ];
+    return houseTable('Drainage pipe, stack, vent and price build-up', head.concat(itemRows(lines), priced.rows),
+      `<p class="panel-note">Customer sees one line: drainage as routed in the example, <strong class="mono">${esc(fmtCents(priced.buildUp.totalCents))}</strong> including tax. Pipe rates include the pipe and installing it. Trench digging, backfill and any connection fee outside the house are not in this price. If the drain route is not shown on a sheet, it is never guessed: that part is held, provisional and do not submit, as the basement panel below shows. A real house needs its drainage sheet, local code checks, and a finished quote before this pattern is trusted.</p>`);
+  }
+
+  function renderHouseHeating(pricing) {
+    const lines = HOUSE_TRADES.heating;
+    const base = lineBaseCents(lines);
+    const priced = baseBuildUpRows(base, pricing, 'Base amount', 'the heating and cooling line above, before markups and tax');
+    return houseTable('Heating and cooling outlets and price build-up', itemRows(lines).concat(priced.rows),
+      `<p class="panel-note">Customer sees one line: heating and cooling outlets as counted, <strong class="mono">${esc(fmtCents(priced.buildUp.totalCents))}</strong> including tax. The heating and cooling unit itself is not in this example. Electrical, plumbing, drainage and heating together come to a base of ${esc(fmtCents(servicesBaseCents()))} before markups, and that base is the services line in the summary below, with mobilisation charged once there.</p>`);
   }
 
   function renderHouseHeldServices(pricing) {
@@ -1783,7 +1854,7 @@
       { label: 'Ceiling finish', detail: '120.00 m² at the example rate', baseCents: priceBuildUp(ceilingAreaM2(HOUSE_TRADES.ceiling), HOUSE_TRADES.ceiling.rateCents, null).baseCents },
       { label: 'Roof covering', detail: '130.00 m² sloped area at the example rate', baseCents: priceBuildUp(roofSlopedAreaM2(HOUSE_TRADES.roof), HOUSE_TRADES.roof.rateCents, null).baseCents },
       { label: 'Counted items supplied', detail: 'doors, windows, stair flight and light fittings', baseCents: lineBaseCents(HOUSE_TRADES.counted) },
-      { label: 'Services points', detail: 'plumbing, electrical and heating and cooling points counted from stated sheets', baseCents: lineBaseCents(HOUSE_TRADES.services) },
+      { label: 'Services in detail', detail: 'electrical wiring, plumbing, drainage and heating and cooling, counted line by line above', baseCents: servicesBaseCents() },
     ];
   }
 
@@ -1804,7 +1875,10 @@
     ['house-roof-body', renderHouseRoof],
     ['house-counted-body', renderHouseCounted],
     ['house-materials-body', renderHouseMaterials],
-    ['house-services-body', renderHouseServices],
+    ['house-electrical-body', renderHouseElectrical],
+    ['house-plumbing-body', renderHousePlumbing],
+    ['house-drainage-body', renderHouseDrainage],
+    ['house-heating-body', renderHouseHeating],
     ['house-held-body', renderHouseHeldServices],
     ['house-summary-body', renderHouseSummary],
   ]);
@@ -2113,7 +2187,8 @@
     HOUSE_EXAMPLES, wallNetAreaM2, railingPosts, railingHeights, renderHouseWalls, renderHouseRailing,
     HOUSE_TRADES, ceilingAreaM2, roofPlanAreaM2, roofSlopedAreaM2, lineBaseCents, houseSummaryLines,
     renderHouseCeiling, renderHouseRoof, renderHouseCounted, renderHouseMaterials,
-    renderHouseServices, renderHouseHeldServices, renderHouseSummary,
+    servicesBaseCents, renderHouseElectrical, renderHousePlumbing, renderHouseDrainage,
+    renderHouseHeating, renderHouseHeldServices, renderHouseSummary,
   };
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -2126,6 +2201,7 @@
     else boot();
   }
 })();
+
 
 
 
