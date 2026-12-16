@@ -58,7 +58,8 @@ jobs:
                            'before markups and tax', '2,000 / 2,000', 'Where these numbers come from',
                            'The rest of the house, priced the same way', '$3,687.57', '$3,613.49',
                            '$7,457.48', '$16,733.77', '$15,492.48', '$23,303.25',
-                           '$18,295.39', '$2,652.49', '$64,030.17',
+                           '$7,588.28', '$7,793.83', '$3,154.35', '$2,652.49', '$67,134.72',
+                           '40 points', '276 m of cable', '8 fixtures', '5 taps', '64 m of supply pipe',
                            'PROVISIONAL - DO NOT SUBMIT UNTIL THIS IS RESOLVED',
                            'Anchors are not in this price',
                            'bash engine/ambiguity_kantorovich/check.sh --with-bench']) {
@@ -298,7 +299,10 @@ jobs:
             ['roof', E.priceBuildUp(E.roofSlopedAreaM2(E.HOUSE_TRADES.roof), E.HOUSE_TRADES.roof.rateCents, null), 1235000n, 1673377n],
             ['counted', E.priceBuildUp(E.ONE, E.lineBaseCents(E.HOUSE_TRADES.counted), null), 1142000n, 1549248n],
             ['materials', E.priceBuildUp(E.ONE, E.lineBaseCents(E.HOUSE_TRADES.materials), null), 1727200n, 2330325n],
-            ['services', E.priceBuildUp(E.ONE, E.lineBaseCents(E.HOUSE_TRADES.services), null), 1352000n, 1829539n],
+            ['electrical', E.priceBuildUp(E.ONE, E.lineBaseCents(E.HOUSE_TRADES.electrical), null), 549800n, 758828n],
+            ['plumbing', E.priceBuildUp(E.ONE, E.lineBaseCents(E.HOUSE_TRADES.plumbing), null), 565200n, 779383n],
+            ['drainage', E.priceBuildUp(E.ONE, E.lineBaseCents(E.HOUSE_TRADES.drainage), null), 217600n, 315435n],
+            ['heating', E.priceBuildUp(E.ONE, E.lineBaseCents(E.HOUSE_TRADES.heating), null), 252000n, 361349n],
             ['held services', E.priceBuildUp(E.ONE, E.lineBaseCents([E.HOUSE_TRADES.heldServices]), null), 180000n, 265249n],
           ];
           for (const [name, b, base, total] of tradeTotals) {
@@ -317,15 +321,40 @@ jobs:
           eq(E.lineBaseCents(E.HOUSE_TRADES.materials.slice(3, 4)), 550000n, 'flooring 100 m² × $55.00');
           eq(E.lineBaseCents(E.HOUSE_TRADES.materials.slice(4, 5)), 198000n, 'roofing 44 bundles × $45.00');
           eq(E.lineBaseCents(E.HOUSE_TRADES.materials.slice(5, 6)), 108000n, 'paint 60 litres × $18.00');
+          // Services in detail: counts reconcile with the old 40 electrical
+          // points and 8 plumbing fixtures, lengths from stated assumptions.
+          const elec = E.HOUSE_TRADES.electrical, plumb = E.HOUSE_TRADES.plumbing, drain = E.HOUSE_TRADES.drainage;
+          eq(elec[0].count + elec[1].count + elec[2].count, 40n, '12 lights + 10 switches + 18 sockets = 40 points');
+          eq(E.lineBaseCents(elec.slice(0, 1)), 114000n, '12 light points × $95.00');
+          eq(E.lineBaseCents(elec.slice(1, 2)), 65000n, '10 switches × $65.00');
+          eq(E.lineBaseCents(elec.slice(2, 3)), 153000n, '18 sockets × $85.00');
+          eq(q(elec[3].qty), '132/1', 'lighting cable 22 points × 6 m = 132 m');
+          eq(q(elec[4].qty), '144/1', 'socket cable 18 × 8 m = 144 m, total cable 276 m');
+          eq(E.lineBaseCents(elec.slice(3, 4)), 52800n, '132 m lighting cable × $4.00');
+          eq(E.lineBaseCents(elec.slice(4, 5)), 72000n, '144 m socket cable × $5.00');
+          eq(E.lineBaseCents(elec.slice(5, 7)), 93000n, 'board $650 + 8 breakers × $35');
+          eq(plumb.slice(0, 6).reduce((a, l) => a + l.count, 0n), 8n, 'plumbing fixtures: sink, dishwasher, 2 toilets, 2 basins, shower, bath = 8');
+          eq(q(plumb[6].qty), '36/1', 'cold pipe 10 + 12 + 6 + 8 = 36 m');
+          eq(q(plumb[7].qty), '28/1', 'hot pipe 8 + 12 + 4 + 4 = 28 m, total supply 64 m');
+          eq(E.lineBaseCents(plumb.slice(6, 8)), 115200n, '64 m supply pipe × $18.00');
+          eq(E.lineBaseCents(plumb.slice(8, 9)), 40000n, '16 valves and fittings × $25.00');
+          eq(q(drain[0].qty), '24/1', 'waste pipe 6 + 6 + 4 + 4 + 4 = 24 m');
+          eq(q(drain[1].qty), '8/1', 'soil pipe 2 toilets × 4 m = 8 m');
+          eq(E.lineBaseCents(drain.slice(4, 5)), 66000n, 'main drain 12 m × $55.00 at 1 in 60 fall');
+          eq(E.servicesBaseCents(), 1584600n, 'services base electrical + plumbing + drainage + heating');
+          ok(E.renderHouseElectrical(null).includes('40 points and 276 m of cable'), 'electrical customer line counts points and cable');
+          ok(E.renderHousePlumbing(null).includes('8 fixtures, 5 taps and 64 m of supply pipe'), 'plumbing customer line counts fixtures, taps, pipe');
+          ok(E.renderHouseDrainage(null).includes('never guessed'), 'drainage route never guessed');
+          ok(E.renderHouseHeating(null).includes('$15,846.00'), 'heating panel states combined services base');
           // Summary: six priced lines once, materials and held item excluded, mobilisation once.
           const sumLines = E.houseSummaryLines();
           eq(sumLines.length, 6, 'summary has six priced lines');
           const sumBase = sumLines.reduce((sum, l) => sum + l.baseCents, 0n);
-          eq(sumBase, 4778550n, 'summary base is wall + railing + ceiling + roof + counted + services');
-          eq(sumBase, wBuild.baseCents + rBuild.baseCents + 540000n + 1235000n + 1142000n + 1352000n,
+          eq(sumBase, 5011150n, 'summary base is wall + railing + ceiling + roof + counted + services in detail');
+          eq(sumBase, wBuild.baseCents + rBuild.baseCents + 540000n + 1235000n + 1142000n + 1584600n,
              'summary base excludes the materials check and the held item');
           const sumBuild = E.priceBuildUp(E.ONE, sumBase, null);
-          eq(sumBuild.totalCents, 6403017n, 'summary total $64,030.17, mobilisation charged once');
+          eq(sumBuild.totalCents, 6713472n, 'summary total $67,134.72, mobilisation charged once');
           reconciles(sumBuild, 'summary default');
           ok(html2.includes(E.fmtCents(sumBuild.totalCents)), 'static summary total matches the script total');
           ok(E.renderHouseSummary(null).includes(E.fmtCents(sumBuild.totalCents)), 'rendered summary total matches');
@@ -366,5 +395,6 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+
 
 
