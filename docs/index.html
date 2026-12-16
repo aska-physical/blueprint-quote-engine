@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>blueprint-quote-engine · quotes you can check</title>
-<meta name="description" content="Software that checks blueprint measurements exactly and holds a quote for review when a drawing is unclear, instead of pricing a mistake. Plain-English summary with an Engineering view for technical readers.">
+<meta name="description" content="Software that measures building drawings exactly and turns them into a price you can check line by line. When a drawing is unclear, it holds the customer quote and asks a person instead of guessing.">
 <meta name="color-scheme" content="dark">
 <meta name="theme-color" content="#07090d">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='1' y='1' width='30' height='30' rx='3' fill='%23ffc21a'/%3E%3Cpath d='M7 25 V7 H18 V14 H25 V25 Z' fill='none' stroke='%230a0c10' stroke-width='2.2'/%3E%3Cpath d='M7 7 L25 25' stroke='%230a0c10' stroke-opacity='.45' stroke-dasharray='2 2'/%3E%3Ccircle cx='18' cy='14' r='2.4' fill='%230a0c10'/%3E%3C/svg%3E">
@@ -32,8 +32,10 @@ body[data-view] .view-toggle { display: none !important; }
     <nav class="nav-links" aria-label="Sections">
       <a class="view-plain" href="#plain-how">How it works</a>
       <a class="view-plain" href="#plain-proof">Test results</a>
+      <a class="view-plain" href="#plain-sources">Sources</a>
       <a href="#demo">Demo</a>
-      <a class="view-plain" href="#plain-pilot">Pilot</a>
+      <a href="#house">House examples</a>
+      <a class="view-plain" href="#plain-pilot">Next steps</a>
       <a class="view-tech" href="#overview">Overview</a>
       <a class="view-tech" href="#benchmarks">Benchmarks</a>
       <a class="view-tech" href="#modules">Modules</a>
@@ -58,9 +60,9 @@ body[data-view] .view-toggle { display: none !important; }
   <div class="hero-bg" aria-hidden="true"></div>
   <div class="wrap hero-grid">
     <div class="hero-copy view-plain">
-      <p class="eyebrow">For construction executives and contractors</p>
+      <p class="eyebrow">For contractors and estimators</p>
       <h1 id="hero-plain-h">A quote is only as good as the measurements behind it.</h1>
-      <p class="lead"><strong>blueprint-quote-engine</strong> checks the geometry in a drawing exactly, then prices the work. When a drawing is unclear, it holds the quote and shows an engineer exactly where the problem is. A wall loop that does not close, two areas that overlap, a scale that conflicts with a printed dimension: each one stops the number, with the location attached.</p>
+      <p class="lead"><strong>blueprint-quote-engine</strong> reads the shapes on a building drawing, works out each area exactly, and turns it into a price you can check line by line. If something on the drawing is unclear, such as a wall that stops short or two areas drawn on top of each other, it holds the customer quote, shows you where the problem is, and asks a person before any price goes out.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#demo">Try the demo</a>
         <a class="btn btn-ghost" href="#plain-proof">See the test results</a>
@@ -69,7 +71,7 @@ body[data-view] .view-toggle { display: none !important; }
     <div class="hero-copy view-tech">
       <p class="eyebrow">Computational geometry · exact rational arithmetic · construction estimating</p>
       <h1 id="hero-h">Exact takeoff geometry that quotes exactly, or holds for review.</h1>
-      <p class="lead">Vector takeoff parsers that evaluate Shoelace areas and orientation predicates in IEEE-754 <code>binary64</code> drop low-order bits at survey offsets, flip predicate signs on near-collinear walls, and still print a dollar figure. <strong>blueprint-quote-engine</strong> evaluates the same geometry in exact rationals, audits six ambiguity classes, certifies curved primitives with an exact Newton–Kantorovich gate, and releases either an integer-cent quote or an ambiguity certificate with exact coordinates. The results on this page come from seeded synthetic corpora. Live contractor PDF/DXF calibration is the partner pilot phase in section 06.</p>
+      <p class="lead">Ordinary estimating software rounds drawing coordinates and can print a wrong price without warning. This engine measures in exact fractions and either prices to the cent or holds the quote with the exact location of the problem. Vector takeoff parsers that evaluate Shoelace areas and orientation predicates in IEEE-754 <code>binary64</code> drop low-order bits at survey offsets, flip predicate signs on near-collinear walls, and still print a dollar figure. <strong>blueprint-quote-engine</strong> evaluates the same geometry in exact rationals, audits six ambiguity classes, certifies curved primitives with an exact Newton–Kantorovich gate, and releases either an integer-cent quote or an ambiguity certificate with exact coordinates. The results on this page come from seeded synthetic corpora. Live contractor PDF/DXF calibration is the partner pilot phase in section 07.</p>
       <div class="hero-actions">
         <a class="btn btn-primary" href="#demo">Run the six scenarios</a>
         <a class="btn btn-ghost" href="https://github.com/aska-physical/blueprint-quote-engine" rel="noopener">Repository</a>
@@ -77,20 +79,20 @@ body[data-view] .view-toggle { display: none !important; }
     </div>
     <div class="hero-side">
       <figure class="hud" aria-labelledby="hud-cap">
-        <div class="hud-bar" aria-hidden="true"><span><b>View 01</b> · iso · S-1 L-slab</span><span class="leds"><i></i><i></i><i></i></span></div>
-        <div class="hud-view"><svg class="iso" viewBox="52 20 446 356" aria-hidden="true" focusable="false"><defs><radialGradient id="iso-fade" cx="50%" cy="55%" r="55%"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="iso-mask" maskUnits="userSpaceOnUse" x="52" y="20" width="446" height="356"><rect x="52" y="20" width="446" height="356" fill="url(#iso-fade)"/></mask></defs><g class="iso-ground" mask="url(#iso-mask)"><line class="iso-gl" x1="262" y1="76" x2="-56.7" y2="260"/><line class="iso-gl" x1="281.9" y1="87.5" x2="-36.8" y2="271.5"/><line class="iso-gl" x1="301.8" y1="99" x2="-16.9" y2="283"/><line class="iso-gl" x1="321.8" y1="110.5" x2="3.1" y2="294.5"/><line class="iso-gl iso-gl-major" x1="341.7" y1="122" x2="23" y2="306"/><line class="iso-gl" x1="361.6" y1="133.5" x2="42.9" y2="317.5"/><line class="iso-gl" x1="381.5" y1="145" x2="62.8" y2="329"/><line class="iso-gl" x1="401.4" y1="156.5" x2="82.7" y2="340.5"/><line class="iso-gl" x1="421.3" y1="168" x2="102.7" y2="352"/><line class="iso-gl iso-gl-major" x1="441.3" y1="179.5" x2="122.6" y2="363.5"/><line class="iso-gl" x1="461.2" y1="191" x2="142.5" y2="375"/><line class="iso-gl" x1="481.1" y1="202.5" x2="162.4" y2="386.5"/><line class="iso-gl" x1="501" y1="214" x2="182.3" y2="398"/><line class="iso-gl" x1="520.9" y1="225.5" x2="202.2" y2="409.5"/><line class="iso-gl iso-gl-major" x1="540.9" y1="237" x2="222.2" y2="421"/><line class="iso-gl" x1="560.8" y1="248.5" x2="242.1" y2="432.5"/><line class="iso-gl" x1="580.7" y1="260" x2="262" y2="444"/><line class="iso-gl" x1="600.6" y1="271.5" x2="281.9" y2="455.5"/><line class="iso-gl" x1="262" y1="76" x2="600.6" y2="271.5"/><line class="iso-gl" x1="242.1" y1="87.5" x2="580.7" y2="283"/><line class="iso-gl" x1="222.2" y1="99" x2="560.8" y2="294.5"/><line class="iso-gl" x1="202.2" y1="110.5" x2="540.9" y2="306"/><line class="iso-gl iso-gl-major" x1="182.3" y1="122" x2="520.9" y2="317.5"/><line class="iso-gl" x1="162.4" y1="133.5" x2="501" y2="329"/><line class="iso-gl" x1="142.5" y1="145" x2="481.1" y2="340.5"/><line class="iso-gl" x1="122.6" y1="156.5" x2="461.2" y2="352"/><line class="iso-gl" x1="102.7" y1="168" x2="441.3" y2="363.5"/><line class="iso-gl iso-gl-major" x1="82.7" y1="179.5" x2="421.3" y2="375"/><line class="iso-gl" x1="62.8" y1="191" x2="401.4" y2="386.5"/><line class="iso-gl" x1="42.9" y1="202.5" x2="381.5" y2="398"/><line class="iso-gl" x1="23" y1="214" x2="361.6" y2="409.5"/><line class="iso-gl" x1="3.1" y1="225.5" x2="341.7" y2="421"/><line class="iso-gl iso-gl-major" x1="-16.9" y1="237" x2="321.8" y2="432.5"/><line class="iso-gl" x1="-36.8" y1="248.5" x2="301.8" y2="444"/><line class="iso-gl" x1="-56.7" y1="260" x2="281.9" y2="455.5"/></g><polygon class="iso-foot" points="262,168 441.3,271.5 341.7,329 272,288.8 212.2,323.2 102.7,260"/><g class="iso-cols"><line class="iso-col" x1="262" y1="168" x2="262" y2="43.8"/><line class="iso-col" x1="212.2" y1="196.8" x2="212.2" y2="72.5"/><line class="iso-col" x1="162.4" y1="225.5" x2="162.4" y2="101.3"/><line class="iso-col" x1="102.7" y1="260" x2="102.7" y2="135.8"/><line class="iso-col" x1="321.8" y1="202.5" x2="321.8" y2="78.3"/><line class="iso-col" x1="272" y1="231.2" x2="272" y2="107"/><line class="iso-col" x1="222.2" y1="260" x2="222.2" y2="135.8"/><line class="iso-col" x1="162.4" y1="294.5" x2="162.4" y2="170.3"/><line class="iso-col" x1="371.6" y1="231.2" x2="371.6" y2="107"/><line class="iso-col" x1="321.8" y1="260" x2="321.8" y2="135.8"/><line class="iso-col" x1="272" y1="288.8" x2="272" y2="164.6"/><line class="iso-col" x1="212.2" y1="323.2" x2="212.2" y2="199.1"/><line class="iso-col" x1="441.3" y1="271.5" x2="441.3" y2="147.3"/><line class="iso-col" x1="391.5" y1="300.2" x2="391.5" y2="176.1"/><line class="iso-col" x1="341.7" y1="329" x2="341.7" y2="204.8"/></g><polygon class="iso-plate iso-plate-base" points="262,168 441.3,271.5 341.7,329 272,288.8 212.2,323.2 102.7,260"/><g><line class="iso-beam" x1="321.8" y1="202.5" x2="162.4" y2="294.5"/><line class="iso-beam" x1="371.6" y1="231.2" x2="212.2" y2="323.2"/><line class="iso-beam" x1="212.2" y1="196.8" x2="391.5" y2="300.2"/><line class="iso-beam" x1="162.4" y1="225.5" x2="341.7" y2="329"/></g><polygon class="iso-plate" points="262,126.6 441.3,230.1 341.7,287.6 272,247.3 212.2,281.9 102.7,218.6"/><g><line class="iso-beam" x1="321.8" y1="161.1" x2="162.4" y2="253.1"/><line class="iso-beam" x1="371.6" y1="189.8" x2="212.2" y2="281.9"/><line class="iso-beam" x1="212.2" y1="155.3" x2="391.5" y2="258.9"/><line class="iso-beam" x1="162.4" y1="184.1" x2="341.7" y2="287.6"/></g><polygon class="iso-plate" points="262,85.2 441.3,188.7 341.7,246.2 272,205.9 212.2,240.4 102.7,177.2"/><g><line class="iso-beam" x1="321.8" y1="119.7" x2="162.4" y2="211.7"/><line class="iso-beam" x1="371.6" y1="148.4" x2="212.2" y2="240.4"/><line class="iso-beam" x1="212.2" y1="114" x2="391.5" y2="217.4"/><line class="iso-beam" x1="162.4" y1="142.7" x2="341.7" y2="246.2"/></g><polygon class="iso-plate iso-plate-roof" points="262,43.8 441.3,147.3 341.7,204.8 272,164.6 212.2,199.1 102.7,135.8"/><g><line class="iso-beam" x1="321.8" y1="78.3" x2="162.4" y2="170.3"/><line class="iso-beam" x1="371.6" y1="107" x2="212.2" y2="199.1"/><line class="iso-beam" x1="212.2" y1="72.5" x2="391.5" y2="176.1"/><line class="iso-beam" x1="162.4" y1="101.3" x2="341.7" y2="204.8"/></g><g class="iso-edges"><line class="iso-edge" x1="262" y1="168" x2="262" y2="43.8"/><line class="iso-edge" x1="441.3" y1="271.5" x2="441.3" y2="147.3"/><line class="iso-edge" x1="341.7" y1="329" x2="341.7" y2="204.8"/><line class="iso-edge" x1="272" y1="288.8" x2="272" y2="164.6"/><line class="iso-edge" x1="212.2" y1="323.2" x2="212.2" y2="199.1"/><line class="iso-edge" x1="102.7" y1="260" x2="102.7" y2="135.8"/></g><g class="iso-scan"><polygon class="iso-scan-plane" points="262,168 441.3,271.5 341.7,329 272,288.8 212.2,323.2 102.7,260"/></g><g class="iso-dims"><line class="iso-ext" x1="269.5" y1="163.7" x2="299.3" y2="146.4"/><line class="iso-ext" x1="448.7" y1="267.2" x2="478.6" y2="249.9"/><line class="iso-dim" x1="291.9" y1="150.8" x2="471.1" y2="254.2"/><circle class="iso-dim-dot" cx="291.9" cy="150.8" r="2"/><circle class="iso-dim-dot" cx="471.1" cy="254.2" r="2"/><text class="iso-dim-t" x="385" y="196.4" text-anchor="middle" transform="rotate(30 385 196.4)">18.000 m</text><line class="iso-ext" x1="254.5" y1="163.7" x2="224.7" y2="146.4"/><line class="iso-ext" x1="95.2" y1="255.7" x2="65.3" y2="238.4"/><line class="iso-dim" x1="232.1" y1="150.8" x2="72.8" y2="242.8"/><circle class="iso-dim-dot" cx="232.1" cy="150.8" r="2"/><circle class="iso-dim-dot" cx="72.8" cy="242.8" r="2"/><text class="iso-dim-t" x="148.9" y="190.7" text-anchor="middle" transform="rotate(-30 148.9 190.7)">16.000 m</text><line class="iso-ext" x1="448.7" y1="275.8" x2="478.6" y2="293.1"/><line class="iso-ext" x1="349.1" y1="333.3" x2="379" y2="350.6"/><line class="iso-dim" x1="471.1" y1="288.8" x2="371.6" y2="346.2"/><circle class="iso-dim-dot" cx="471.1" cy="288.8" r="2"/><circle class="iso-dim-dot" cx="371.6" cy="346.2" r="2"/><text class="iso-dim-t" x="417.8" y="311.4" text-anchor="middle" transform="rotate(-30 417.8 311.4)">10.000 m</text></g><g class="iso-reticle" transform="translate(262 168)"><circle r="9"/><circle r="3" class="iso-ret-core"/><path d="M-16 0 H-11 M11 0 H16 M0 -16 V-11 M0 11 V16"/></g><text class="iso-tag" x="275" y="157">v0</text><path class="iso-leader" d="M262 260 L302 356 H474"/><circle class="iso-leader-dot" cx="262" cy="260" r="3.2"/><text class="iso-callout" x="308" y="349">246.00 m² EXACT</text></svg></div>
+        <div class="hud-bar" aria-hidden="true"><span><b>Drawing 1</b> · L-shaped slab</span><span class="leds"><i></i><i></i><i></i></span></div>
+        <div class="hud-view"><svg class="iso" viewBox="52 20 446 356" aria-hidden="true" focusable="false"><defs><radialGradient id="iso-fade" cx="50%" cy="55%" r="55%"><stop offset="0" stop-color="#fff" stop-opacity="1"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient><mask id="iso-mask" maskUnits="userSpaceOnUse" x="52" y="20" width="446" height="356"><rect x="52" y="20" width="446" height="356" fill="url(#iso-fade)"/></mask></defs><g class="iso-ground" mask="url(#iso-mask)"><line class="iso-gl" x1="262" y1="76" x2="-56.7" y2="260"/><line class="iso-gl" x1="281.9" y1="87.5" x2="-36.8" y2="271.5"/><line class="iso-gl" x1="301.8" y1="99" x2="-16.9" y2="283"/><line class="iso-gl" x1="321.8" y1="110.5" x2="3.1" y2="294.5"/><line class="iso-gl iso-gl-major" x1="341.7" y1="122" x2="23" y2="306"/><line class="iso-gl" x1="361.6" y1="133.5" x2="42.9" y2="317.5"/><line class="iso-gl" x1="381.5" y1="145" x2="62.8" y2="329"/><line class="iso-gl" x1="401.4" y1="156.5" x2="82.7" y2="340.5"/><line class="iso-gl" x1="421.3" y1="168" x2="102.7" y2="352"/><line class="iso-gl iso-gl-major" x1="441.3" y1="179.5" x2="122.6" y2="363.5"/><line class="iso-gl" x1="461.2" y1="191" x2="142.5" y2="375"/><line class="iso-gl" x1="481.1" y1="202.5" x2="162.4" y2="386.5"/><line class="iso-gl" x1="501" y1="214" x2="182.3" y2="398"/><line class="iso-gl" x1="520.9" y1="225.5" x2="202.2" y2="409.5"/><line class="iso-gl iso-gl-major" x1="540.9" y1="237" x2="222.2" y2="421"/><line class="iso-gl" x1="560.8" y1="248.5" x2="242.1" y2="432.5"/><line class="iso-gl" x1="580.7" y1="260" x2="262" y2="444"/><line class="iso-gl" x1="600.6" y1="271.5" x2="281.9" y2="455.5"/><line class="iso-gl" x1="262" y1="76" x2="600.6" y2="271.5"/><line class="iso-gl" x1="242.1" y1="87.5" x2="580.7" y2="283"/><line class="iso-gl" x1="222.2" y1="99" x2="560.8" y2="294.5"/><line class="iso-gl" x1="202.2" y1="110.5" x2="540.9" y2="306"/><line class="iso-gl iso-gl-major" x1="182.3" y1="122" x2="520.9" y2="317.5"/><line class="iso-gl" x1="162.4" y1="133.5" x2="501" y2="329"/><line class="iso-gl" x1="142.5" y1="145" x2="481.1" y2="340.5"/><line class="iso-gl" x1="122.6" y1="156.5" x2="461.2" y2="352"/><line class="iso-gl" x1="102.7" y1="168" x2="441.3" y2="363.5"/><line class="iso-gl iso-gl-major" x1="82.7" y1="179.5" x2="421.3" y2="375"/><line class="iso-gl" x1="62.8" y1="191" x2="401.4" y2="386.5"/><line class="iso-gl" x1="42.9" y1="202.5" x2="381.5" y2="398"/><line class="iso-gl" x1="23" y1="214" x2="361.6" y2="409.5"/><line class="iso-gl" x1="3.1" y1="225.5" x2="341.7" y2="421"/><line class="iso-gl iso-gl-major" x1="-16.9" y1="237" x2="321.8" y2="432.5"/><line class="iso-gl" x1="-36.8" y1="248.5" x2="301.8" y2="444"/><line class="iso-gl" x1="-56.7" y1="260" x2="281.9" y2="455.5"/></g><polygon class="iso-foot" points="262,168 441.3,271.5 341.7,329 272,288.8 212.2,323.2 102.7,260"/><g class="iso-cols"><line class="iso-col" x1="262" y1="168" x2="262" y2="43.8"/><line class="iso-col" x1="212.2" y1="196.8" x2="212.2" y2="72.5"/><line class="iso-col" x1="162.4" y1="225.5" x2="162.4" y2="101.3"/><line class="iso-col" x1="102.7" y1="260" x2="102.7" y2="135.8"/><line class="iso-col" x1="321.8" y1="202.5" x2="321.8" y2="78.3"/><line class="iso-col" x1="272" y1="231.2" x2="272" y2="107"/><line class="iso-col" x1="222.2" y1="260" x2="222.2" y2="135.8"/><line class="iso-col" x1="162.4" y1="294.5" x2="162.4" y2="170.3"/><line class="iso-col" x1="371.6" y1="231.2" x2="371.6" y2="107"/><line class="iso-col" x1="321.8" y1="260" x2="321.8" y2="135.8"/><line class="iso-col" x1="272" y1="288.8" x2="272" y2="164.6"/><line class="iso-col" x1="212.2" y1="323.2" x2="212.2" y2="199.1"/><line class="iso-col" x1="441.3" y1="271.5" x2="441.3" y2="147.3"/><line class="iso-col" x1="391.5" y1="300.2" x2="391.5" y2="176.1"/><line class="iso-col" x1="341.7" y1="329" x2="341.7" y2="204.8"/></g><polygon class="iso-plate iso-plate-base" points="262,168 441.3,271.5 341.7,329 272,288.8 212.2,323.2 102.7,260"/><g><line class="iso-beam" x1="321.8" y1="202.5" x2="162.4" y2="294.5"/><line class="iso-beam" x1="371.6" y1="231.2" x2="212.2" y2="323.2"/><line class="iso-beam" x1="212.2" y1="196.8" x2="391.5" y2="300.2"/><line class="iso-beam" x1="162.4" y1="225.5" x2="341.7" y2="329"/></g><polygon class="iso-plate" points="262,126.6 441.3,230.1 341.7,287.6 272,247.3 212.2,281.9 102.7,218.6"/><g><line class="iso-beam" x1="321.8" y1="161.1" x2="162.4" y2="253.1"/><line class="iso-beam" x1="371.6" y1="189.8" x2="212.2" y2="281.9"/><line class="iso-beam" x1="212.2" y1="155.3" x2="391.5" y2="258.9"/><line class="iso-beam" x1="162.4" y1="184.1" x2="341.7" y2="287.6"/></g><polygon class="iso-plate" points="262,85.2 441.3,188.7 341.7,246.2 272,205.9 212.2,240.4 102.7,177.2"/><g><line class="iso-beam" x1="321.8" y1="119.7" x2="162.4" y2="211.7"/><line class="iso-beam" x1="371.6" y1="148.4" x2="212.2" y2="240.4"/><line class="iso-beam" x1="212.2" y1="114" x2="391.5" y2="217.4"/><line class="iso-beam" x1="162.4" y1="142.7" x2="341.7" y2="246.2"/></g><polygon class="iso-plate iso-plate-roof" points="262,43.8 441.3,147.3 341.7,204.8 272,164.6 212.2,199.1 102.7,135.8"/><g><line class="iso-beam" x1="321.8" y1="78.3" x2="162.4" y2="170.3"/><line class="iso-beam" x1="371.6" y1="107" x2="212.2" y2="199.1"/><line class="iso-beam" x1="212.2" y1="72.5" x2="391.5" y2="176.1"/><line class="iso-beam" x1="162.4" y1="101.3" x2="341.7" y2="204.8"/></g><g class="iso-edges"><line class="iso-edge" x1="262" y1="168" x2="262" y2="43.8"/><line class="iso-edge" x1="441.3" y1="271.5" x2="441.3" y2="147.3"/><line class="iso-edge" x1="341.7" y1="329" x2="341.7" y2="204.8"/><line class="iso-edge" x1="272" y1="288.8" x2="272" y2="164.6"/><line class="iso-edge" x1="212.2" y1="323.2" x2="212.2" y2="199.1"/><line class="iso-edge" x1="102.7" y1="260" x2="102.7" y2="135.8"/></g><g class="iso-scan"><polygon class="iso-scan-plane" points="262,168 441.3,271.5 341.7,329 272,288.8 212.2,323.2 102.7,260"/></g><g class="iso-dims"><line class="iso-ext" x1="269.5" y1="163.7" x2="299.3" y2="146.4"/><line class="iso-ext" x1="448.7" y1="267.2" x2="478.6" y2="249.9"/><line class="iso-dim" x1="291.9" y1="150.8" x2="471.1" y2="254.2"/><circle class="iso-dim-dot" cx="291.9" cy="150.8" r="2"/><circle class="iso-dim-dot" cx="471.1" cy="254.2" r="2"/><text class="iso-dim-t" x="385" y="196.4" text-anchor="middle" transform="rotate(30 385 196.4)">18.000 m</text><line class="iso-ext" x1="254.5" y1="163.7" x2="224.7" y2="146.4"/><line class="iso-ext" x1="95.2" y1="255.7" x2="65.3" y2="238.4"/><line class="iso-dim" x1="232.1" y1="150.8" x2="72.8" y2="242.8"/><circle class="iso-dim-dot" cx="232.1" cy="150.8" r="2"/><circle class="iso-dim-dot" cx="72.8" cy="242.8" r="2"/><text class="iso-dim-t" x="148.9" y="190.7" text-anchor="middle" transform="rotate(-30 148.9 190.7)">16.000 m</text><line class="iso-ext" x1="448.7" y1="275.8" x2="478.6" y2="293.1"/><line class="iso-ext" x1="349.1" y1="333.3" x2="379" y2="350.6"/><line class="iso-dim" x1="471.1" y1="288.8" x2="371.6" y2="346.2"/><circle class="iso-dim-dot" cx="471.1" cy="288.8" r="2"/><circle class="iso-dim-dot" cx="371.6" cy="346.2" r="2"/><text class="iso-dim-t" x="417.8" y="311.4" text-anchor="middle" transform="rotate(-30 417.8 311.4)">10.000 m</text></g><g class="iso-reticle" transform="translate(262 168)"><circle r="9"/><circle r="3" class="iso-ret-core"/><path d="M-16 0 H-11 M11 0 H16 M0 -16 V-11 M0 11 V16"/></g><text class="iso-tag" x="275" y="157">v0</text><path class="iso-leader" d="M262 260 L302 356 H474"/><circle class="iso-leader-dot" cx="262" cy="260" r="3.2"/><text class="iso-callout" x="308" y="349">246.00 m² CORRECT</text></svg></div>
         <div class="hud-read">
-          <div class="hud-frame"><span class="hud-k">Frame</span><span class="hud-v">UTM survey (500,000,000, 400,000,000)</span></div>
-          <div class="hud-ok"><span class="hud-k">Exact</span><span class="hud-v">246.00 m²</span><span class="hud-s">✓ Certified</span></div>
-          <div class="hud-bad"><span class="hud-k">Rounded · binary64</span><span class="hud-v">288.00 m²</span><span class="hud-s">✗ +17.07 % off</span></div>
+          <div class="hud-frame"><span class="hud-k">Where it sits</span><span class="hud-v">Far from zero, at survey position (500,000,000, 400,000,000)</span></div>
+          <div class="hud-ok"><span class="hud-k">Correct measurement</span><span class="hud-v">246.00 m²</span><span class="hud-s">✓ Correct</span></div>
+          <div class="hud-bad"><span class="hud-k">Ordinary rounding</span><span class="hud-v">288.00 m²</span><span class="hud-s">✗ 17.07 % too big</span></div>
         </div>
-        <figcaption id="hud-cap" class="hud-cap">Scenario 1 from the demo below: the same L-shaped slab at survey coordinates, measured two ways. The storeys are illustration; the figures are for the slab.</figcaption>
+        <figcaption id="hud-cap" class="hud-cap">Drawing 1 from the demo below: one L-shaped slab sitting far from zero, measured two ways. The floors above it are decoration. The numbers are for the slab.</figcaption>
       </figure>
       <aside class="title-block view-plain" aria-label="Summary">
-        <div class="tb-row tb-head"><span class="tb-k">Sheet</span><span class="tb-v">S-001 · Plain English summary</span></div>
-        <div class="tb-row"><span class="tb-k">Rule</span><span class="tb-v">No silent wrong quotes</span></div>
-        <div class="tb-row"><span class="tb-k">Tested on</span><span class="tb-v">2,000 test drawings</span></div>
-        <div class="tb-row"><span class="tb-k">Next step</span><span class="tb-v">A pilot on live contractor drawings</span></div>
+        <div class="tb-row tb-head"><span class="tb-k">Sheet</span><span class="tb-v">S-001 · Summary</span></div>
+        <div class="tb-row"><span class="tb-k">Rule</span><span class="tb-v">Never send a price it cannot check</span></div>
+        <div class="tb-row"><span class="tb-k">Tested on</span><span class="tb-v">2,000 test drawings, all handled correctly</span></div>
+        <div class="tb-row"><span class="tb-k">Next step</span><span class="tb-v">A trial on real contractor drawings</span></div>
       </aside>
       <aside class="title-block view-tech" aria-label="Sheet title block">
         <div class="tb-row tb-head"><span class="tb-k">Sheet</span><span class="tb-v">S-001 · Engineering showcase</span></div>
@@ -104,48 +106,48 @@ body[data-view] .view-toggle { display: none !important; }
   </div>
   <div class="wrap view-plain">
     <ul class="kpis" aria-label="Headline results in plain English">
-      <li class="kpi kpi-ok"><span class="kpi-v">0 / 2,000</span><span class="gauge gauge-ok" style="--v:0;" aria-hidden="true"></span><span class="kpi-k">wrong quotes from this engine</span></li>
-      <li class="kpi kpi-fault"><span class="kpi-v">1,248 / 2,000</span><span class="gauge gauge-fault" style="--v:62.4;" aria-hidden="true"></span><span class="kpi-k">wrong quotes from the unguarded baseline in this test</span></li>
-      <li class="kpi kpi-ok"><span class="kpi-v">100 %</span><span class="gauge gauge-ok" style="--v:100;" aria-hidden="true"></span><span class="kpi-k">of planted drawing problems caught</span></li>
-      <li class="kpi kpi-ok"><span class="kpi-v">0</span><span class="gauge gauge-ok" style="--v:0;" aria-hidden="true"></span><span class="kpi-k">good drawings held back by mistake</span></li>
-      <li class="kpi kpi-info"><span class="kpi-v">294</span><span class="gauge gauge-info" style="--v:100;" aria-hidden="true"></span><span class="kpi-k">machine-checked proofs behind the core rules</span></li>
+      <li class="kpi kpi-ok kpi-lead"><span class="kpi-v">2,000 / 2,000</span><span class="gauge gauge-ok" style="--v:100;" aria-hidden="true"></span><span class="kpi-k">test drawings handled correctly</span></li>
+      <li class="kpi kpi-ok"><span class="kpi-v">1,000 / 1,000</span><span class="gauge gauge-ok" style="--v:100;" aria-hidden="true"></span><span class="kpi-k">clean drawings priced to the cent</span></li>
+      <li class="kpi kpi-ok"><span class="kpi-v">1,000 / 1,000</span><span class="gauge gauge-ok" style="--v:100;" aria-hidden="true"></span><span class="kpi-k">drawing problems caught and held for a person</span></li>
+      <li class="kpi kpi-ok"><span class="kpi-v">0</span><span class="gauge gauge-ok" style="--v:0;" aria-hidden="true"></span><span class="kpi-k">wrong prices sent out</span></li>
+      <li class="kpi kpi-fault"><span class="kpi-v">752 / 2,000</span><span class="gauge gauge-fault" style="--v:37.6;" aria-hidden="true"></span><span class="kpi-k">handled correctly by an unchecked calculation in the same test</span></li>
     </ul>
   </div>
   <div class="wrap view-tech">
     <ul class="kpis" aria-label="Headline results">
-      <li class="kpi kpi-ok"><span class="kpi-v">0 / 2,000</span><span class="gauge gauge-ok" style="--v:0;" aria-hidden="true"></span><span class="kpi-k">wrong releases, exact engine (0.00 %) · 0 false holds</span></li>
+      <li class="kpi kpi-ok"><span class="kpi-v">2,000 / 2,000</span><span class="gauge gauge-ok" style="--v:100;" aria-hidden="true"></span><span class="kpi-k">correct outcomes, exact engine: 1,000 clean sheets certified, 1,000 hazards held · 0 wrong releases · 0 false holds</span></li>
       <li class="kpi kpi-fault"><span class="kpi-v">1,248 / 2,000</span><span class="gauge gauge-fault" style="--v:62.4;" aria-hidden="true"></span><span class="kpi-k">wrong releases, <code>binary64</code> baseline (62.40 %) · 0 false holds</span></li>
       <li class="kpi kpi-ok"><span class="kpi-v">100.00 %</span><span class="gauge gauge-ok" style="--v:100;" aria-hidden="true"></span><span class="kpi-k">precision and recall over 1,000 planted hazards</span></li>
       <li class="kpi kpi-warn"><span class="kpi-v">251,318.94</span><span class="kpi-k">synthetic fixture blueprints / s, checked C11 <code>__int128</code> (N = 20,000)</span></li>
       <li class="kpi kpi-info"><span class="kpi-v">290 + 4</span><span class="gauge gauge-info" style="--v:100;" aria-hidden="true"></span><span class="kpi-k">Lean 4.36.0 theorems; zero <code>sorry</code>, zero custom <code>axiom</code></span></li>
     </ul>
   </div>
-  <div class="tape-zone" aria-hidden="true"><div class="tape"><div class="tape-track view-plain"><span>No silent wrong quotes</span><span>0 / 2,000 wrong quotes from this engine</span><span>1,248 / 2,000 from the unguarded baseline</span><span>100 % of planted problems caught</span><span>0 good drawings held back</span><span>294 machine-checked proofs</span><span>Synthetic test drawings · live pilot next</span><span>No silent wrong quotes</span><span>0 / 2,000 wrong quotes from this engine</span><span>1,248 / 2,000 from the unguarded baseline</span><span>100 % of planted problems caught</span><span>0 good drawings held back</span><span>294 machine-checked proofs</span><span>Synthetic test drawings · live pilot next</span></div><div class="tape-track view-tech"><span>Zero silent wrong quotes</span><span>ℚ · BigInt · Fraction · __int128</span><span>0 / 2,000 wrong releases</span><span>binary64 baseline: 1,248 / 2,000</span><span>Lean 4.36.0 · 290 + 4 theorems</span><span>496 / 496 Python ↔ C11 parity</span><span>Seeded synthetic corpora · partner pilot next</span><span>Zero silent wrong quotes</span><span>ℚ · BigInt · Fraction · __int128</span><span>0 / 2,000 wrong releases</span><span>binary64 baseline: 1,248 / 2,000</span><span>Lean 4.36.0 · 290 + 4 theorems</span><span>496 / 496 Python ↔ C11 parity</span><span>Seeded synthetic corpora · partner pilot next</span></div></div></div>
+  <div class="tape-zone" aria-hidden="true"><div class="tape"><div class="tape-track view-plain"><span>Never send a price it cannot check</span><span>2,000 / 2,000 test drawings handled correctly</span><span>1,000 / 1,000 clean drawings priced to the cent</span><span>1,000 / 1,000 problems caught and held</span><span>0 wrong prices sent out</span><span>294 computer-checked proofs</span><span>Made-up test drawings · real-drawing trial next</span><span>Never send a price it cannot check</span><span>2,000 / 2,000 test drawings handled correctly</span><span>1,000 / 1,000 clean drawings priced to the cent</span><span>1,000 / 1,000 problems caught and held</span><span>0 wrong prices sent out</span><span>294 computer-checked proofs</span><span>Made-up test drawings · real-drawing trial next</span></div><div class="tape-track view-tech"><span>2,000 / 2,000 correct outcomes</span><span>Zero silent wrong quotes</span><span>ℚ · BigInt · Fraction · __int128</span><span>0 / 2,000 wrong releases</span><span>binary64 baseline: 1,248 / 2,000</span><span>Lean 4.36.0 · 290 + 4 theorems</span><span>496 / 496 Python ↔ C11 parity</span><span>Seeded synthetic corpora · partner pilot next</span><span>2,000 / 2,000 correct outcomes</span><span>Zero silent wrong quotes</span><span>ℚ · BigInt · Fraction · __int128</span><span>0 / 2,000 wrong releases</span><span>binary64 baseline: 1,248 / 2,000</span><span>Lean 4.36.0 · 290 + 4 theorems</span><span>496 / 496 Python ↔ C11 parity</span><span>Seeded synthetic corpora · partner pilot next</span></div></div></div>
 </section>
 
 <!-- ============================== PLAIN ENGLISH ============================== -->
 <section class="section view-plain" id="plain-how" aria-labelledby="plain-how-h">
   <div class="wrap">
     <header class="section-head">
-      <p class="kicker"><span class="kicker-n">01</span>The problem, in plain terms</p>
+      <p class="kicker"><span class="kicker-n">01</span>The problem</p>
       <h2 id="plain-how-h">How it works</h2>
-      <p class="section-lead">Most estimating software stores drawing coordinates the way a pocket calculator stores decimals, with a fixed number of digits. At survey coordinates, that rounding quietly changes areas. Walls that nearly touch can merge or split. The software still prints a price, and the error surfaces later as a change order, a short shipment or a dispute.</p>
+      <p class="section-lead">This is about money: a wrong measurement becomes a wrong price, and the mistake turns up later as a change order, a short delivery or a dispute. Most estimating software stores each number with about 16 digits. That is plenty for small numbers. Survey drawings, though, place a building at its real position, so the corner positions are very large numbers. Working out an area multiplies those numbers together, and the last digits get rounded off. The area comes out wrong, sometimes by a lot, and the software prints a price anyway.</p>
     </header>
     <div class="grid-3 steps">
       <article class="card fail-card">
         <div class="step-ico"><svg viewBox="0 0 52 52" aria-hidden="true" focusable="false"><rect class="ico-a" x="6" y="22" width="40" height="22"/><path class="ico-a" d="M6 44 L46 22" stroke-dasharray="2 3"/><path class="ico-b" d="M6 12 H46 M6 7 V17 M46 7 V17 M16 12 V9 M26 12 V8 M36 12 V9"/><circle class="ico-f" cx="6" cy="22" r="2.4"/><circle class="ico-f" cx="46" cy="44" r="2.4"/></svg><span class="step-big" aria-hidden="true">01</span></div>
         <h3><span class="step-n">1</span>Measure exactly</h3>
-        <p>Every coordinate and area is kept as an exact fraction, so nothing is rounded away. A slab measured at survey coordinates gives the same area as the same slab measured at the origin.</p>
+        <p>Every corner position and every area is kept exact, with no rounding along the way. The same slab gives the same area wherever it sits on the drawing.</p>
       </article>
       <article class="card fail-card">
         <div class="step-ico"><svg viewBox="0 0 52 52" aria-hidden="true" focusable="false"><path class="ico-a" d="M36 12 H8 V42 H44 V20"/><circle class="ico-b" cx="40" cy="16" r="8"/><path class="ico-b" d="M40 2 V7 M40 25 V30 M26 16 H31 M49 16 H54"/><circle cx="40" cy="16" r="2.2" fill="#ff4b3e"/></svg><span class="step-big" aria-hidden="true">02</span></div>
         <h3><span class="step-n">2</span>Check the drawing</h3>
-        <p>Six kinds of problem stop a quote: a conflicting scale, an unclosed wall loop, overlapping areas, a label that could belong to two rooms, an item with no price, and mixed units or a half-cent tie with no rounding rule. Curved walls and arcs pass a separate geometry check before they are priced.</p>
+        <p>Six drawing checks run before any price. Does the scale bar agree with the printed sizes? Does every outline close? Does any outline cross itself or overlap another? Does each label belong to one area? Is every item on the price list? Do the units match? Curved walls get a seventh check.</p>
       </article>
       <article class="card fail-card">
         <div class="step-ico"><svg viewBox="0 0 52 52" aria-hidden="true" focusable="false"><path class="ico-a" d="M2 26 H12 M12 26 L18 14 H22 M12 26 L18 38 H22"/><rect class="ico-g" x="22" y="6" width="16" height="16"/><path class="ico-g" d="M26 14 l3 3 l6 -6"/><path class="ico-r" d="M27 30 H33 L37 34 V40 L33 44 H27 L23 40 V34 Z"/><path class="ico-r" d="M28.5 34 V40 M31.5 34 V40"/></svg><span class="step-big" aria-hidden="true">03</span></div>
-        <h3><span class="step-n">3</span>Quote, or hold</h3>
-        <p>A clean drawing gets a price to the cent. A drawing with a problem gets a hold notice with the exact location and the question an estimator needs answered.</p>
+        <h3><span class="step-n">3</span>Price it, or hold it</h3>
+        <p>If every check passes, you get a price to the cent with every step shown, ready for the customer. If a check fails, the customer quote is held. You still see a provisional price marked DO NOT SUBMIT, the spot on the drawing, and the question that needs an answer before any price goes out.</p>
       </article>
     </div>
   </div>
@@ -154,46 +156,73 @@ body[data-view] .view-toggle { display: none !important; }
 <section class="section section-alt view-plain" id="plain-proof" aria-labelledby="plain-proof-h">
   <div class="wrap">
     <header class="section-head">
-      <p class="kicker"><span class="kicker-n">02</span>Evidence, stated plainly</p>
+      <p class="kicker"><span class="kicker-n">02</span>Evidence</p>
       <h2 id="plain-proof-h">What we tested</h2>
-      <p class="section-lead">We built 2,000 test drawings: 1,000 clean floorplans and 1,000 with a planted problem. The unguarded baseline in this test, one deliberately incomplete comparator, released all 1,000 drawings it should have held and mispriced 248 clean ones, 1,248 wrong quotes in all. This engine released nothing wrongly, caught every planted problem, and held back no clean drawing.</p>
+      <p class="section-lead">The risk being tested is simple: will this tool ever send a wrong price, or price a drawing it should have held? A program built 2,000 test drawings: 1,000 clean floor plans and 1,000 with one problem planted in each. The engine handled all 2,000 correctly. It priced every clean drawing to the cent and held every drawing that had a problem. An unchecked calculation, the kind ordinary software does, got 752 of the 2,000 right.</p>
     </header>
     <div class="card duel" role="group" aria-labelledby="duel-h">
-      <h3 id="duel-h" class="sr-only">Wrong quotes out of 2,000 test drawings</h3>
+      <h3 id="duel-h" class="duel-h">Drawings handled correctly, out of 2,000</h3>
       <div class="duel-row">
-        <div class="duel-k">This engine<small>exact measurement + six checks</small></div>
-        <div class="duel-bar" role="img" aria-label="0 wrong quotes out of 2,000"><i class="seg-zero"></i></div>
-        <div class="duel-v ok">0 / 2,000</div>
+        <div class="duel-k">This engine<small>exact measuring + six checks</small></div>
+        <div class="duel-bar" role="img" aria-label="2,000 of 2,000 handled correctly: 1,000 clean drawings priced correctly and 1,000 problem drawings held"><i class="seg-ok" style="width:50%"></i><i class="seg-hold" style="width:50%"></i></div>
+        <div class="duel-v ok">2,000</div>
       </div>
       <div class="duel-row">
-        <div class="duel-k">Unguarded baseline<small>calculator-style rounding, no checks</small></div>
-        <div class="duel-bar" role="img" aria-label="1,248 wrong quotes out of 2,000: 248 clean drawings mispriced and 1,000 problem drawings released"><i class="seg-warn" style="width:12.4%"></i><i class="seg-fault" style="width:50%"></i></div>
-        <div class="duel-v fault">1,248 / 2,000</div>
+        <div class="duel-k">Unchecked calculation<small>ordinary rounding, no checks</small></div>
+        <div class="duel-bar" role="img" aria-label="752 of 2,000 handled correctly. Wrong: 248 clean drawings priced wrongly and 1,000 problem drawings priced instead of held"><i class="seg-ok" style="width:37.6%"></i><i class="seg-warn" style="width:12.4%"></i><i class="seg-fault" style="width:50%"></i></div>
+        <div class="duel-v fault">752</div>
       </div>
       <div class="duel-scale" aria-hidden="true"><div><span>0</span><span>500</span><span>1,000</span><span>1,500</span><span>2,000</span></div></div>
       <ul class="legend legend-static">
-        <li><span class="sw sw-bar-warn" aria-hidden="true"></span>248 clean drawings mispriced</li>
-        <li><span class="sw sw-bar-fault" aria-hidden="true"></span>1,000 problem drawings released instead of held</li>
+        <li><span class="sw sw-bar-ok" aria-hidden="true"></span>Clean drawing priced correctly</li>
+        <li><span class="sw sw-bar-hold" aria-hidden="true"></span>Problem drawing held for a person</li>
+        <li><span class="sw sw-bar-warn" aria-hidden="true"></span>Clean drawing priced wrongly (248)</li>
+        <li><span class="sw sw-bar-fault" aria-hidden="true"></span>Problem drawing priced instead of held (1,000)</li>
       </ul>
     </div>
     <div class="grid-3">
       <article class="card metric metric-ok metric-big">
-        <p class="metric-v mono">0 / 2,000</p>
-        <p class="metric-k">Wrong quotes, this engine</p>
-        <p class="metric-d">Every clean drawing priced correctly. Every planted problem held for review.</p>
+        <p class="metric-v mono">2,000 / 2,000</p>
+        <p class="metric-k">Handled correctly by this engine</p>
+        <p class="metric-d">All 1,000 clean drawings priced to the cent. All 1,000 problem drawings held for a person. No wrong price went out, and no clean drawing was held by mistake.</p>
       </article>
       <article class="card metric metric-fault metric-big">
-        <p class="metric-v mono">1,248 / 2,000</p>
-        <p class="metric-k">Wrong quotes, unguarded baseline</p>
-        <p class="metric-d">0 incorrect releases in 2,000 synthetic tests. The unguarded baseline released 1,000 cases it should have held and mispriced 248 clean cases. It is one deliberately incomplete comparator, not a claim about production estimators.</p>
+        <p class="metric-v mono">752 / 2,000</p>
+        <p class="metric-k">Handled correctly by the unchecked calculation</p>
+        <p class="metric-d">It priced 248 clean drawings wrongly and sent a price for all 1,000 drawings it should have held: 1,248 wrong prices in all. It is one simple comparison built for this test, not a claim about any product on the market.</p>
       </article>
       <article class="card metric metric-big">
         <p class="metric-v mono">294</p>
-        <p class="metric-k">Machine-checked proofs</p>
-        <p class="metric-d">The core measurement and hold rules are proved in Lean, a proof checker, rather than only tested.</p>
+        <p class="metric-k">Maths proofs checked by computer</p>
+        <p class="metric-d">The core measuring and holding rules are checked by computer, step by step. A test covers the cases we tried. A proof covers every case. The Engineering view lists them one by one.</p>
       </article>
     </div>
-    <p class="section-lead">The test drawings are synthetic, built to include the hard cases. Live contractor drawings are the next step, and the page says so wherever a number appears. The Engineering view carries the full method, the statistics and the proof ledger.</p>
+
+    <div class="sources-block" id="plain-sources">
+      <h3 class="sub-head">Where these numbers come from</h3>
+      <dl class="src-list">
+        <div class="src-item">
+          <dt>The 2,000 test drawings</dt>
+          <dd>A program builds them from a fixed starting number, so anyone can rebuild the same set and get the same result. The correct area of each clean drawing is worked out separately, and this tool’s answer is compared with it. The code and the <a href="https://github.com/aska-physical/blueprint-quote-engine/blob/e650a2338eb9bc4021124f58788b159f901e94ab/engine/ambiguity_kantorovich/results/benchmark_summary.json" rel="noopener">results file</a> are in a folder that is part of separate work still under review, so the link points at a fixed copy that will not move. The Engineering view has the folder name and the command that runs the test again.</dd>
+        </div>
+        <div class="src-item">
+          <dt>The 752 for the unchecked calculation</dt>
+          <dd>The same 2,000 drawings run through the same area and price formulas, using ordinary rounded numbers and no checks. It got 752 clean drawings right, 248 clean drawings wrong, and sent a price for all 1,000 problem drawings.</dd>
+        </div>
+        <div class="src-item">
+          <dt>Every price in the demo</dt>
+          <dd>Worked out live in this page, in your browser, from the drawing and the numbers you type. Nothing is fetched from a server. The contractor calculation shows each step: quantity, unit rate, base amount, waste, overhead, profit, tax and mobilisation, and the steps add up to the total.</dd>
+        </div>
+        <div class="src-item">
+          <dt>The 294 proofs</dt>
+          <dd>48 in this project and 246 in three related projects. The Engineering view lists them one by one.</dd>
+        </div>
+        <div class="src-item">
+          <dt>What the tests do not cover yet</dt>
+          <dd>The test drawings are made up, built to include the hard cases. Real contractor drawings are the next step.</dd>
+        </div>
+      </dl>
+    </div>
   </div>
 </section>
 
@@ -203,7 +232,7 @@ body[data-view] .view-toggle { display: none !important; }
     <header class="section-head">
       <p class="kicker"><span class="kicker-n">01</span>Failure mode and architecture</p>
       <h2 id="overview-h">Overview</h2>
-      <p class="section-lead">Standard parsers convert drawing coordinates into IEEE-754 <code>binary64</code>, a 53-bit significand in which consecutive integers are exact only up to 2<sup>53</sup> = 9,007,199,254,740,992, then evaluate Shoelace areas, orientation predicates, curve intersections and discrete bill-of-materials boundaries without interval or topological guards.</p>
+      <p class="section-lead">Ordinary software keeps about 16 significant digits per coordinate, which is not enough once survey-sized numbers are multiplied together. Standard parsers convert drawing coordinates into IEEE-754 <code>binary64</code>, a 53-bit significand in which consecutive integers are exact only up to 2<sup>53</sup> = 9,007,199,254,740,992, then evaluate Shoelace areas, orientation predicates, curve intersections and discrete bill-of-materials boundaries without interval or topological guards.</p>
     </header>
 
     <div class="grid-3">
@@ -243,6 +272,7 @@ body[data-view] .view-toggle { display: none !important; }
         <h4>Six-class fail-closed ambiguity detector and exact Newton–Kantorovich certifier</h4>
         <p>Independent, zero-shared-code Python <code>Fraction</code> and checked C11 <code>__int128</code> engines certify linear takeoffs, circular arc fillets, quadratic Bézier walls and 2D rigid scale-fit registrations, backed by <strong>44</strong> Pure-<code>Init</code> Lean 4.36.0 soundness theorems.</p>
         <ul class="paths"><li>engine/ambiguity_kantorovich/</li></ul>
+        <p>Benchmark rerun: <code>bash engine/ambiguity_kantorovich/check.sh --with-bench</code>, run from the repository root. That folder is part of separate work still under review, so the command applies once that work is in. Until then, check out the fixed commit <code>e650a2338eb9bc4021124f58788b159f901e94ab</code> and run it there. The <a href="https://github.com/aska-physical/blueprint-quote-engine/blob/e650a2338eb9bc4021124f58788b159f901e94ab/engine/ambiguity_kantorovich/results/benchmark_summary.json" rel="noopener">results file</a> at that commit is the one the plain view links to. Seed <code>20261214</code>, <span class="mono">N = 2,000</span>.</p>
       </li>
       <li class="card layer">
         <p class="layer-n mono">L3</p>
@@ -272,7 +302,7 @@ body[data-view] .view-toggle { display: none !important; }
     <header class="section-head">
       <p class="kicker"><span class="kicker-n">02</span>Exact-rational ambiguity and Kantorovich benchmark</p>
       <h2 id="bench-h">Benchmarks</h2>
-      <p class="section-lead"><span class="mono">N = 2,000</span>, <span class="mono">seed = 20261214</span>. The corpus pairs <strong>1,000</strong> clean multi-room floorplans (15°/30°/45° rotated wings, circular arc fillets, quadratic Bézier walls; 25 % shifted to UTM (5 × 10<sup>8</sup>, 4 × 10<sup>8</sup>); graded against an independent closed-form analytic ground-truth oracle) with <strong>1,000</strong> planted hazards across all seven failure buckets: 6 ambiguity classes × 143 sheets plus 142 Kantorovich geometry-review sheets.</p>
+      <p class="section-lead">A program built 2,000 test drawings, half clean and half with one planted problem, and both engines ran on every one. The exact engine got all 2,000 right. <span class="mono">N = 2,000</span>, <span class="mono">seed = 20261214</span>. The corpus pairs <strong>1,000</strong> clean multi-room floorplans (15°/30°/45° rotated wings, circular arc fillets, quadratic Bézier walls; 25 % shifted to UTM (5 × 10<sup>8</sup>, 4 × 10<sup>8</sup>); graded against an independent closed-form analytic ground-truth oracle) with <strong>1,000</strong> planted hazards across all seven failure buckets: 6 ambiguity classes × 143 sheets plus 142 Kantorovich geometry-review sheets.</p>
     </header>
 
     <div class="grid-7-5">
@@ -361,36 +391,37 @@ body[data-view] .view-toggle { display: none !important; }
 <section class="section" id="demo" aria-label="Interactive demo">
   <div class="wrap">
     <header class="section-head">
-      <p class="kicker view-plain"><span class="kicker-n">03</span>See the checks run</p>
+      <p class="kicker view-plain"><span class="kicker-n">03</span>See it work</p>
       <h2 class="view-plain" id="demo-plain-h">Try it: six drawings</h2>
-      <p class="section-lead view-plain">Each scenario runs in this page. One drawing is clean and gets a price. Five have a problem and get held, by four different checks. Switch the coordinate frame to survey coordinates and watch the ordinary calculation drift while the exact one holds. These are synthetic test drawings, built to show the checks. The demo checks straight-line geometry only. It is not a live PDF-to-bid run.</p>
+      <p class="section-lead view-plain">Pick a drawing. Drawing 1 is clean and gets a price you can send. Each of the other five has a problem, so the customer quote is held, but you still see a provisional price and the question that has to be answered first. Type your own price per m² for drawings 1 to 5. Change your markups and every figure updates, including the house examples below the demo. The drawings are made-up examples with straight walls, not a real job.</p>
       <p class="kicker view-tech"><span class="kicker-n">03</span>Exact BigInt rationals against IEEE-754 binary64, live</p>
       <h2 class="view-tech" id="demo-h">Interactive Demo</h2>
-      <p class="section-lead view-tech">This interaction is a synthetic straight-line demo, not a bid or a PDF-to-quote run: every primitive is a straight segment, so Stage 2 runs with zero curved primitives and <var>h</var> = 0, and Stage 3 prices a single-point interval from the exact area. The nonlinear Kantorovich certifier and a nontrivial price interval are exercised in the section 02 benchmark corpus. Each scenario runs in this page through two evaluators on identical vertices: an exact rational engine on native <code>BigInt</code>, and a naive parser that converts every coordinate with <code>Number(num) / Number(den)</code> and evaluates the same Shoelace, <code>orient2d</code> and quote formulas unguarded. Changing the scenario, the coordinate frame or the unit rate recomputes every figure.</p>
+      <p class="section-lead view-tech">This interaction is a synthetic straight-line demo, not a bid or a PDF-to-quote run: every primitive is a straight segment, so Stage 2 runs with zero curved primitives and <var>h</var> = 0, and Stage 3 prices a single-point interval from the exact area. The nonlinear Kantorovich certifier and a nontrivial price interval are exercised in the section 02 benchmark corpus. Each scenario runs in this page through two evaluators on identical vertices: an exact rational engine on native <code>BigInt</code>, and a naive parser that converts every coordinate with <code>Number(num) / Number(den)</code> and evaluates the same Shoelace, <code>orient2d</code> and quote formulas unguarded. Changing the scenario, the coordinate frame, the unit rate or any contractor markup recomputes every figure. The contractor calculation prints the exact quote line by line; on a hold it prints a provisional total for each reading of the drawing and the customer quote stays withheld.</p>
     </header>
 
     <div id="demo-app" class="demo">
-      <div class="demo-tabs" role="tablist" aria-label="Blueprint scenarios">
-        <button type="button" role="tab" id="tab-s1" data-scenario="s1" aria-selected="true" aria-controls="demo-stage"><span class="tab-n mono">1</span><span class="tab-t">Clean UTM footprint</span><span class="tab-v mono" data-verdict="s1">CERTIFIED</span></button>
-        <button type="button" role="tab" id="tab-s2" data-scenario="s2" aria-selected="false" aria-controls="demo-stage" tabindex="-1"><span class="tab-n mono">2</span><span class="tab-t">Near-collinear sliver</span><span class="tab-v mono" data-verdict="s2">HOLD · 1 class</span></button>
-        <button type="button" role="tab" id="tab-s3" data-scenario="s3" aria-selected="false" aria-controls="demo-stage" tabindex="-1"><span class="tab-n mono">3</span><span class="tab-t">Self-intersecting bowtie</span><span class="tab-v mono" data-verdict="s3">HOLD · 1 class</span></button>
-        <button type="button" role="tab" id="tab-s4" data-scenario="s4" aria-selected="false" aria-controls="demo-stage" tabindex="-1"><span class="tab-n mono">4</span><span class="tab-t">Unclosed wall loop</span><span class="tab-v mono" data-verdict="s4">HOLD · 1 class</span></button>
-        <button type="button" role="tab" id="tab-s5" data-scenario="s5" aria-selected="false" aria-controls="demo-stage" tabindex="-1"><span class="tab-n mono">5</span><span class="tab-t">Overlapping zones</span><span class="tab-v mono" data-verdict="s5">HOLD · 1 class</span></button>
-        <button type="button" role="tab" id="tab-s6" data-scenario="s6" aria-selected="false" aria-controls="demo-stage" tabindex="-1"><span class="tab-n mono">6</span><span class="tab-t">Unit / scale mismatch</span><span class="tab-v mono" data-verdict="s6">HOLD · 2 classes</span></button>
+      <div class="demo-tabs" role="tablist" aria-label="Test drawings">
+        <button type="button" role="tab" id="tab-s1" data-scenario="s1" aria-selected="true" aria-controls="demo-stage"><span class="tab-n mono">1</span><span class="tab-t">Clean L-shaped slab</span><span class="tab-v mono" data-verdict="s1">Ready to quote</span></button>
+        <button type="button" role="tab" id="tab-s2" data-scenario="s2" aria-selected="false" aria-controls="demo-stage" tabindex="-1"><span class="tab-n mono">2</span><span class="tab-t">A line that almost bends</span><span class="tab-v mono" data-verdict="s2">On hold</span></button>
+        <button type="button" role="tab" id="tab-s3" data-scenario="s3" aria-selected="false" aria-controls="demo-stage" tabindex="-1"><span class="tab-n mono">3</span><span class="tab-t">Outline crosses itself</span><span class="tab-v mono" data-verdict="s3">On hold</span></button>
+        <button type="button" role="tab" id="tab-s4" data-scenario="s4" aria-selected="false" aria-controls="demo-stage" tabindex="-1"><span class="tab-n mono">4</span><span class="tab-t">Outline with a 2 mm gap</span><span class="tab-v mono" data-verdict="s4">On hold</span></button>
+        <button type="button" role="tab" id="tab-s5" data-scenario="s5" aria-selected="false" aria-controls="demo-stage" tabindex="-1"><span class="tab-n mono">5</span><span class="tab-t">Two zones overlap</span><span class="tab-v mono" data-verdict="s5">On hold</span></button>
+        <button type="button" role="tab" id="tab-s6" data-scenario="s6" aria-selected="false" aria-controls="demo-stage" tabindex="-1"><span class="tab-n mono">6</span><span class="tab-t">Scale and units disagree</span><span class="tab-v mono" data-verdict="s6">On hold</span></button>
       </div>
 
       <div class="demo-controls">
         <div class="seg" role="group" aria-labelledby="frame-label">
-          <span id="frame-label" class="ctl-label">Coordinate frame</span>
+          <span id="frame-label" class="ctl-label">Where the drawing sits</span>
           <div class="seg-buttons">
-            <button type="button" data-frame="local" aria-pressed="false">Local Origin <span class="mono">(0, 0)</span></button>
-            <button type="button" data-frame="utm" aria-pressed="true">UTM Survey <span class="mono">(500,000,000, 400,000,000)</span></button>
+            <button type="button" data-frame="local" aria-pressed="false">Near zero <span class="mono">(0, 0)</span></button>
+            <button type="button" data-frame="utm" aria-pressed="true">Survey coordinates <span class="mono">(500,000,000, 400,000,000)</span></button>
           </div>
+          <p class="ctl-note">Survey drawings use very large coordinates. Large numbers are where ordinary software starts rounding. This tool gives the same answer in both places.</p>
         </div>
         <div class="rate">
-          <label class="ctl-label" for="rate-input">Concrete / flooring unit rate</label>
-          <div class="rate-field"><span class="rate-affix" aria-hidden="true">$</span><input id="rate-input" class="mono" type="text" inputmode="decimal" value="185.00" autocomplete="off" spellcheck="false" aria-describedby="rate-note rate-msg"><span class="rate-affix" aria-hidden="true">/ m²</span></div>
-          <p id="rate-note" class="ctl-note">SKU CONC-SLAB-M2 · $185.00 / m²</p>
+          <label class="ctl-label" for="rate-input">Concrete price per m², before markups and tax</label>
+          <div class="rate-field"><span class="rate-affix" aria-hidden="true">$</span><input id="rate-input" class="mono" type="text" inputmode="decimal" value="195.00" autocomplete="off" spellcheck="false" aria-describedby="rate-note rate-msg"><span class="rate-affix" aria-hidden="true">/ m²</span></div>
+          <p id="rate-note" class="ctl-note">Used for drawings 1 to 5. Markups and tax are added in your calculation below.</p>
           <p id="rate-msg" class="ctl-error" role="alert"></p>
         </div>
       </div>
@@ -399,38 +430,213 @@ body[data-view] .view-toggle { display: none !important; }
         <div class="demo-grid">
           <figure class="card demo-figure">
             <figcaption>
-              <h3 id="demo-title">Scenario 1 · Clean UTM survey footprint</h3>
-              <p id="demo-brief">Orthogonal L-shaped concrete slab, 18 × 10 + 11 × 6 = 246.00 m² (exact 2A = 492).</p>
-              <p id="demo-expect" class="muted small"></p>
+              <h3 id="demo-title">Drawing 1 · Clean L-shaped slab</h3>
+              <p id="demo-brief" class="view-plain">An L-shaped concrete slab with nothing wrong with the drawing. Every check passes, so it gets a price you can send.</p>
+              <p id="demo-brief-tech" class="view-tech">Clean UTM survey footprint. Orthogonal L-shaped concrete slab, 18 × 10 + 11 × 6 = 246.00 m² (exact 2A = 492).</p>
+              <p id="demo-expect" class="muted small view-tech"></p>
             </figcaption>
             <div id="demo-svg" class="demo-svg"></div>
             <ul id="demo-legend" class="legend"></ul>
           </figure>
           <div class="card trace-card">
-            <h3>Pipeline trace</h3>
-            <div id="demo-trace"><p class="muted">The trace appears once the exact engine has run.</p></div>
+            <h3 class="view-plain">The six drawing checks</h3>
+            <div id="demo-checks" class="view-plain"><p class="muted">The checks appear once the engine has run.</p></div>
+            <h3 class="view-tech">Pipeline trace</h3>
+            <div id="demo-trace" class="view-tech"><p class="muted">The trace appears once the exact engine has run.</p></div>
           </div>
         </div>
 
-        <div class="compare">
-          <section class="card panel panel-exact" aria-labelledby="pe-h">
-            <h3 id="pe-h">Exact BigInt Rational Engine</h3>
-            <div id="panel-exact-body"></div>
+        <div class="compare compare-quote">
+          <section class="card panel panel-contractor" aria-labelledby="pc-h">
+            <h3 id="pc-h">Contractor calculation <small>your check before you submit</small></h3>
+            <p class="panel-lead">Only you see this. Change any markup and every figure on the page updates.</p>
+            <fieldset class="markups">
+              <legend class="ctl-label">Your markups</legend>
+              <div class="mk-grid">
+                <label class="mk"><span>Waste allowance</span><span class="mk-field"><input id="mk-waste" class="mono" type="text" inputmode="decimal" value="5" autocomplete="off" spellcheck="false" aria-describedby="mk-msg"><span class="mk-affix" aria-hidden="true">%</span></span></label>
+                <label class="mk"><span>Overhead</span><span class="mk-field"><input id="mk-overhead" class="mono" type="text" inputmode="decimal" value="10" autocomplete="off" spellcheck="false" aria-describedby="mk-msg"><span class="mk-affix" aria-hidden="true">%</span></span></label>
+                <label class="mk"><span>Profit</span><span class="mk-field"><input id="mk-profit" class="mono" type="text" inputmode="decimal" value="8" autocomplete="off" spellcheck="false" aria-describedby="mk-msg"><span class="mk-affix" aria-hidden="true">%</span></span></label>
+                <label class="mk"><span>Tax</span><span class="mk-field"><input id="mk-tax" class="mono" type="text" inputmode="decimal" value="7" autocomplete="off" spellcheck="false" aria-describedby="mk-msg"><span class="mk-affix" aria-hidden="true">%</span></span></label>
+                <label class="mk"><span>Mobilisation</span><span class="mk-field"><span class="mk-affix" aria-hidden="true">$</span><input id="mk-mobilisationCents" class="mono" type="text" inputmode="decimal" value="250.00" autocomplete="off" spellcheck="false" aria-describedby="mk-msg"></span></label>
+              </div>
+              <p id="mk-msg" class="ctl-error" role="alert"></p>
+            </fieldset>
+            <div id="contractor-body"></div>
           </section>
-          <section class="card panel panel-float" aria-labelledby="pf-h">
-            <h3 id="pf-h">Naive IEEE-754 binary64 Parser</h3>
-            <div id="panel-float-body"></div>
+          <section class="card panel panel-customer" aria-labelledby="pq-h">
+            <h3 id="pq-h">Customer quote</h3>
+            <p class="panel-lead">What the customer sees: one final price. Your markups are inside it, not itemised.</p>
+            <div id="customer-body"></div>
           </section>
         </div>
 
-        <section class="card readout-card" aria-labelledby="ro-h">
+        <section class="card panel panel-float" aria-labelledby="pf-h">
+          <h3 id="pf-h">Unchecked ordinary calculation (wrong example) <span class="tech-tag">IEEE-754 binary64</span></h3>
+          <div id="panel-float-body"></div>
+        </section>
+
+        <section class="card readout-card view-tech" aria-labelledby="ro-h">
           <h3 id="ro-h">Raw exact rational readout</h3>
+          <h4 class="panel-sub">Exact witnesses</h4>
+          <div id="demo-witness"></div>
           <div id="demo-readout"></div>
         </section>
         <p id="demo-status" class="sr-only" aria-live="polite"></p>
       </div>
-      <noscript><p class="card noscript">The demo computes in JavaScript. With scripts enabled, both evaluators run locally in this page; nothing is fetched from a server.</p></noscript>
+      <noscript><p class="card noscript">The demo works out its prices in JavaScript. With scripts turned on, everything runs inside this page. Nothing is fetched from a server.</p></noscript>
     </div>
+  </div>
+</section>
+
+
+<!-- ============================== WALLS AND RAILING ============================== -->
+<section class="section" id="house" aria-labelledby="house-h">
+  <div class="wrap">
+    <header class="section-head">
+      <p class="kicker"><span class="kicker-n">04</span>More of the house</p>
+      <h2 id="house-h">The rest of the house, priced the same way</h2>
+      <p class="section-lead">A floor area is only one line of a house quote. These examples work through the rest of one made-up house, 12 m by 10 m in plan: walls, railing, ceiling, roof, counted items, materials, electrical wiring, plumbing, drainage and heating and cooling. Every panel uses the same build-up as the demo above, quantity times rate, then waste, overhead, profit, tax and mobilisation. Change your markups in the demo and these totals update too. The rates here are examples, not a price list. Each panel stands alone, so each carries its own mobilisation. The summary at the end brings the priced lines together with mobilisation charged once. Percentages use the exact running subtotal. Shown lines are rounded to the cent and add up to the total.</p>
+    </header>
+    <div class="grid-2">
+      <article class="card panel panel-contractor" aria-labelledby="house-walls-h">
+        <h3 id="house-walls-h">Wall with openings <small>contractor calculation</small></h3>
+        <p class="panel-lead">One straight wall, 12 m long and 3 m high, with one door and two windows. Openings come out before pricing, so the customer is not charged for wall that is not there.</p>
+        <div id="house-walls-body">
+          <div class="bu-wrap"><table class="buildup"><caption class="sr-only">Wall quantity and price build-up</caption><tbody>
+            <tr><th scope="row">Wall before openings<span class="bu-sub">12 m × 3 m</span></th><td>36.00 m²</td></tr>
+            <tr><th scope="row">Less one door<span class="bu-sub">1.0 m × 2.1 m</span></th><td>−2.10 m²</td></tr>
+            <tr><th scope="row">Less two windows<span class="bu-sub">2 × (1.5 m × 1.2 m)</span></th><td>−3.60 m²</td></tr>
+            <tr class="bu-base"><th scope="row">Net wall area to price<span class="bu-sub">36.00 − 2.10 − 3.60</span></th><td>30.30 m²</td></tr>
+            <tr><th scope="row">Unit rate<span class="bu-sub">example wall finish rate, before markups and tax</span></th><td>$85.00 per m²</td></tr>
+            <tr class="bu-base"><th scope="row">Base amount<span class="bu-sub">quantity × rate: 30.30 × $85.00</span></th><td>$2,575.50</td></tr>
+            <tr><th scope="row">+ Waste allowance 5%</th><td>+$128.78<span class="bu-sub">running total $2,704.28</span></td></tr>
+            <tr><th scope="row">+ Overhead 10%</th><td>+$270.42<span class="bu-sub">running total $2,974.70</span></td></tr>
+            <tr><th scope="row">+ Profit 8%</th><td>+$237.98<span class="bu-sub">running total $3,212.68</span></td></tr>
+            <tr><th scope="row">+ Tax 7%</th><td>+$224.89<span class="bu-sub">running total $3,437.57</span></td></tr>
+            <tr><th scope="row">+ Mobilisation<span class="bu-sub">flat fee to bring crew and equipment to site</span></th><td>+$250.00</td></tr>
+            <tr class="bu-total"><th scope="row">Total</th><td>$3,687.57</td></tr>
+          </tbody></table></div>
+          <p class="panel-note">Customer sees one line: wall finish, 30.30 m², <strong class="mono">$3,687.57</strong> including tax. Your markups stay in your calculation.</p>
+        </div>
+      </article>
+      <article class="card panel panel-contractor" aria-labelledby="house-railing-h">
+        <h3 id="house-railing-h">Railing run <small>contractor calculation</small></h3>
+        <p class="panel-lead">One straight porch railing run, 14 ft long, with a drop of 4 ft to the ground. Posts are counted by rule, not guessed, because one missing post is a safety problem and a failed inspection.</p>
+        <div id="house-railing-body">
+          <div class="bu-wrap"><table class="buildup"><caption class="sr-only">Railing post count and price build-up</caption><tbody>
+            <tr><th scope="row">Run length</th><td>14 ft 0 in</td></tr>
+            <tr><th scope="row">Posts<span class="bu-sub">one at each end, plus posts between so no gap is over 6 ft</span></th><td>4 posts</td></tr>
+            <tr><th scope="row">Spaces between posts<span class="bu-sub">14 ft ÷ 3 spaces, nearest half inch</span></th><td>3 spaces of 4 ft 8 in</td></tr>
+            <tr><th scope="row">Heights<span class="bu-sub">drop of 4 ft, up to 6 ft band</span></th><td>36 in railing / 37 in posts</td></tr>
+            <tr><th scope="row">Quantity to price</th><td>14.00 ft</td></tr>
+            <tr><th scope="row">Unit rate<span class="bu-sub">example railing rate including posts, before markups and tax</span></th><td>$180.00 per ft</td></tr>
+            <tr class="bu-base"><th scope="row">Base amount<span class="bu-sub">quantity × rate: 14 × $180.00</span></th><td>$2,520.00</td></tr>
+            <tr><th scope="row">+ Waste allowance 5%</th><td>+$126.00<span class="bu-sub">running total $2,646.00</span></td></tr>
+            <tr><th scope="row">+ Overhead 10%</th><td>+$264.60<span class="bu-sub">running total $2,910.60</span></td></tr>
+            <tr><th scope="row">+ Profit 8%</th><td>+$232.85<span class="bu-sub">running total $3,143.45</span></td></tr>
+            <tr><th scope="row">+ Tax 7%</th><td>+$220.04<span class="bu-sub">running total $3,363.49</span></td></tr>
+            <tr><th scope="row">+ Mobilisation<span class="bu-sub">flat fee to bring crew and equipment to site</span></th><td>+$250.00</td></tr>
+            <tr class="bu-total"><th scope="row">Total</th><td>$3,613.49</td></tr>
+          </tbody></table></div>
+          <p class="panel-note">Customer sees one line: porch railing, 14 ft with 4 posts, <strong class="mono">$3,613.49</strong> including tax. Anchors are not in this price. The installer supplies them.</p>
+        </div>
+      </article>
+    </div>
+    <div class="grid-2">
+      <article class="card panel panel-contractor" aria-labelledby="house-ceiling-h">
+        <h3 id="house-ceiling-h">Ceiling <small>contractor calculation</small></h3>
+        <p class="panel-lead">One flat ceiling over the whole example house. The area comes straight from the room size in plan, so the customer can check it with a tape measure.</p>
+        <div id="house-ceiling-body">
+          <div class="bu-wrap"><table class="buildup"><caption class="sr-only">Ceiling quantity and price build-up</caption><tbody><tr><th scope="row">Room size in plan<span class="bu-sub">the whole example house, 12 m × 10 m</span></th><td>12 m × 10 m</td></tr><tr class="bu-base"><th scope="row">Ceiling area to price<span class="bu-sub">12 × 10, no openings taken out in this example</span></th><td>120.00 m²</td></tr><tr><th scope="row">Unit rate<span class="bu-sub">example ceiling finish rate, supplied and installed, before markups and tax</span></th><td>$45.00 per m²</td></tr><tr class="bu-base"><th scope="row">Base amount<span class="bu-sub">quantity × rate: 120.00 × $45.00</span></th><td>$5,400.00</td></tr><tr><th scope="row">+ Waste allowance 5%</th><td>+$270.00<span class="bu-sub">running total $5,670.00</span></td></tr><tr><th scope="row">+ Overhead 10%</th><td>+$567.00<span class="bu-sub">running total $6,237.00</span></td></tr><tr><th scope="row">+ Profit 8%</th><td>+$498.96<span class="bu-sub">running total $6,735.96</span></td></tr><tr><th scope="row">+ Tax 7%</th><td>+$471.52<span class="bu-sub">running total $7,207.48</span></td></tr><tr><th scope="row">+ Mobilisation<span class="bu-sub">flat fee to bring crew and equipment to site</span></th><td>+$250.00</td></tr><tr class="bu-total"><th scope="row">Total</th><td>$7,457.48</td></tr></tbody></table></div><p class="panel-note">Customer sees one line: ceiling finish, 120.00 m², <strong class="mono">$7,457.48</strong> including tax.</p>
+        </div>
+      </article>
+      <article class="card panel panel-contractor" aria-labelledby="house-roof-h">
+        <h3 id="house-roof-h">Roof <small>contractor calculation</small></h3>
+        <p class="panel-lead">A pitched roof is bigger than the flat area under it. Pricing the flat area would undercharge every time, so the pitch is worked into the area step by step.</p>
+        <div id="house-roof-body">
+          <div class="bu-wrap"><table class="buildup"><caption class="sr-only">Roof quantity and price build-up</caption><tbody><tr><th scope="row">Roof size in plan<span class="bu-sub">12 m × 10 m, measured flat from above</span></th><td>120.00 m²</td></tr><tr><th scope="row">Pitch<span class="bu-sub">rises 5 for every 12 across, so the sloped length is 13 for every 12 across</span></th><td>5 up in 12 across</td></tr><tr><th scope="row">Pitch factor<span class="bu-sub">13 ÷ 12 = 1.0833, shown rounded; the area below uses the exact fraction</span></th><td>13/12</td></tr><tr class="bu-base"><th scope="row">Sloped roof area to price<span class="bu-sub">120.00 × 13 ÷ 12, exact, no rounding needed</span></th><td>130.00 m²</td></tr><tr><th scope="row">Unit rate<span class="bu-sub">example roof covering rate, supplied and installed, before markups and tax</span></th><td>$95.00 per m²</td></tr><tr class="bu-base"><th scope="row">Base amount<span class="bu-sub">quantity × rate: 130.00 × $95.00</span></th><td>$12,350.00</td></tr><tr><th scope="row">+ Waste allowance 5%</th><td>+$617.50<span class="bu-sub">running total $12,967.50</span></td></tr><tr><th scope="row">+ Overhead 10%</th><td>+$1,296.75<span class="bu-sub">running total $14,264.25</span></td></tr><tr><th scope="row">+ Profit 8%</th><td>+$1,141.14<span class="bu-sub">running total $15,405.39</span></td></tr><tr><th scope="row">+ Tax 7%</th><td>+$1,078.38<span class="bu-sub">running total $16,483.77</span></td></tr><tr><th scope="row">+ Mobilisation<span class="bu-sub">flat fee to bring crew and equipment to site</span></th><td>+$250.00</td></tr><tr class="bu-total"><th scope="row">Total</th><td>$16,733.77</td></tr></tbody></table></div><p class="panel-note">Customer sees one line: roof covering, 130.00 m² sloped area, <strong class="mono">$16,733.77</strong> including tax. Overhangs, ridges and flashing are not in this example.</p>
+        </div>
+      </article>
+    </div>
+    <div class="grid-2">
+      <article class="card panel panel-contractor" aria-labelledby="house-counted-h">
+        <h3 id="house-counted-h">Counted items <small>contractor calculation</small></h3>
+        <p class="panel-lead">Some things are counted, not measured: doors, windows, a stair flight, light fittings. Each count says where it came from, so it can be spot-checked against the drawing.</p>
+        <div id="house-counted-body">
+          <div class="bu-wrap"><table class="buildup"><caption class="sr-only">Counted items and price build-up</caption><tbody><tr><th scope="row">Internal doors, supplied<span class="bu-sub">6 doors from the floor plan example: hall, bedrooms, bathroom</span></th><td>6 × $450.00 each<span class="bu-sub">= $2,700.00</span></td></tr><tr><th scope="row">Windows, supplied<span class="bu-sub">8 windows from the elevations example, all one size</span></th><td>8 × $650.00 each<span class="bu-sub">= $5,200.00</span></td></tr><tr><th scope="row">Stair flight, supplied<span class="bu-sub">1 straight flight from the stair section example</span></th><td>1 × $2,800.00 per flight<span class="bu-sub">= $2,800.00</span></td></tr><tr><th scope="row">Light fittings, supplied<span class="bu-sub">4 feature fittings from the electrical sheet example; the other 8 light points take plain fittings that are not priced here, and all wiring is in the electrical panel</span></th><td>4 × $180.00 each<span class="bu-sub">= $720.00</span></td></tr><tr class="bu-base"><th scope="row">Base amount<span class="bu-sub">the four supply lines above added together, before markups and tax</span></th><td>$11,420.00</td></tr><tr><th scope="row">+ Waste allowance 5%</th><td>+$571.00<span class="bu-sub">running total $11,991.00</span></td></tr><tr><th scope="row">+ Overhead 10%</th><td>+$1,199.10<span class="bu-sub">running total $13,190.10</span></td></tr><tr><th scope="row">+ Profit 8%</th><td>+$1,055.21<span class="bu-sub">running total $14,245.31</span></td></tr><tr><th scope="row">+ Tax 7%</th><td>+$997.17<span class="bu-sub">running total $15,242.48</span></td></tr><tr><th scope="row">+ Mobilisation<span class="bu-sub">flat fee to bring crew and equipment to site</span></th><td>+$250.00</td></tr><tr class="bu-total"><th scope="row">Total</th><td>$15,492.48</td></tr></tbody></table></div><p class="panel-note">Customer sees one line: doors, windows, stair and light fittings supplied, <strong class="mono">$15,492.48</strong> including tax. Supply is separate from the wall example: openings come out of the wall area, and the door and window units themselves are priced here, so nothing is charged twice and nothing is missed.</p>
+        </div>
+      </article>
+      <article class="card panel panel-contractor" aria-labelledby="house-materials-h">
+        <h3 id="house-materials-h">Materials check <small>contractor calculation</small></h3>
+        <p class="panel-lead">Quantities to order, worked out from the same dimensions: concrete, studs, drywall, flooring, roofing and paint. This is the shopping list check, kept separate from the summary so nothing is charged twice.</p>
+        <div id="house-materials-body">
+          <div class="bu-wrap"><table class="buildup"><caption class="sr-only">Material quantities and cost build-up</caption><tbody><tr><th scope="row">Concrete<span class="bu-sub">slab 12 m × 10 m × 0.15 m thick = 18.00 m³</span></th><td>18.00 m³ × $220.00 per m³<span class="bu-sub">= $3,960.00</span></td></tr><tr><th scope="row">Wall studs<span class="bu-sub">60 m of wall in the example takeoff, at 0.4 m spacing: 60 ÷ 0.4 = 150 spaces, plus 1 end stud = 151 studs</span></th><td>151 studs × $12.00 each<span class="bu-sub">= $1,812.00</span></td></tr><tr><th scope="row">Drywall sheets<span class="bu-sub">wall faces 180 m² in the example takeoff + ceiling 120 m² = 300 m²; one sheet 1.2 m × 2.4 m = 2.88 m²; 300 ÷ 2.88 = 104.17 sheets, rounded up</span></th><td>105 sheets × $28.00 per sheet<span class="bu-sub">= $2,940.00</span></td></tr><tr><th scope="row">Flooring material<span class="bu-sub">floor 120 m² less 20 m² wet areas = 100.00 m²</span></th><td>100.00 m² × $55.00 per m²<span class="bu-sub">= $5,500.00</span></td></tr><tr><th scope="row">Roofing bundles<span class="bu-sub">sloped roof 130 m²; one bundle covers 3 m²; 130 ÷ 3 = 43.33 bundles, rounded up</span></th><td>44 bundles × $45.00 per bundle<span class="bu-sub">= $1,980.00</span></td></tr><tr><th scope="row">Paint<span class="bu-sub">300 m² of wall and ceiling, 2 coats = 600 m² to cover; 1 litre covers 10 m²; 600 ÷ 10 = 60 litres</span></th><td>60 litres × $18.00 per litre<span class="bu-sub">= $1,080.00</span></td></tr><tr class="bu-base"><th scope="row">Base amount<span class="bu-sub">the six material lines above added together, before markups and tax</span></th><td>$17,272.00</td></tr><tr><th scope="row">+ Waste allowance 5%</th><td>+$863.60<span class="bu-sub">running total $18,135.60</span></td></tr><tr><th scope="row">+ Overhead 10%</th><td>+$1,813.56<span class="bu-sub">running total $19,949.16</span></td></tr><tr><th scope="row">+ Profit 8%</th><td>+$1,595.93<span class="bu-sub">running total $21,545.09</span></td></tr><tr><th scope="row">+ Tax 7%</th><td>+$1,508.16<span class="bu-sub">running total $23,053.25</span></td></tr><tr><th scope="row">+ Mobilisation<span class="bu-sub">flat fee to bring crew and equipment to site</span></th><td>+$250.00</td></tr><tr class="bu-total"><th scope="row">Total</th><td>$23,303.25</td></tr></tbody></table></div><p class="panel-note">This panel is a quantity and cost check, so the contractor can see what to order and what it should cost: <strong class="mono">$23,303.25</strong> including tax, standing alone. It is <strong>not</strong> added into the summary below. Some of these materials sit inside the supply-and-install rates above, and the rest need their own install lines on a real job. Adding this panel as well would count dollars twice. Cable and pipe are not in this panel either: they are priced on their own lines in the electrical, plumbing and drainage panels below. Sheets and bundles are rounded up to whole units. The waste percentage in the build-up is the only waste allowance; no extra waste quantity is hidden in the counts.</p>
+        </div>
+      </article>
+    </div>
+    <div class="grid-2">
+      <article class="card panel panel-contractor" aria-labelledby="house-electrical-h">
+        <h3 id="house-electrical-h">Electrical wiring <small>contractor calculation</small></h3>
+        <p class="panel-lead">Every light, switch and socket counted by room, then the cable to reach them. Shahid asked for the wiring in detail, so it can be checked line by line with Ahraz.</p>
+        <div id="house-electrical-body">
+          <div class="bu-wrap"><table class="buildup"><caption class="sr-only">Electrical wiring count and price build-up</caption><tbody><tr><th scope="row">Points counted<span class="bu-sub">12 lights + 10 switches + 18 sockets, counted by room below</span></th><td>40 points</td></tr><tr><th scope="row">Light points<span class="bu-sub">12 lights counted by room: kitchen 3, living 3, dining 1, bedrooms 2, bathroom 1, hall 1, porch 1</span></th><td>12 × $95.00 per point<span class="bu-sub">= $1,140.00</span></td></tr><tr><th scope="row">Switches<span class="bu-sub">10 switches counted by room: kitchen 2, living 2, dining 1, bedrooms 2, bathroom 1, hall 1, porch 1; switch plates included</span></th><td>10 × $65.00 per switch<span class="bu-sub">= $650.00</span></td></tr><tr><th scope="row">Sockets<span class="bu-sub">18 sockets counted by room: kitchen 6, living 6, dining 2, bedrooms 4; socket plates included</span></th><td>18 × $85.00 per socket<span class="bu-sub">= $1,530.00</span></td></tr><tr><th scope="row">Lighting cable<span class="bu-sub">lights and switches are 12 + 10 = 22 points; example layout allows an average run of 6 m per point: 22 × 6 m = 132 m</span></th><td>132 m × $4.00 per metre<span class="bu-sub">= $528.00</span></td></tr><tr><th scope="row">Socket cable<span class="bu-sub">18 sockets; example layout allows an average run of 8 m per socket: 18 × 8 m = 144 m; total cable in this panel 132 + 144 = 276 m</span></th><td>144 m × $5.00 per metre<span class="bu-sub">= $720.00</span></td></tr><tr><th scope="row">Consumer board<span class="bu-sub">1 board at the hall cupboard in the example layout, supplied and installed</span></th><td>1 × $650.00 each<span class="bu-sub">= $650.00</span></td></tr><tr><th scope="row">Breakers<span class="bu-sub">8 breakers in the board: 2 lighting, 3 socket, 1 kitchen, 1 bathroom, 1 spare</span></th><td>8 × $35.00 each<span class="bu-sub">= $280.00</span></td></tr><tr class="bu-base"><th scope="row">Base amount<span class="bu-sub">the seven electrical lines above added together, before markups and tax</span></th><td>$5,498.00</td></tr><tr><th scope="row">+ Waste allowance 5%</th><td>+$274.90<span class="bu-sub">running total $5,772.90</span></td></tr><tr><th scope="row">+ Overhead 10%</th><td>+$577.29<span class="bu-sub">running total $6,350.19</span></td></tr><tr><th scope="row">+ Profit 8%</th><td>+$508.02<span class="bu-sub">running total $6,858.21</span></td></tr><tr><th scope="row">+ Tax 7%</th><td>+$480.07<span class="bu-sub">running total $7,338.28</span></td></tr><tr><th scope="row">+ Mobilisation<span class="bu-sub">flat fee to bring crew and equipment to site</span></th><td>+$250.00</td></tr><tr class="bu-total"><th scope="row">Total</th><td>$7,588.28</td></tr></tbody></table></div><p class="panel-note">Customer sees one line: electrical wiring, 40 points and 276 m of cable, <strong class="mono">$7,588.28</strong> including tax. Point rates cover the point and its plate. Cable, board and breakers are priced on their own lines, so nothing is hidden and nothing is counted twice. Light fittings are not in this panel: 4 feature fittings are in counted items, and plain fittings for the other 8 light points are not priced in this example. This is a worked example from a stated layout, not a takeoff. A real house needs its electrical sheet, local code checks, and a finished quote before this pattern is trusted.</p>
+        </div>
+      </article>
+      <article class="card panel panel-contractor" aria-labelledby="house-plumbing-h">
+        <h3 id="house-plumbing-h">Plumbing and taps <small>contractor calculation</small></h3>
+        <p class="panel-lead">Every fixture and tap counted by room, then the hot and cold pipe to reach them. Nothing is bundled into one point price.</p>
+        <div id="house-plumbing-body">
+          <div class="bu-wrap"><table class="buildup"><caption class="sr-only">Plumbing fixtures, taps, pipe and price build-up</caption><tbody><tr><th scope="row">Fixtures counted<span class="bu-sub">kitchen sink, dishwasher point, 2 toilets, 2 basins, shower, bath</span></th><td>8 fixtures</td></tr><tr><th scope="row">Taps counted<span class="bu-sub">kitchen 1, basins 2, shower mixer 1, bath 1; each tap is inside its fixture line</span></th><td>5 taps</td></tr><tr><th scope="row">Kitchen sink with tap<span class="bu-sub">1 sink and 1 tap in the kitchen, supplied and installed</span></th><td>1 × $450.00 each<span class="bu-sub">= $450.00</span></td></tr><tr><th scope="row">Dishwasher connection<span class="bu-sub">1 connection point in the kitchen; the dishwasher itself is not in this price</span></th><td>1 × $250.00 each<span class="bu-sub">= $250.00</span></td></tr><tr><th scope="row">Toilets<span class="bu-sub">2 toilets: 1 bathroom, 1 separate toilet room, supplied and installed</span></th><td>2 × $550.00 each<span class="bu-sub">= $1,100.00</span></td></tr><tr><th scope="row">Basins with taps<span class="bu-sub">2 basins and 2 taps: 1 bathroom, 1 separate toilet room</span></th><td>2 × $400.00 each<span class="bu-sub">= $800.00</span></td></tr><tr><th scope="row">Shower with mixer tap<span class="bu-sub">1 shower and 1 mixer tap in the bathroom; screen and tray included</span></th><td>1 × $700.00 each<span class="bu-sub">= $700.00</span></td></tr><tr><th scope="row">Bath with tap<span class="bu-sub">1 bath and 1 tap in the bathroom, supplied and installed</span></th><td>1 × $800.00 each<span class="bu-sub">= $800.00</span></td></tr><tr><th scope="row">Cold supply pipe<span class="bu-sub">example layout runs: kitchen 10 m, bathroom 12 m, toilet room 6 m, laundry point 8 m; 10 + 12 + 6 + 8 = 36 m</span></th><td>36 m × $18.00 per metre<span class="bu-sub">= $648.00</span></td></tr><tr><th scope="row">Hot supply pipe<span class="bu-sub">example layout runs: kitchen 8 m, bathroom 12 m, toilet room 4 m, laundry point 4 m; 8 + 12 + 4 + 4 = 28 m; total supply pipe 36 + 28 = 64 m</span></th><td>28 m × $18.00 per metre<span class="bu-sub">= $504.00</span></td></tr><tr><th scope="row">Valves and fittings<span class="bu-sub">16 in the example layout: 8 fixture valves, 4 branch tees, 4 elbows and joiners</span></th><td>16 × $25.00 each<span class="bu-sub">= $400.00</span></td></tr><tr class="bu-base"><th scope="row">Base amount<span class="bu-sub">the nine plumbing lines above added together, before markups and tax</span></th><td>$5,652.00</td></tr><tr><th scope="row">+ Waste allowance 5%</th><td>+$282.60<span class="bu-sub">running total $5,934.60</span></td></tr><tr><th scope="row">+ Overhead 10%</th><td>+$593.46<span class="bu-sub">running total $6,528.06</span></td></tr><tr><th scope="row">+ Profit 8%</th><td>+$522.24<span class="bu-sub">running total $7,050.30</span></td></tr><tr><th scope="row">+ Tax 7%</th><td>+$493.53<span class="bu-sub">running total $7,543.83</span></td></tr><tr><th scope="row">+ Mobilisation<span class="bu-sub">flat fee to bring crew and equipment to site</span></th><td>+$250.00</td></tr><tr class="bu-total"><th scope="row">Total</th><td>$7,793.83</td></tr></tbody></table></div><p class="panel-note">Customer sees one line: plumbing, 8 fixtures, 5 taps and 64 m of supply pipe, <strong class="mono">$7,793.83</strong> including tax. Fixture lines include their taps. Pipe, valves and fittings are priced on their own lines. The dishwasher itself and any water heater are not in this price. This is a worked example from a stated layout, not a takeoff. A real house needs its plumbing sheet, local code checks, and a finished quote before this pattern is trusted.</p>
+        </div>
+      </article>
+    </div>
+    <div class="grid-2">
+      <article class="card panel panel-contractor" aria-labelledby="house-drainage-h">
+        <h3 id="house-drainage-h">Drainage <small>contractor calculation</small></h3>
+        <p class="panel-lead">Waste pipe from every fixture, the soil stack and vent, and the main drain out of the house, with its fall stated in plain words.</p>
+        <div id="house-drainage-body">
+          <div class="bu-wrap"><table class="buildup"><caption class="sr-only">Drainage pipe, stack, vent and price build-up</caption><tbody><tr><th scope="row">Drainage route<span class="bu-sub">every fixture to the stack, then one main drain to the outside point, as drawn in the example layout</span></th><td>route shown</td></tr><tr><th scope="row">Waste pipe from fixtures<span class="bu-sub">example layout runs: kitchen sink and dishwasher 6 m, basins 6 m, shower 4 m, bath 4 m, laundry point 4 m; 6 + 6 + 4 + 4 + 4 = 24 m</span></th><td>24 m × $22.00 per metre<span class="bu-sub">= $528.00</span></td></tr><tr><th scope="row">Soil pipe from toilets<span class="bu-sub">2 toilets, example layout allows 4 m each to the stack: 2 × 4 m = 8 m</span></th><td>8 m × $35.00 per metre<span class="bu-sub">= $280.00</span></td></tr><tr><th scope="row">Soil stack<span class="bu-sub">1 vertical stack, 6 m in the example layout, from the bathroom down to the main drain</span></th><td>6 m × $45.00 per metre<span class="bu-sub">= $270.00</span></td></tr><tr><th scope="row">Vent pipe<span class="bu-sub">1 vent, 6 m in the example layout, from the stack up through the roof</span></th><td>6 m × $28.00 per metre<span class="bu-sub">= $168.00</span></td></tr><tr><th scope="row">Main drain to outside point<span class="bu-sub">12 m in the example layout, laid at a fall of 1 in 60, so it drops 12 ÷ 60 = 0.20 m over the run; trench digging and backfill are not in this price</span></th><td>12 m × $55.00 per metre<span class="bu-sub">= $660.00</span></td></tr><tr><th scope="row">Inspection and cleanout points<span class="bu-sub">3 points: at the stack base, at the main drain bend, and at the outside point</span></th><td>3 × $90.00 each<span class="bu-sub">= $270.00</span></td></tr><tr class="bu-base"><th scope="row">Base amount<span class="bu-sub">the six drainage lines above added together, before markups and tax</span></th><td>$2,176.00</td></tr><tr><th scope="row">+ Waste allowance 5%</th><td>+$108.80<span class="bu-sub">running total $2,284.80</span></td></tr><tr><th scope="row">+ Overhead 10%</th><td>+$228.48<span class="bu-sub">running total $2,513.28</span></td></tr><tr><th scope="row">+ Profit 8%</th><td>+$201.06<span class="bu-sub">running total $2,714.34</span></td></tr><tr><th scope="row">+ Tax 7%</th><td>+$190.01<span class="bu-sub">running total $2,904.35</span></td></tr><tr><th scope="row">+ Mobilisation<span class="bu-sub">flat fee to bring crew and equipment to site</span></th><td>+$250.00</td></tr><tr class="bu-total"><th scope="row">Total</th><td>$3,154.35</td></tr></tbody></table></div><p class="panel-note">Customer sees one line: drainage as routed in the example, <strong class="mono">$3,154.35</strong> including tax. Pipe rates include the pipe and installing it. Trench digging, backfill and any connection fee outside the house are not in this price. If the drain route is not shown on a sheet, it is never guessed: that part is held, provisional and do not submit, as the basement panel below shows. A real house needs its drainage sheet, local code checks, and a finished quote before this pattern is trusted.</p>
+        </div>
+      </article>
+      <article class="card panel panel-contractor" aria-labelledby="house-heating-h">
+        <h3 id="house-heating-h">Heating and cooling <small>contractor calculation</small></h3>
+        <p class="panel-lead">Outlets counted from the mechanical sheet example, with duct runs included in the outlet rate.</p>
+        <div id="house-heating-body">
+          <div class="bu-wrap"><table class="buildup"><caption class="sr-only">Heating and cooling outlets and price build-up</caption><tbody><tr><th scope="row">Heating and cooling outlets<span class="bu-sub">6 supply outlets with duct runs from the mechanical sheet example</span></th><td>6 × $420.00 per outlet<span class="bu-sub">= $2,520.00</span></td></tr><tr class="bu-base"><th scope="row">Base amount<span class="bu-sub">the heating and cooling line above, before markups and tax</span></th><td>$2,520.00</td></tr><tr><th scope="row">+ Waste allowance 5%</th><td>+$126.00<span class="bu-sub">running total $2,646.00</span></td></tr><tr><th scope="row">+ Overhead 10%</th><td>+$264.60<span class="bu-sub">running total $2,910.60</span></td></tr><tr><th scope="row">+ Profit 8%</th><td>+$232.85<span class="bu-sub">running total $3,143.45</span></td></tr><tr><th scope="row">+ Tax 7%</th><td>+$220.04<span class="bu-sub">running total $3,363.49</span></td></tr><tr><th scope="row">+ Mobilisation<span class="bu-sub">flat fee to bring crew and equipment to site</span></th><td>+$250.00</td></tr><tr class="bu-total"><th scope="row">Total</th><td>$3,613.49</td></tr></tbody></table></div><p class="panel-note">Customer sees one line: heating and cooling outlets as counted, <strong class="mono">$3,613.49</strong> including tax. The heating and cooling unit itself is not in this example. Electrical, plumbing, drainage and heating together come to a base of $15,846.00 before markups, and that base is the services line in the summary below, with mobilisation charged once there.</p>
+        </div>
+      </article>
+    </div>
+    <div class="grid-2">
+      <article class="card panel panel-contractor" aria-labelledby="house-held-h">
+        <h3 id="house-held-h">Services on hold <small>contractor calculation</small></h3>
+        <p class="panel-lead">When a sheet is missing, the price stops. The contractor still sees a provisional figure and the exact question. The customer sees no price for that item until it is answered.</p>
+        <div id="house-held-body">
+          <div class="bu-wrap"><table class="buildup"><caption class="sr-only">Held services example, provisional price build-up</caption><tbody><tr><th scope="row">Problem found<span class="bu-sub">a sheet is missing, so this part cannot be priced for the customer yet</span></th><td>ON HOLD</td></tr><tr><th scope="row">Basement bathroom rough-in<span class="bu-sub">1 provisional item, counted from the basement plan example</span></th><td>1 × $1,800.00 per item<span class="bu-sub">= $1,800.00</span></td></tr><tr class="bu-base"><th scope="row">Provisional base amount<span class="bu-sub">before markups and tax; provisional because the question below is unanswered</span></th><td>$1,800.00</td></tr><tr><th scope="row">+ Waste allowance 5%</th><td>+$90.00<span class="bu-sub">running total $1,890.00</span></td></tr><tr><th scope="row">+ Overhead 10%</th><td>+$189.00<span class="bu-sub">running total $2,079.00</span></td></tr><tr><th scope="row">+ Profit 8%</th><td>+$166.32<span class="bu-sub">running total $2,245.32</span></td></tr><tr><th scope="row">+ Tax 7%</th><td>+$157.17<span class="bu-sub">running total $2,402.49</span></td></tr><tr><th scope="row">+ Mobilisation<span class="bu-sub">flat fee to bring crew and equipment to site</span></th><td>+$250.00</td></tr><tr class="bu-total"><th scope="row">Provisional total<span class="bu-sub">for the contractor only</span></th><td>$2,652.49</td></tr></tbody></table></div><p class="panel-note"><strong>PROVISIONAL - DO NOT SUBMIT UNTIL THIS IS RESOLVED.</strong> Question to answer: The mechanical sheet for the basement is missing, and the drain route is not shown. Which route does the drain take, and where does it connect?</p><p class="panel-note">Customer quote for this item: <strong>WITHHELD</strong>. The customer is not shown a price until the missing sheet arrives and the route is confirmed. This provisional total is not in the summary below.</p>
+        </div>
+      </article>
+    </div>
+    <article class="card panel panel-contractor" aria-labelledby="house-summary-h">
+      <h3 id="house-summary-h">Combined example summary <small>contractor calculation</small></h3>
+      <p class="panel-lead">The priced examples brought together as one combined job. The wall is one wall and the railing is one run, so this is a combined example total, not the price of a whole house. Mobilisation is charged once, not once per trade. The materials check and the held item stay out, so each dollar is counted once and no held price goes to the customer.</p>
+      <div id="house-summary-body">
+          <div class="bu-wrap"><table class="buildup"><caption class="sr-only">Combined example summary build-up</caption><tbody><tr><th scope="row">Wall finish<span class="bu-sub">net wall area 30.30 m² at the example rate</span></th><td>$2,575.50</td></tr><tr><th scope="row">Porch railing<span class="bu-sub">14 ft run with 4 posts at the example rate</span></th><td>$2,520.00</td></tr><tr><th scope="row">Ceiling finish<span class="bu-sub">120.00 m² at the example rate</span></th><td>$5,400.00</td></tr><tr><th scope="row">Roof covering<span class="bu-sub">130.00 m² sloped area at the example rate</span></th><td>$12,350.00</td></tr><tr><th scope="row">Counted items supplied<span class="bu-sub">doors, windows, stair flight and light fittings</span></th><td>$11,420.00</td></tr><tr><th scope="row">Services in detail<span class="bu-sub">electrical wiring, plumbing, drainage and heating and cooling, counted line by line above</span></th><td>$15,846.00</td></tr><tr class="bu-base"><th scope="row">Base subtotal<span class="bu-sub">the six priced lines above added together, before markups and tax</span></th><td>$50,111.50</td></tr><tr><th scope="row">+ Waste allowance 5%</th><td>+$2,505.58<span class="bu-sub">running total $52,617.08</span></td></tr><tr><th scope="row">+ Overhead 10%</th><td>+$5,261.70<span class="bu-sub">running total $57,878.78</span></td></tr><tr><th scope="row">+ Profit 8%</th><td>+$4,630.31<span class="bu-sub">running total $62,509.09</span></td></tr><tr><th scope="row">+ Tax 7%</th><td>+$4,375.63<span class="bu-sub">running total $66,884.72</span></td></tr><tr><th scope="row">+ Mobilisation<span class="bu-sub">flat fee to bring crew and equipment to site</span></th><td>+$250.00</td></tr><tr class="bu-total"><th scope="row">Total</th><td>$67,134.72</td></tr></tbody></table></div><p class="panel-note">Combined example total: <strong class="mono">$67,134.72</strong> including tax, with mobilisation charged once. Each dollar is counted once: the materials check panel and the held basement item are left out, for the reasons stated in those panels.</p><p class="panel-note">What this is: worked examples proving the same line-by-line calculation for each trade, with example rates. The wall line is one wall and the railing line is one run, so this combined total is not the price of a whole house. What this is not: a bid, and not a takeoff from real drawings. Before any trade here is trusted on a live job, it is checked against real drawings and a finished quote for that trade.</p>
+        </div>
+    </article>
+    <p id="house-status" class="sr-only" aria-live="polite"></p>
+    <section class="card house-rules" aria-labelledby="house-rules-h">
+      <h3 id="house-rules-h">The railing rules</h3>
+      <p class="panel-note">This example is one straight run, so it uses the straight-run rules and spaces the posts evenly. Stairs, corners and extra posts shown on a drawing come next. The full rule set is:</p>
+      <ul>
+        <li>Railing is required where the drop is over 24 in.</li>
+        <li>A post at the start and at the end of every run, and a post at the top and at the bottom of stairs.</li>
+        <li>No gap between posts over 6 ft. Even 1 in over 6 ft means another post.</li>
+        <li>Drop up to 6 ft: 36 in railing, 37 in posts. Drop over 6 ft: 42 in railing, 43 in posts.</li>
+        <li>Measurements between posts are rounded to the nearest half inch. No other railing measurement is rounded. Money is shown to the cent.</li>
+        <li>Anchors are not in the quotation. The installer buys them.</li>
+        <li>If the drawing shows an extra post, the drawing wins. If the drawing is unclear, the quote is held and the question is stated, the same as in the demo above.</li>
+      </ul>
+      <p class="panel-note">These panels prove the calculation pattern trade by trade on a made-up house. They are not a takeoff from real drawings. Each trade still has to be checked against real drawings and a finished quote before it is trusted on a live job.</p>
+    </section>
   </div>
 </section>
 
@@ -438,23 +644,24 @@ body[data-view] .view-toggle { display: none !important; }
 <section class="section section-alt view-plain" id="plain-pilot" aria-labelledby="plain-pilot-h">
   <div class="wrap">
     <header class="section-head">
-      <p class="kicker"><span class="kicker-n">04</span>Honest status</p>
+      <p class="kicker"><span class="kicker-n">05</span>Status</p>
       <h2 id="plain-pilot-h">Where this stands</h2>
+      <p class="section-lead">The next step is a trial on real contractor drawings, before any price from this tool is trusted on a live job.</p>
     </header>
     <div class="grid-2">
       <article class="card status-card is-ok">
-        <span class="status-tag status-ok">Verified</span>
-        <h3>Verified today</h3>
-        <p>The measurement and checking core, tested on synthetic drawings and backed by machine-checked proofs. The demo above runs the same checks in your browser.</p>
+        <span class="status-tag status-ok">Working</span>
+        <h3>Working and tested today</h3>
+        <p>The measuring and checking tool. It handled all 2,000 test drawings correctly and is backed by 294 computer-checked proofs. The demo above runs the same kind of checks in your browser, and the house examples show the same line-by-line price build-up for each trade.</p>
       </article>
       <article class="card status-card is-next">
-        <span class="status-tag status-next">Next phase</span>
-        <h3>Next: a pilot on live drawings</h3>
-        <p>Live contractor PDF and DXF drawings, calibrating the checks against real drafting habits while keeping the rule fixed. A drawing that cannot be read exactly gets held, never guessed.</p>
+        <span class="status-tag status-next">Next</span>
+        <h3>Next: a trial on real drawings</h3>
+        <p>Run the checks on real contractor drawing files, and agree how small a gap or mismatch has to be before it counts as a problem. The rule stays fixed: a drawing that cannot be read with confidence is held, never guessed.</p>
       </article>
     </div>
     <div class="cta">
-    <p class="section-lead">Bring a set of drawings and we will run the checks against them. The code and the full technical record are in the <a href="https://github.com/aska-physical/blueprint-quote-engine" rel="noopener">repository</a>, and the Engineering view at the top of this page carries the details your technical team will want.</p>
+    <p class="section-lead">Bring a set of drawings and we will run the checks on them. The code and the full technical record are in the <a href="https://github.com/aska-physical/blueprint-quote-engine" rel="noopener">repository</a>. The Engineering view, at the top of this page, has the details your technical team will want.</p>
     <a class="btn btn-primary" href="https://github.com/aska-physical/blueprint-quote-engine" rel="noopener">Open the repository</a>
     </div>
   </div>
@@ -464,9 +671,9 @@ body[data-view] .view-toggle { display: none !important; }
 <section class="section section-alt view-tech" id="modules" aria-labelledby="modules-h">
   <div class="wrap">
     <header class="section-head">
-      <p class="kicker"><span class="kicker-n">04</span>Purchasing, routing, cutting stock and statics</p>
+      <p class="kicker"><span class="kicker-n">05</span>Purchasing, routing, cutting stock and statics</p>
       <h2 id="modules-h">Modules</h2>
-      <p class="section-lead">Exact subsystems in <code>blueprint_engine/</code> and <code>native/</code>: <strong>99 / 99</strong> tests passing across 3 isolated Python modes and <strong>29 / 29</strong> C11 ASan/UBSan tests; full build, benchmarks and sanitiser run in <strong>36.81 s</strong> at <strong>471.2 MiB</strong> peak RSS.</p>
+      <p class="section-lead">The same exact arithmetic also prices fence and guard runs, pipe routes, cutting lists and truss forces. Exact subsystems in <code>blueprint_engine/</code> and <code>native/</code>: <strong>99 / 99</strong> tests passing across 3 isolated Python modes and <strong>29 / 29</strong> C11 ASan/UBSan tests; full build, benchmarks and sanitiser run in <strong>36.81 s</strong> at <strong>471.2 MiB</strong> peak RSS.</p>
     </header>
 
     <div class="grid-2">
@@ -531,9 +738,9 @@ body[data-view] .view-toggle { display: none !important; }
 <section class="section view-tech" id="proofs" aria-labelledby="proofs-h">
   <div class="wrap">
     <header class="section-head">
-      <p class="kicker"><span class="kicker-n">05</span>Lean 4.36.0 across the exact-geometry stack</p>
+      <p class="kicker"><span class="kicker-n">06</span>Lean 4.36.0 across the exact-geometry stack</p>
       <h2 id="proofs-h">Formal Proofs</h2>
-      <p class="section-lead"><strong>290</strong> Pure-<code>Init</code> Lean 4.36.0 theorems (44 + 35 + 107 + 104) plus <strong>4</strong> compiled exact-integer gate theorems in <code>formal/Check.lean</code>. Every module checks with <code>leanchecker --fresh</code> RC=0, zero <code>sorry</code>, zero custom <code>axiom</code>, zero <code>native_decide</code>.</p>
+      <p class="section-lead">The rules that decide whether a price goes out are proved in Lean, a program that checks maths proofs step by step. <strong>290</strong> Pure-<code>Init</code> Lean 4.36.0 theorems (44 + 35 + 107 + 104) plus <strong>4</strong> compiled exact-integer gate theorems in <code>formal/Check.lean</code>. Every module checks with <code>leanchecker --fresh</code> RC=0, zero <code>sorry</code>, zero custom <code>axiom</code>, zero <code>native_decide</code>.</p>
     </header>
 
     <div class="grid-7-5">
@@ -598,7 +805,7 @@ body[data-view] .view-toggle { display: none !important; }
 <section class="section section-alt view-tech" id="scope" aria-labelledby="scope-h">
   <div class="wrap">
     <header class="section-head">
-      <p class="kicker"><span class="kicker-n">06</span>Verified results and the calibration still ahead</p>
+      <p class="kicker"><span class="kicker-n">07</span>Verified results and the calibration still ahead</p>
       <h2 id="scope-h">Scope</h2>
       <p class="section-lead">Results below come from deterministic code, seeded synthetic corpora and machine-checked proofs. Live contractor drawings are the next calibration step; the fail-closed quarantine invariant is fixed before that phase begins, not tuned during it.</p>
     </header>
@@ -633,13 +840,15 @@ body[data-view] .view-toggle { display: none !important; }
 
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <p class="footer-mark" aria-hidden="true">No silent wrong quotes.</p>
-    <p><a href="https://github.com/aska-physical/blueprint-quote-engine" rel="noopener">aska-physical/blueprint-quote-engine</a></p>
-    <p class="muted view-plain">Results on this page come from synthetic test drawings. Live contractor drawings are the pilot phase. Switch to Engineering at the top for the full technical record.</p>
-    <p class="muted view-tech">Static page with no external requests. Demo arithmetic runs locally in this page; results in sections 02, 04 and 05 are from the repository's seeded synthetic benchmarks and Lean builds.</p>
+    <p class="footer-mark" aria-hidden="true">Never send a price it cannot check.</p>
+    <p><a href="https://github.com/aska-physical/blueprint-quote-engine" rel="noopener">blueprint-quote-engine on GitHub</a></p>
+    <p class="muted view-plain">The test results on this page come from made-up test drawings. Real contractor drawings are the next step. Switch to Engineering at the top for the full technical record.</p>
+    <p class="muted view-tech">Static page with no external requests. Demo arithmetic runs locally in this page; results in sections 02, 05 and 06 are from the repository's seeded synthetic benchmarks and Lean builds.</p>
   </div>
 </footer>
 
 <script src="app.js"></script>
 </body>
 </html>
+
+
