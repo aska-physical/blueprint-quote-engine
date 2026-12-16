@@ -945,3 +945,6 @@ tbody th { font-weight: 600; color: #fff; }
   .buildup td { white-space: normal; }
   .cq-total { font-size: 1.5rem; }
 }
+
+.house-rules { margin-top: 22px; }
+.house-rules ul { margin: 10px 0; padding-left: 1.2em; display: grid; gap: 8px; color: var(--text-2); }
