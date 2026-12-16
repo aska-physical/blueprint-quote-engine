@@ -202,7 +202,7 @@ body[data-view] .view-toggle { display: none !important; }
       <dl class="src-list">
         <div class="src-item">
           <dt>The 2,000 test drawings</dt>
-          <dd>A program builds them from a fixed starting number (seed 20261214), so anyone can rebuild the same set. The correct area of each clean drawing is worked out separately by formula, and the engine’s answer is compared with it. The code and the <a href="https://github.com/aska-physical/blueprint-quote-engine/blob/feat/ambiguity-detector-kantorovich/engine/ambiguity_kantorovich/results/benchmark_summary.json" rel="noopener">results file</a> are in the <code>engine/ambiguity_kantorovich</code> folder on the <code>feat/ambiguity-detector-kantorovich</code> branch. <code>bash engine/ambiguity_kantorovich/check.sh --with-bench</code> runs it again.</dd>
+          <dd>A program builds them from a fixed starting number (seed 20261214), so anyone can rebuild the same set. The correct area of each clean drawing is worked out separately by formula, and the engine’s answer is compared with it. The code and the <a href="https://github.com/aska-physical/blueprint-quote-engine/blob/e650a2338eb9bc4021124f58788b159f901e94ab/engine/ambiguity_kantorovich/results/benchmark_summary.json" rel="noopener">results file</a> are in the <code>engine/ambiguity_kantorovich</code> folder. That folder lands with the work in pull request #3, so the link points at a fixed copy that will not move when branches change. Once that work lands, <code>bash engine/ambiguity_kantorovich/check.sh --with-bench</code> runs it again.</dd>
         </div>
         <div class="src-item">
           <dt>The 752 for the unchecked calculation</dt>
@@ -695,3 +695,4 @@ body[data-view] .view-toggle { display: none !important; }
 <script src="app.js"></script>
 </body>
 </html>
+
