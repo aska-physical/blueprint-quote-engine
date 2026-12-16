@@ -1617,6 +1617,198 @@
       `<p class="panel-note">Customer sees one line: porch railing, 14 ft with ${p.posts} posts, <strong class="mono">${esc(fmtCents(priced.buildUp.totalCents))}</strong> including tax. Anchors are not in this price. The installer supplies them.</p>`;
   }
 
+
+  /* ---------- rest of the house: worked examples, same build-up ---------- */
+
+  // One made-up example house, 12 m by 10 m in plan, so the quantities tie
+  // together and can be checked by hand. Every rate is an example, not a
+  // price list. Each panel stands alone with its own mobilisation, except
+  // the summary, where mobilisation is charged once. The materials panel is
+  // a quantity and cost check only: it is not added into the summary, so no
+  // dollar is counted twice. The held services example is not in the
+  // summary either, because a held price does not go out.
+  const HOUSE_TRADES = Object.freeze({
+    ceiling: Object.freeze({ lengthM: Q(12n), widthM: Q(10n), rateCents: 4500n, rateWord: 'per m²' }),
+    roof: Object.freeze({
+      lengthM: Q(12n), widthM: Q(10n), rise: Q(5n), run: Q(12n), slope: Q(13n),
+      rateCents: 9500n, rateWord: 'per m²',
+    }),
+    counted: Object.freeze([
+      Object.freeze({ label: 'Internal doors, supplied', detail: '6 doors from the floor plan example: hall, bedrooms, bathroom', count: 6n, rateCents: 45000n, rateWord: 'each' }),
+      Object.freeze({ label: 'Windows, supplied', detail: '8 windows from the elevations example, all one size', count: 8n, rateCents: 65000n, rateWord: 'each' }),
+      Object.freeze({ label: 'Stair flight, supplied', detail: '1 straight flight from the stair section example', count: 1n, rateCents: 280000n, rateWord: 'per flight' }),
+      Object.freeze({ label: 'Light fittings, supplied', detail: '4 fittings from the electrical sheet example; wiring points are in services', count: 4n, rateCents: 18000n, rateWord: 'each' }),
+    ]),
+    materials: Object.freeze([
+      Object.freeze({ label: 'Concrete', detail: 'slab 12 m × 10 m × 0.15 m thick = 18.00 m³', qty: Q(18n), qtyText: '18.00 m³', rateCents: 22000n, rateWord: 'per m³' }),
+      Object.freeze({ label: 'Wall studs', detail: '60 m of wall in the example takeoff, at 0.4 m spacing: 60 ÷ 0.4 = 150 spaces, plus 1 end stud = 151 studs', qty: Q(151n), qtyText: '151 studs', rateCents: 1200n, rateWord: 'each' }),
+      Object.freeze({ label: 'Drywall sheets', detail: 'wall faces 180 m² in the example takeoff + ceiling 120 m² = 300 m²; one sheet 1.2 m × 2.4 m = 2.88 m²; 300 ÷ 2.88 = 104.17 sheets, rounded up', qty: Q(105n), qtyText: '105 sheets', rateCents: 2800n, rateWord: 'per sheet' }),
+      Object.freeze({ label: 'Flooring material', detail: 'floor 120 m² less 20 m² wet areas = 100.00 m²', qty: Q(100n), qtyText: '100.00 m²', rateCents: 5500n, rateWord: 'per m²' }),
+      Object.freeze({ label: 'Roofing bundles', detail: 'sloped roof 130 m²; one bundle covers 3 m²; 130 ÷ 3 = 43.33 bundles, rounded up', qty: Q(44n), qtyText: '44 bundles', rateCents: 4500n, rateWord: 'per bundle' }),
+      Object.freeze({ label: 'Paint', detail: '300 m² of wall and ceiling, 2 coats = 600 m² to cover; 1 litre covers 10 m²; 600 ÷ 10 = 60 litres', qty: Q(60n), qtyText: '60 litres', rateCents: 1800n, rateWord: 'per litre' }),
+    ]),
+    services: Object.freeze([
+      Object.freeze({ label: 'Plumbing points', detail: '8 points from the plumbing sheet example: kitchen sink, dishwasher, 2 toilets, 2 basins, shower, bath', count: 8n, rateCents: 65000n, rateWord: 'per point' }),
+      Object.freeze({ label: 'Electrical points', detail: '40 points from the electrical sheet example: sockets, switches and light points; fittings supplied above', count: 40n, rateCents: 14500n, rateWord: 'per point' }),
+      Object.freeze({ label: 'Heating and cooling outlets', detail: '6 supply outlets with duct runs from the mechanical sheet example', count: 6n, rateCents: 42000n, rateWord: 'per outlet' }),
+    ]),
+    heldServices: Object.freeze({
+      label: 'Basement bathroom rough-in',
+      detail: '1 provisional item, counted from the basement plan example',
+      count: 1n, rateCents: 180000n, rateWord: 'per item',
+      question: 'The mechanical sheet for the basement is missing, and the drain route is not shown. Which route does the drain take, and where does it connect?',
+    }),
+  });
+
+  function lineBaseCents(lines) {
+    let total = 0n;
+    for (const l of lines) {
+      const qty = l.count !== undefined ? Q(l.count) : l.qty;
+      const cents = qMul(qty, Q(l.rateCents));
+      if (cents.den !== 1n) throw new RangeError('example line does not land on a whole cent: ' + l.label);
+      total += cents.num;
+    }
+    return total;
+  }
+
+  function ceilingAreaM2(c) { return qMul(c.lengthM, c.widthM); }
+  function roofPlanAreaM2(r) { return qMul(r.lengthM, r.widthM); }
+  function roofSlopedAreaM2(r) { return qMul(roofPlanAreaM2(r), qDiv(r.slope, r.run)); }
+
+  /** Build-up rows from a base amount in cents, for multi-line panels. */
+  function baseBuildUpRows(baseCents, pricing, baseLabel, baseNote) {
+    const b = priceBuildUp(ONE, baseCents, pricing);
+    const pr = pricingOf(pricing);
+    const rows = [
+      `<tr class="bu-base"><th scope="row">${esc(baseLabel)}<span class="bu-sub">${esc(baseNote)}</span></th><td>${esc(fmtCents(b.baseCents))}</td></tr>`,
+    ];
+    MARKUP_STEPS.forEach((m, i) => {
+      rows.push(`<tr><th scope="row">+ ${esc(m.label)} ${esc(pctStr(pr[m.key]))}%</th>` +
+        `<td>+${esc(fmtCents(b.steps[i].effectCents))}<span class="bu-sub">running total ${esc(fmtCents(b.steps[i].subtotalCents))}</span></td></tr>`);
+    });
+    rows.push(`<tr><th scope="row">+ Mobilisation<span class="bu-sub">flat fee to bring crew and equipment to site</span></th><td>+${esc(fmtCents(b.mobilisationCents))}</td></tr>`);
+    rows.push(`<tr class="bu-total"><th scope="row">Total</th><td>${esc(fmtCents(b.totalCents))}</td></tr>`);
+    return { buildUp: b, rows };
+  }
+
+  function itemRows(lines) {
+    return lines.map((l) => {
+      const qty = l.count !== undefined ? Q(l.count) : l.qty;
+      const qtyText = l.qtyText || String(l.count);
+      const lineCents = qMul(qty, Q(l.rateCents)).num;
+      return `<tr><th scope="row">${esc(l.label)}<span class="bu-sub">${esc(l.detail)}</span></th>` +
+        `<td>${esc(qtyText)} × ${esc(fmtCents(l.rateCents))} ${esc(l.rateWord)}<span class="bu-sub">= ${esc(fmtCents(lineCents))}</span></td></tr>`;
+    });
+  }
+
+  function houseTable(caption, rows, note) {
+    return `<div class="bu-wrap"><table class="buildup"><caption class="sr-only">${esc(caption)}</caption><tbody>${rows.join('')}</tbody></table></div>` + note;
+  }
+
+  function renderHouseCeiling(pricing) {
+    const c = HOUSE_TRADES.ceiling;
+    const area = ceilingAreaM2(c);
+    const head = [
+      `<tr><th scope="row">Room size in plan<span class="bu-sub">the whole example house, 12 m × 10 m</span></th><td>12 m × 10 m</td></tr>`,
+      `<tr class="bu-base"><th scope="row">Ceiling area to price<span class="bu-sub">12 × 10, no openings taken out in this example</span></th><td>${esc(qFixed(area, 2))} m²</td></tr>`,
+    ];
+    const priced = houseBuildUpRows(area, c.rateCents, c.rateWord, pricing,
+      qFixed(area, 2) + ' m²', 'example ceiling finish rate, supplied and installed, before markups and tax',
+      'quantity × rate: ' + qFixed(area, 2) + ' × ' + fmtCents(c.rateCents));
+    return houseTable('Ceiling quantity and price build-up', head.concat(priced.rows.slice(1)),
+      `<p class="panel-note">Customer sees one line: ceiling finish, ${esc(qFixed(area, 2))} m², <strong class="mono">${esc(fmtCents(priced.buildUp.totalCents))}</strong> including tax.</p>`);
+  }
+
+  function renderHouseRoof(pricing) {
+    const r = HOUSE_TRADES.roof;
+    const plan = roofPlanAreaM2(r);
+    const sloped = roofSlopedAreaM2(r);
+    const head = [
+      `<tr><th scope="row">Roof size in plan<span class="bu-sub">12 m × 10 m, measured flat from above</span></th><td>${esc(qFixed(plan, 2))} m²</td></tr>`,
+      `<tr><th scope="row">Pitch<span class="bu-sub">rises 5 for every 12 across, so the sloped length is 13 for every 12 across</span></th><td>5 up in 12 across</td></tr>`,
+      `<tr><th scope="row">Pitch factor<span class="bu-sub">13 ÷ 12 = 1.0833, shown rounded; the area below uses the exact fraction</span></th><td>13/12</td></tr>`,
+      `<tr class="bu-base"><th scope="row">Sloped roof area to price<span class="bu-sub">120.00 × 13 ÷ 12, exact, no rounding needed</span></th><td>${esc(qFixed(sloped, 2))} m²</td></tr>`,
+    ];
+    const priced = houseBuildUpRows(sloped, r.rateCents, r.rateWord, pricing,
+      qFixed(sloped, 2) + ' m²', 'example roof covering rate, supplied and installed, before markups and tax',
+      'quantity × rate: ' + qFixed(sloped, 2) + ' × ' + fmtCents(r.rateCents));
+    return houseTable('Roof quantity and price build-up', head.concat(priced.rows.slice(1)),
+      `<p class="panel-note">Customer sees one line: roof covering, ${esc(qFixed(sloped, 2))} m² sloped area, <strong class="mono">${esc(fmtCents(priced.buildUp.totalCents))}</strong> including tax. Overhangs, ridges and flashing are not in this example.</p>`);
+  }
+
+  function renderHouseCounted(pricing) {
+    const lines = HOUSE_TRADES.counted;
+    const base = lineBaseCents(lines);
+    const priced = baseBuildUpRows(base, pricing, 'Base amount', 'the four supply lines above added together, before markups and tax');
+    return houseTable('Counted items and price build-up', itemRows(lines).concat(priced.rows),
+      `<p class="panel-note">Customer sees one line: doors, windows, stair and light fittings supplied, <strong class="mono">${esc(fmtCents(priced.buildUp.totalCents))}</strong> including tax. Supply is separate from the wall example: openings come out of the wall area, and the door and window units themselves are priced here, so nothing is charged twice and nothing is missed.</p>`);
+  }
+
+  function renderHouseMaterials(pricing) {
+    const lines = HOUSE_TRADES.materials;
+    const base = lineBaseCents(lines);
+    const priced = baseBuildUpRows(base, pricing, 'Base amount', 'the six material lines above added together, before markups and tax');
+    return houseTable('Material quantities and cost build-up', itemRows(lines).concat(priced.rows),
+      `<p class="panel-note">This panel is a quantity and cost check, so the contractor can see what to order and what it should cost: <strong class="mono">${esc(fmtCents(priced.buildUp.totalCents))}</strong> including tax, standing alone. It is <strong>not</strong> added into the summary below. Some of these materials sit inside the supply-and-install rates above, and the rest need their own install lines on a real job. Adding this panel as well would count dollars twice. Sheets and bundles are rounded up to whole units. The waste percentage in the build-up is the only waste allowance; no extra waste quantity is hidden in the counts.</p>`);
+  }
+
+  function renderHouseServices(pricing) {
+    const lines = HOUSE_TRADES.services;
+    const base = lineBaseCents(lines);
+    const priced = baseBuildUpRows(base, pricing, 'Base amount', 'the three services lines above added together, before markups and tax');
+    return houseTable('Services points and price build-up', itemRows(lines).concat(priced.rows),
+      `<p class="panel-note">Customer sees one line: plumbing, electrical and heating and cooling points as counted, <strong class="mono">${esc(fmtCents(priced.buildUp.totalCents))}</strong> including tax. Every point here was counted from a stated example sheet. If a sheet is missing or a run is unclear, that part is held instead, as the next panel shows.</p>`);
+  }
+
+  function renderHouseHeldServices(pricing) {
+    const h = HOUSE_TRADES.heldServices;
+    const base = lineBaseCents([h]);
+    const priced = baseBuildUpRows(base, pricing, 'Provisional base amount', 'before markups and tax; provisional because the question below is unanswered');
+    const rows = [
+      `<tr><th scope="row">Problem found<span class="bu-sub">a sheet is missing, so this part cannot be priced for the customer yet</span></th><td>ON HOLD</td></tr>`,
+    ].concat(itemRows([h]), priced.rows.slice(0, -1), [
+      `<tr class="bu-total"><th scope="row">Provisional total<span class="bu-sub">for the contractor only</span></th><td>${esc(fmtCents(priced.buildUp.totalCents))}</td></tr>`,
+    ]);
+    return houseTable('Held services example, provisional price build-up', rows,
+      `<p class="panel-note"><strong>PROVISIONAL - DO NOT SUBMIT UNTIL THIS IS RESOLVED.</strong> Question to answer: ${esc(h.question)}</p>` +
+      `<p class="panel-note">Customer quote for this item: <strong>WITHHELD</strong>. The customer is not shown a price until the missing sheet arrives and the route is confirmed. This provisional total is not in the summary below.</p>`);
+  }
+
+  /** Summary lines: each priced example once, at base, before markups. */
+  function houseSummaryLines() {
+    const wNet = wallNetAreaM2(HOUSE_EXAMPLES.walls);
+    return [
+      { label: 'Wall finish', detail: 'net wall area 30.30 m² at the example rate', baseCents: priceBuildUp(wNet, HOUSE_EXAMPLES.walls.rateCents, null).baseCents },
+      { label: 'Porch railing', detail: '14 ft run with 4 posts at the example rate', baseCents: priceBuildUp(HOUSE_EXAMPLES.railing.runFt, HOUSE_EXAMPLES.railing.rateCents, null).baseCents },
+      { label: 'Ceiling finish', detail: '120.00 m² at the example rate', baseCents: priceBuildUp(ceilingAreaM2(HOUSE_TRADES.ceiling), HOUSE_TRADES.ceiling.rateCents, null).baseCents },
+      { label: 'Roof covering', detail: '130.00 m² sloped area at the example rate', baseCents: priceBuildUp(roofSlopedAreaM2(HOUSE_TRADES.roof), HOUSE_TRADES.roof.rateCents, null).baseCents },
+      { label: 'Counted items supplied', detail: 'doors, windows, stair flight and light fittings', baseCents: lineBaseCents(HOUSE_TRADES.counted) },
+      { label: 'Services points', detail: 'plumbing, electrical and heating and cooling points counted from stated sheets', baseCents: lineBaseCents(HOUSE_TRADES.services) },
+    ];
+  }
+
+  function renderHouseSummary(pricing) {
+    const lines = houseSummaryLines();
+    const base = lines.reduce((sum, l) => sum + l.baseCents, 0n);
+    const priced = baseBuildUpRows(base, pricing, 'Base subtotal', 'the six priced lines above added together, before markups and tax');
+    const rows = lines.map((l) =>
+      `<tr><th scope="row">${esc(l.label)}<span class="bu-sub">${esc(l.detail)}</span></th><td>${esc(fmtCents(l.baseCents))}</td></tr>`
+    ).concat(priced.rows);
+    return houseTable('Combined example summary build-up', rows,
+      `<p class="panel-note">Combined example total: <strong class="mono">${esc(fmtCents(priced.buildUp.totalCents))}</strong> including tax, with mobilisation charged once. Each dollar is counted once: the materials check panel and the held basement item are left out, for the reasons stated in those panels.</p>` +
+      `<p class="panel-note">What this is: worked examples proving the same line-by-line calculation for each trade, with example rates. The wall line is one wall and the railing line is one run, so this combined total is not the price of a whole house. What this is not: a bid, and not a takeoff from real drawings. Before any trade here is trusted on a live job, it is checked against real drawings and a finished quote for that trade.</p>`);
+  }
+
+  const HOUSE_PANELS = Object.freeze([
+    ['house-ceiling-body', renderHouseCeiling],
+    ['house-roof-body', renderHouseRoof],
+    ['house-counted-body', renderHouseCounted],
+    ['house-materials-body', renderHouseMaterials],
+    ['house-services-body', renderHouseServices],
+    ['house-held-body', renderHouseHeldServices],
+    ['house-summary-body', renderHouseSummary],
+  ]);
+
   function renderChecks(res) {
     const failed = new Set(res.exact.classes);
     const items = HAZARD_CLASSES.map((c) => `<li class="${failed.has(c) ? 'trace-fail' : 'trace-pass'}"><span>${esc(PLAIN_CHECKS[c])}</span>` +
@@ -1805,12 +1997,18 @@
       if (houseWalls) houseWalls.innerHTML = renderHouseWalls(state.pricing);
       const houseRailing = doc.getElementById('house-railing-body');
       if (houseRailing) houseRailing.innerHTML = renderHouseRailing(state.pricing);
+      for (const [id, render] of HOUSE_PANELS) {
+        const el = doc.getElementById(id);
+        if (el) el.innerHTML = render(state.pricing);
+      }
       const houseStatus = doc.getElementById('house-status');
       if (houseStatus) {
         const wNet = wallNetAreaM2(HOUSE_EXAMPLES.walls);
         const wTotal = priceBuildUp(wNet, HOUSE_EXAMPLES.walls.rateCents, state.pricing).totalCents;
         const rTotal = priceBuildUp(HOUSE_EXAMPLES.railing.runFt, HOUSE_EXAMPLES.railing.rateCents, state.pricing).totalCents;
-        houseStatus.textContent = `Wall example total ${fmtCents(wTotal)}. Railing example total ${fmtCents(rTotal)}.`;
+        const sBase = houseSummaryLines().reduce((sum, l) => sum + l.baseCents, 0n);
+        const sTotal = priceBuildUp(ONE, sBase, state.pricing).totalCents;
+        houseStatus.textContent = `Wall example total ${fmtCents(wTotal)}. Railing example total ${fmtCents(rTotal)}. Combined house example total ${fmtCents(sTotal)}.`;
       }
       $('#customer-body').innerHTML = renderCustomer(res);
       $('#panel-float-body').innerHTML = renderUnchecked(res);
@@ -1913,6 +2111,9 @@
     priceBuildUp, parsePercent, parseMoneyCents, DEFAULT_PRICING, MARKUP_STEPS, uncrossRing,
     FOOT_M, SQFT_M2, FRAMES, TOL, HAZARD_CLASSES, SCENARIOS, runScenario, renderBlueprintSVG, resolveView,
     HOUSE_EXAMPLES, wallNetAreaM2, railingPosts, railingHeights, renderHouseWalls, renderHouseRailing,
+    HOUSE_TRADES, ceilingAreaM2, roofPlanAreaM2, roofSlopedAreaM2, lineBaseCents, houseSummaryLines,
+    renderHouseCeiling, renderHouseRoof, renderHouseCounted, renderHouseMaterials,
+    renderHouseServices, renderHouseHeldServices, renderHouseSummary,
   };
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -1925,5 +2126,6 @@
     else boot();
   }
 })();
+
 
 
