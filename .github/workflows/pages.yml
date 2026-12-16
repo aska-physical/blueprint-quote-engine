@@ -56,7 +56,10 @@ jobs:
                            'Contractor calculation', 'Customer quote', 'id="mk-waste"', 'id="mk-overhead"',
                            'id="mk-profit"', 'id="mk-tax"', 'id="mk-mobilisationCents"',
                            'before markups and tax', '2,000 / 2,000', 'Where these numbers come from',
-                           'Walls and railing, priced the same way', '$3,687.57', '$3,613.49',
+                           'The rest of the house, priced the same way', '$3,687.57', '$3,613.49',
+                           '$7,457.48', '$16,733.77', '$15,492.48', '$23,303.25',
+                           '$18,295.39', '$2,652.49', '$64,030.17',
+                           'PROVISIONAL - DO NOT SUBMIT UNTIL THIS IS RESOLVED',
                            'Anchors are not in this price',
                            'bash engine/ambiguity_kantorovich/check.sh --with-bench']) {
             if (!html.includes(s)) throw new Error('missing review label: ' + s);
@@ -286,6 +289,50 @@ jobs:
           assert.throws(() => E.railingPosts(E.Q(0n)), RangeError); n += 1;
           assert.throws(() => E.railingHeights(E.Q(-1n)), RangeError); n += 1;
 
+          // Rest of the house: ceiling, roof, counted, materials, services, held, summary.
+          eq(q(E.ceilingAreaM2(E.HOUSE_TRADES.ceiling)), '120/1', 'ceiling area 12 × 10');
+          eq(q(E.roofPlanAreaM2(E.HOUSE_TRADES.roof)), '120/1', 'roof plan area 12 × 10');
+          eq(q(E.roofSlopedAreaM2(E.HOUSE_TRADES.roof)), '130/1', 'sloped roof 120 × 13/12 = 130 exactly');
+          const tradeTotals = [
+            ['ceiling', E.priceBuildUp(E.ceilingAreaM2(E.HOUSE_TRADES.ceiling), E.HOUSE_TRADES.ceiling.rateCents, null), 540000n, 745748n],
+            ['roof', E.priceBuildUp(E.roofSlopedAreaM2(E.HOUSE_TRADES.roof), E.HOUSE_TRADES.roof.rateCents, null), 1235000n, 1673377n],
+            ['counted', E.priceBuildUp(E.ONE, E.lineBaseCents(E.HOUSE_TRADES.counted), null), 1142000n, 1549248n],
+            ['materials', E.priceBuildUp(E.ONE, E.lineBaseCents(E.HOUSE_TRADES.materials), null), 1727200n, 2330325n],
+            ['services', E.priceBuildUp(E.ONE, E.lineBaseCents(E.HOUSE_TRADES.services), null), 1352000n, 1829539n],
+            ['held services', E.priceBuildUp(E.ONE, E.lineBaseCents([E.HOUSE_TRADES.heldServices]), null), 180000n, 265249n],
+          ];
+          for (const [name, b, base, total] of tradeTotals) {
+            eq(b.baseCents, base, name + ' base at example rates');
+            eq(b.totalCents, total, name + ' total at default markups');
+            reconciles(b, name + ' default');
+            ok(html2.includes(E.fmtCents(total)), 'static ' + name + ' total matches the script total');
+            const bEdited = E.priceBuildUp(E.ONE, base, edited);
+            reconciles(bEdited, name + ' edited');
+            ok(bEdited.totalCents !== b.totalCents, name + ' follows edited markups');
+          }
+          // Material quantity derivations, each line landing on a whole cent.
+          eq(E.lineBaseCents(E.HOUSE_TRADES.materials.slice(0, 1)), 396000n, 'concrete 18 m³ × $220.00');
+          eq(E.lineBaseCents(E.HOUSE_TRADES.materials.slice(1, 2)), 181200n, 'studs 151 × $12.00');
+          eq(E.lineBaseCents(E.HOUSE_TRADES.materials.slice(2, 3)), 294000n, 'drywall 105 sheets × $28.00');
+          eq(E.lineBaseCents(E.HOUSE_TRADES.materials.slice(3, 4)), 550000n, 'flooring 100 m² × $55.00');
+          eq(E.lineBaseCents(E.HOUSE_TRADES.materials.slice(4, 5)), 198000n, 'roofing 44 bundles × $45.00');
+          eq(E.lineBaseCents(E.HOUSE_TRADES.materials.slice(5, 6)), 108000n, 'paint 60 litres × $18.00');
+          // Summary: six priced lines once, materials and held item excluded, mobilisation once.
+          const sumLines = E.houseSummaryLines();
+          eq(sumLines.length, 6, 'summary has six priced lines');
+          const sumBase = sumLines.reduce((sum, l) => sum + l.baseCents, 0n);
+          eq(sumBase, 4778550n, 'summary base is wall + railing + ceiling + roof + counted + services');
+          eq(sumBase, wBuild.baseCents + rBuild.baseCents + 540000n + 1235000n + 1142000n + 1352000n,
+             'summary base excludes the materials check and the held item');
+          const sumBuild = E.priceBuildUp(E.ONE, sumBase, null);
+          eq(sumBuild.totalCents, 6403017n, 'summary total $64,030.17, mobilisation charged once');
+          reconciles(sumBuild, 'summary default');
+          ok(html2.includes(E.fmtCents(sumBuild.totalCents)), 'static summary total matches the script total');
+          ok(E.renderHouseSummary(null).includes(E.fmtCents(sumBuild.totalCents)), 'rendered summary total matches');
+          ok(E.renderHouseHeldServices(null).includes('WITHHELD'), 'held services customer figure withheld');
+          ok(E.renderHouseHeldServices(null).includes('DO NOT SUBMIT'), 'held services marked do not submit');
+          ok(E.renderHouseMaterials(null).includes('not</strong> added into the summary'), 'materials exclusion stated');
+
           console.log(`ok: ${n} exact BigInt vs binary64 assertions passed`);
           EOF
 
@@ -319,4 +366,5 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e # v4
+
 
