@@ -524,7 +524,7 @@
       id: 's2', index: 2, title: 'Near-collinear sliver at UTM (5e8, 4e8)', tab: 'Near-collinear sliver',
       plainTitle: 'A line that almost bends',
       plainBrief: 'A thin parapet slab, plus a coping line drawn through three points. The middle point sits about 5 millionths of a millimetre off a straight line. That is far too small to draw on purpose, but the drawing does not say whether the line is straight or bent.',
-      questions: ['Is the coping one straight line, or does it really bend at the middle point (18, 1)?'],
+      questions: ['Is the coping one straight line, or does it really bend at the middle point?'],
       expect: ['WILKINSON_UNCLOSED_GAP'], defaultFrame: 'utm', sku: 'CONC-SLAB-M2',
       unitLabel: 'm', scaleBar: { du: Q(1n), metres: Q(1n) }, callouts: [],
       regions: [{ id: 'PP-1', name: 'Parapet sliver', tag: P(12, 1),
@@ -873,11 +873,11 @@
       case 's1': return [{ id: 'drawn', label: 'As drawn', qtyM2: ex.areaM2,
         how: 'Split the L into two rectangles: 18 m × 10 m = 180 m², and 11 m × 6 m = 66 m². 180 + 66 = 246 m².' }];
       case 's2': {
-        const how = 'Cut the parapet outline along the line from (12, 0) to (12, 2) into two triangles. Each is 12 m long and 2 m wide: ' +
+        const how = 'Cut the parapet outline down the middle into two triangles. Each is 12 m long and 2 m wide: ' +
           '12 × 2 ÷ 2 = 12 m². 12 + 12 = 24 m². The bend question is about the coping line, not this outline, so the area is the same either way.';
         return [
           { id: 'straight', label: 'Coping is one straight line', qtyM2: ex.areaM2, how },
-          { id: 'bend', label: 'Coping really bends at (18, 1)', qtyM2: ex.areaM2, how },
+          { id: 'bend', label: 'Coping really bends at the middle point', qtyM2: ex.areaM2, how },
         ];
       }
       case 's3': {
@@ -887,7 +887,7 @@
         const fixed = qMul(halfAbs(shoelaceTwiceAreaBig(uncrossRing(rr.region.vertices, c.i, c.j))), k2);
         return [
           { id: 'two', label: 'Two slabs that touch at one point', qtyM2: two,
-            how: `The lines cross at (11.11, 6.67). That makes two triangles: 20 m × 6⅔ m ÷ 2 = ${m2s(qMul(ex.lobes[0], k2))} m², ` +
+            how: `The lines cross partway across. That makes two triangles: 20 m × 6⅔ m ÷ 2 = ${m2s(qMul(ex.lobes[0], k2))} m², ` +
               `and 16 m × 5⅓ m ÷ 2 = ${m2s(qMul(ex.lobes[1], k2))} m². Total ${m2s(two)} m² (exactly ${qFrac(two)} m²).` },
           { id: 'order', label: 'Two corners joined in the wrong order', qtyM2: fixed,
             how: `Swap the last two corners and the outline becomes a trapezoid with parallel sides of 20 m and 16 m, 12 m apart: ` +
@@ -1408,10 +1408,10 @@
     const multi = res.readings.length > 1;
     hows.forEach((rd, i) => items.push(`<li><strong>${multi ? 'Area, answer ' + ('AB'[res.readings.indexOf(rd)] || i + 1) : 'Area'}:</strong> ${esc(rd.how)}</li>`));
     items.push(sqft
-      ? '<li><strong>Unit rate:</strong> this drawing uses the price list item CONC-SLAB-SQFT, fixed at $17.25 per ft² in this demo. The engine never multiplies an area in m² by a price per ft². It converts first, and only once you confirm.</li>'
+      ? '<li><strong>Unit rate:</strong> this drawing uses the price list item for concrete per square foot, fixed at $17.25 per ft² in this demo. The tool never multiplies an area in m² by a price per ft². It converts first, and only once you confirm.</li>'
       : '<li><strong>Unit rate:</strong> the price per m² you typed above, before any markups or tax.</li>');
     items.push('<li><strong>Markups:</strong> the percentages you set above. Each one is added to the running total above it, in the order shown. Mobilisation is a flat amount added at the end, after tax.</li>');
-    items.push('<li><strong>Rounding:</strong> the engine keeps every step as an exact fraction and rounds to the cent only once. Each line is shown to the cent, and each line’s amount is the change in the running total, so the lines always add up to the total.</li>');
+    items.push('<li><strong>Rounding:</strong> the tool keeps every step exact and rounds to the cent only once. Each line is shown to the cent, and each line’s amount is the change in the running total, so the lines always add up to the total.</li>');
     return `<details class="sources"><summary>Where these numbers come from</summary><ul>${items.join('')}</ul></details>`;
   }
 
@@ -1424,7 +1424,7 @@
         ? '<div class="verdict verdict-ok"><span class="verdict-k">Status</span><strong>CHECKED · READY TO SUBMIT</strong></div>'
         : '<div class="verdict verdict-hold"><span class="verdict-k">Status</span><strong>PROVISIONAL - DO NOT SUBMIT UNTIL THIS IS RESOLVED</strong></div>',
       certified
-        ? '<p class="panel-note">All six checks passed. This is the price the engine releases to the customer quote.</p>'
+        ? '<p class="panel-note">All six checks passed. This price can go to the customer quote.</p>'
         : `<div class="ask"><p class="ask-k">${qs.length > 1 ? 'Answer these before you submit' : 'Answer this before you submit'}</p><ol>${qs.map((q) => `<li>${esc(q)}</li>`).join('')}</ol></div>`,
       buildUpTable(res, certified),
       certified ? '' : differenceHTML(res),
@@ -1489,12 +1489,12 @@
     const areaShown = `${fmtNum(fl.qty, 2)} ${res.scenario.id === 's6' ? 'm², priced as if it were ' + unit : 'm²'}`;
     return [
       '<div class="verdict verdict-float"><span class="verdict-k">What it did</span><strong>PRICE RELEASED WITH NO CHECK</strong></div>',
-      '<p class="unchecked-warn">This panel is only here to show the mistake the exact engine prevents. Do not use this price.</p>',
+      '<p class="unchecked-warn">This panel is only here to show the mistake the checks prevent. Do not use this price.</p>',
       '<dl class="kv">',
       `<dt>Area it measured</dt><dd class="mono">${esc(areaShown)}</dd>`,
       certified
         ? `<dt>Correct area</dt><dd class="mono">${esc(qFixed(ex.areaM2, 2))} m²</dd>`
-        : '<dt>What the exact engine did</dt><dd>Held the quote and asked the question above</dd>',
+        : '<dt>What the checks did</dt><dd>Problem found: held the quote and asked the question above</dd>',
       `<dt>${matches ? 'Unchecked price' : 'Wrong unchecked price'}</dt><dd class="mono warn">${esc(fmtDollars(fl.quote.total))}${matches ? ' <span class="muted">(matches here only because the numbers are small)</span>' : ''}</dd>`,
       '</dl>',
       `<p class="panel-note"><strong>Why:</strong> ${esc(floatPlain(res))}</p>`,
@@ -1502,13 +1502,115 @@
     ].join('');
   }
 
+
+  /* ---------- walls and railing examples (whole-house phase 1) ---------- */
+
+  // Worked examples with hand-checkable numbers. Both reuse the contractor
+  // markups from the demo, so editing waste, overhead, profit, tax or
+  // mobilisation reprices them at once. Rates are examples, not a price list.
+  const HOUSE_EXAMPLES = Object.freeze({
+    walls: Object.freeze({
+      lengthM: Q(12n), heightM: Q(3n),
+      openings: Object.freeze([
+        Object.freeze({ label: 'Less one door', size: '1.0 m × 2.1 m', areaM2: Q(21n, 10n) }),
+        Object.freeze({ label: 'Less two windows', size: '2 × (1.5 m × 1.2 m)', areaM2: Q(18n, 5n) }),
+      ]),
+      rateCents: 8500n, rateWord: 'per m²',
+    }),
+    railing: Object.freeze({
+      runFt: Q(14n), dropFt: Q(4n), rateCents: 18000n, rateWord: 'per ft',
+    }),
+  });
+
+  /** Net wall area: length × height minus each opening, all exact. */
+  function wallNetAreaM2(w) {
+    let net = qMul(w.lengthM, w.heightM);
+    for (const o of w.openings) net = qSub(net, o.areaM2);
+    return net;
+  }
+
+  /**
+   * Post count for one straight run: a post at each end, plus posts between
+   * so no gap is over 6 ft (even 1 in over adds a post). Spacing is the run
+   * divided by the number of spaces, shown rounded to the nearest half inch,
+   * which is the only rounding in the railing rules.
+   */
+  function railingPosts(runFt) {
+    const runIn = qMul(runFt, Q(12n));
+    let spaces = 1n;
+    while (qCmp(qDiv(runIn, Q(spaces)), Q(72n)) > 0) spaces += 1n;
+    const spacingIn = qDiv(runIn, Q(spaces));
+    const halfIn = qRoundHalfUp(qMul(spacingIn, Q(2n)));
+    return { posts: spaces + 1n, spaces, spacingIn, spacingHalfIn: Q(halfIn, 2n) };
+  }
+
+  /** Railing and post height from the drop: up to 6 ft, then over 6 ft. */
+  function railingHeights(dropFt) {
+    return qCmp(dropFt, Q(6n)) > 0
+      ? { railingIn: 42, postIn: 43 }
+      : { railingIn: 36, postIn: 37 };
+  }
+
+  function houseBuildUpRows(qty, rateCents, rateWord, pricing, qtyText, rateNote) {
+    const b = priceBuildUp(qty, rateCents, pricing);
+    const pr = pricingOf(pricing);
+    const rows = [
+      `<tr><th scope="row">Quantity to price</th><td>${esc(qtyText)}</td></tr>`,
+      `<tr><th scope="row">Unit rate<span class="bu-sub">${esc(rateNote)}</span></th><td>${esc(fmtCents(rateCents))} ${esc(rateWord)}</td></tr>`,
+      `<tr class="bu-base"><th scope="row">Base amount<span class="bu-sub">quantity × rate</span></th><td>${esc(fmtCents(b.baseCents))}</td></tr>`,
+    ];
+    MARKUP_STEPS.forEach((m, i) => {
+      rows.push(`<tr><th scope="row">+ ${esc(m.label)} ${esc(pctStr(pr[m.key]))}%</th>` +
+        `<td>+${esc(fmtCents(b.steps[i].effectCents))}<span class="bu-sub">running total ${esc(fmtCents(b.steps[i].subtotalCents))}</span></td></tr>`);
+    });
+    rows.push(`<tr><th scope="row">+ Mobilisation<span class="bu-sub">flat fee to bring crew and equipment to site</span></th><td>+${esc(fmtCents(b.mobilisationCents))}</td></tr>`);
+    rows.push(`<tr class="bu-total"><th scope="row">Total</th><td>${esc(fmtCents(b.totalCents))}</td></tr>`);
+    return { buildUp: b, rows };
+  }
+
+  function renderHouseWalls(pricing) {
+    const w = HOUSE_EXAMPLES.walls;
+    const gross = qMul(w.lengthM, w.heightM);
+    const net = wallNetAreaM2(w);
+    const head = [
+      `<tr><th scope="row">Wall before openings<span class="bu-sub">12 m × 3 m</span></th><td>${esc(qFixed(gross, 2))} m²</td></tr>`,
+    ].concat(w.openings.map((o) =>
+      `<tr><th scope="row">${esc(o.label)}<span class="bu-sub">${esc(o.size)}</span></th><td>−${esc(qFixed(o.areaM2, 2))} m²</td></tr>`));
+    head.push(`<tr class="bu-base"><th scope="row">Net wall area to price<span class="bu-sub">36.00 − 2.10 − 3.60</span></th><td>${esc(qFixed(net, 2))} m²</td></tr>`);
+    const priced = houseBuildUpRows(net, w.rateCents, w.rateWord, pricing,
+      qFixed(net, 2) + ' m²', 'example wall finish rate, before markups and tax');
+    const rows = head.concat(priced.rows.slice(1));
+    return `<table class="buildup"><caption class="sr-only">Wall quantity and price build-up</caption><tbody>${rows.join('')}</tbody></table>` +
+      `<p class="panel-note">Customer sees one line: wall finish, ${esc(qFixed(net, 2))} m², <strong class="mono">${esc(fmtCents(priced.buildUp.totalCents))}</strong> including tax. Your markups stay in your calculation.</p>`;
+  }
+
+  function renderHouseRailing(pricing) {
+    const r = HOUSE_EXAMPLES.railing;
+    const p = railingPosts(r.runFt);
+    const h = railingHeights(r.dropFt);
+    const spacingFt = qFloor(qDiv(p.spacingHalfIn, Q(12n)));
+    const spacingRemIn = qSub(p.spacingHalfIn, Q(spacingFt * 12n));
+    const spacingText = `${spacingFt} ft ${qFixed(spacingRemIn, spacingRemIn.den === 1n ? 0 : 1)} in`;
+    const head = [
+      '<tr><th scope="row">Run length</th><td>14 ft 0 in</td></tr>',
+      `<tr><th scope="row">Posts<span class="bu-sub">one at each end, plus posts between so no gap is over 6 ft</span></th><td>${p.posts} posts</td></tr>`,
+      `<tr><th scope="row">Spaces between posts<span class="bu-sub">14 ft ÷ ${p.spaces} spaces, nearest half inch</span></th><td>${p.spaces} spaces of ${esc(spacingText)}</td></tr>`,
+      `<tr><th scope="row">Railing height<span class="bu-sub">drop of 4 ft, so ${h.railingIn} in railing on ${h.postIn} in posts</span></th><td>${h.railingIn} in</td></tr>`,
+    ];
+    const priced = houseBuildUpRows(r.runFt, r.rateCents, r.rateWord, pricing,
+      qFixed(r.runFt, 2) + ' ft', 'example railing rate, before markups and tax');
+    const rows = head.concat(priced.rows);
+    return `<table class="buildup"><caption class="sr-only">Railing post count and price build-up</caption><tbody>${rows.join('')}</tbody></table>` +
+      `<p class="panel-note">Customer sees one line: porch railing, 14 ft with ${p.posts} posts, <strong class="mono">${esc(fmtCents(priced.buildUp.totalCents))}</strong> including tax. Anchors are not in this price. The installer supplies them.</p>`;
+  }
+
   function renderChecks(res) {
     const failed = new Set(res.exact.classes);
     const items = HAZARD_CLASSES.map((c) => `<li class="${failed.has(c) ? 'trace-fail' : 'trace-pass'}"><span>${esc(PLAIN_CHECKS[c])}</span>` +
       `<span class="trace-state">${failed.has(c) ? 'Problem found' : 'Pass'}</span></li>`).join('');
     const verdict = res.exact.verdict === 'CERTIFIED'
-      ? '<p class="checks-out checks-ok">All six checks pass, so the engine releases a price.</p>'
-      : `<p class="checks-out checks-hold">${failed.size > 1 ? 'Two checks found a problem' : 'One check found a problem'}, so the engine holds the customer quote and asks a person.</p>`;
+      ? '<p class="checks-out checks-ok">All six checks pass, so the price can go out.</p>'
+      : `<p class="checks-out checks-hold">${failed.size > 1 ? 'Two checks found a problem' : 'One check found a problem'}, so the customer quote is held. Do not submit until the question is answered.</p>`;
     return `<ul class="trace-classes checks">${items}</ul>${verdict}` +
       '<p class="panel-note">Curved walls get one more check before pricing. Every drawing in this demo uses straight lines, so that check has nothing to do here.</p>';
   }
@@ -1580,7 +1682,7 @@
       ${res.scenario.id === 's6' ? `<div class="drift-cell"><span class="drift-k">Slab under-quote factor</span><span class="drift-v fault">${esc(fmtNum(dr.factor, 2))}×</span></div>`
         : res.scenario.id === 's4' ? `<div class="drift-cell"><span class="drift-k">Released on an open boundary</span><span class="drift-v fault">${esc(fmtDollars(fl.quote.total))}</span></div>` : ''}
     </div>
-    <p class="drift-note">binary64 result minus the exact reference quantity priced by the same exact formula. ${ex.verdict === 'CERTIFIED' ? 'Here the reference is the certified quote.' : 'On HOLD the reference resolves the hazard one way for comparison only; the exact engine releases no figure.'}</p>`;
+    <p class="drift-note">binary64 result minus the exact reference quantity priced by the same exact formula. ${ex.verdict === 'CERTIFIED' ? 'Here the reference is the certified quote.' : 'On HOLD the reference resolves the hazard one way for comparison only; no figure is released.'}</p>`;
 
     return `<dl class="readout">${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${v}</dd>`).join('')}</dl>${orientTable}${driftHTML}`;
   }
@@ -1686,12 +1788,16 @@
       $('#demo-checks').innerHTML = renderChecks(res);
       $('#demo-trace').innerHTML = renderTrace(res);
       $('#contractor-body').innerHTML = renderContractor(res);
+      const houseWalls = doc.getElementById('house-walls-body');
+      if (houseWalls) houseWalls.innerHTML = renderHouseWalls(state.pricing);
+      const houseRailing = doc.getElementById('house-railing-body');
+      if (houseRailing) houseRailing.innerHTML = renderHouseRailing(state.pricing);
       $('#customer-body').innerHTML = renderCustomer(res);
       $('#panel-float-body').innerHTML = renderUnchecked(res);
       $('#demo-witness').innerHTML = renderWitnesses(res);
       $('#demo-readout').innerHTML = renderReadout(res);
       $('#rate-note').textContent = scn.sku === 'CONC-SLAB-SQFT'
-        ? 'Drawing 6 uses its own price list item, fixed at $17.25 per ft². Your m² price applies to drawings 1 to 5.'
+        ? 'Drawing 6 is priced per square foot at $17.25. Your m² price applies to drawings 1 to 5.'
         : 'Used for drawings 1 to 5. Markups and tax are added in your calculation below.';
       const top = res.readings.filter((r) => r.buildUp).map((r) => fmtCents(r.buildUp.totalCents));
       $('#demo-status').textContent = `Drawing ${scn.index}: ${res.exact.verdict === 'CERTIFIED'
@@ -1786,6 +1892,7 @@
     shoelaceTwiceAreaF, orient2dF, quoteCentsExact, quoteFloat, parseRateCents, rateCard,
     priceBuildUp, parsePercent, parseMoneyCents, DEFAULT_PRICING, MARKUP_STEPS, uncrossRing,
     FOOT_M, SQFT_M2, FRAMES, TOL, HAZARD_CLASSES, SCENARIOS, runScenario, renderBlueprintSVG, resolveView,
+    HOUSE_EXAMPLES, wallNetAreaM2, railingPosts, railingHeights, renderHouseWalls, renderHouseRailing,
   };
 
   if (typeof module !== 'undefined' && module.exports) {
@@ -1798,3 +1905,4 @@
     else boot();
   }
 })();
+
